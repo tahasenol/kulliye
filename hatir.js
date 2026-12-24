@@ -1,5 +1,5 @@
 // Hatırlatma: sunucuya yalnız bildirim adresi, gelecek hatırlatma saatleri ve son günlerin işaretleri gider.
-export const SUNUCU = '';
+export const SUNUCU = 'https://kulliye-hatirlatma.tahasenol1078.workers.dev';
 const oku = () => { try { return JSON.parse(localStorage.getItem('kulliye-push')) || null; } catch { return null; } }, yaz = p => p ? localStorage.setItem('kulliye-push', JSON.stringify(p)) : localStorage.removeItem('kulliye-push');
 export const acik = () => !!oku();
 export const durum = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window ? (Notification.permission === 'denied' ? 'red' : 'var') : 'yok';
