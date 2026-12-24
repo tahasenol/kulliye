@@ -46,7 +46,7 @@ function sahneCiz() { const { i, q, P } = insaat(), b = Math.min(q, adet(bugun()
 function bugunCiz(sahne = true) {
   const { b, t, v } = simdiki(), w = vakit(b), g = D.kayit[b] || {}, r = seri(), { i, q, P, tur } = insaat();
   $('yer').textContent = D.ilce && D.ilce.ad !== D.sehir ? D.ilce.ad : D.sehir; $('tarih').textContent = [yaz(b, { day: 'numeric', month: 'long', weekday: 'long' }), hicri(b).replace(/ \d+$/, '')].filter(Boolean).join(' · ');
-  $('sayi').textContent = r.n; $('yapi').textContent = YAPILAR[i][0] + (tur ? `, ${tur + 1}. tur` : ''); $('kalan').textContent = q === P ? 'Tamamlandı' : `${P - q} vakit sonra biter`; $('sahne').setAttribute('aria-label', `${YAPILAR[i][0]} inşaatı, ${P} vaktin ${q} tanesi kondu`);
+  if (!sayiyor) $('sayi').textContent = r.n; $('yapi').textContent = YAPILAR[i][0] + (tur ? `, ${tur + 1}. tur` : ''); $('kalan').textContent = q === P ? 'Tamamlandı' : `${P - q} vakit sonra biter`; $('sahne').setAttribute('aria-label', `${YAPILAR[i][0]} inşaatı, ${P} vaktin ${q} tanesi kondu`);
   $('asm').innerHTML = YAPILAR.map((y, j) => `<i style="flex:${Math.sqrt(y[1])}"><u style="width:${j < i ? 100 : j === i ? q / P * 100 : 0}%"></u></i>`).join('');
   const ad = v && (cumaMi(b, v[0]) ? 'Cumanın' : v[2]), d = v && g[v[0]];
   $('koc').innerHTML = `<div><span class="alt">${v ? ad + ' çıkmasına' : cumaMi(b, 'o') ? 'Cumaya' : 'Öğleye'}</span><strong>${sure((v ? bitis(b, v[0]) : w.o) - t)}</strong></div>` + (v ? `<button class="go ${d ? 'on' : ''}" id="kildim">${d ? 'Kılındı' : 'Kıldım'}</button>` : '');
@@ -54,6 +54,9 @@ function bugunCiz(sahne = true) {
   const dun = kaydir(b, -1), e = dun >= ilkGun() ? eksikler(dun).length : 0; $('uyari').hidden = !e; if (e) $('uyariYazi').textContent = r.kopuk === dun && r.geri ? `Dünden ${e} vakit eksik. Kaza edersen ${r.geri} günlük serin sürer.` : `Dünden ${e} vakit eksik.`;
   $('ipucu').hidden = yalin || cerceve || D.ipucu; if (sahne) sahneCiz();
 }
+/* Açılışta sayı sıfırdan bugünkü seriye akar */
+let sayiyor = 0; function sayac() { const n = seri().n, ben = ++sayiyor; if (n < 2 || matchMedia('(prefers-reduced-motion:reduce)').matches) { sayiyor = 0; $('sayi').textContent = n; return; }
+  $('sayi').textContent = 0; let t0 = 0; const T = Math.min(2200, 700 + n * 14), adim = t => { if (ben !== sayiyor) return; t0 ||= t; const u = Math.min(1, (t - t0) / T); $('sayi').textContent = Math.round(n * (1 - (1 - u) ** 3.2)); if (u < 1) requestAnimationFrame(adim); else { sayiyor = 0; $('sayi').textContent = seri().n; } }; requestAnimationFrame(() => requestAnimationFrame(adim)); }
 /* ---------- işaretleme ---------- */
 function isle(k, v, t) {
   const once = insaat(), tamdi = tamam(k), yeni = t && !D.kayit[k]?.[v]; if (t) (D.kayit[k] ??= {})[v] = t; else if (D.kayit[k]) { delete D.kayit[k][v]; if (!adet(k)) delete D.kayit[k]; }
@@ -137,15 +140,26 @@ $('temaBtn').onclick = e => { e.stopPropagation(); menu($('temalar').hidden); };
 
 /* ---------- gezinme ---------- */
 function ekran() { if (!D.sehir) return; document.querySelectorAll('main>section').forEach(s => s.hidden = s.id !== 's-' + sekme); document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-current', x.dataset.s === sekme ? 'page' : 'false')); ({ bugun: bugunCiz, seri: seriCiz, hedef: hedefCiz, ayar: ayarCiz })[sekme](); }
-function git(s) { sekme = s; silSor = false; secili = null; ay = ''; ekran(); scrollTo(0, 0); }
-document.querySelector('nav').onclick = e => { const x = e.target.closest('button'); if (x) git(x.dataset.s); };
+function git(s) { const a = SEK.indexOf(sekme), b = SEK.indexOf(s); if (a === b) return scrollTo({ top: 0, behavior: 'smooth' }); document.documentElement.style.setProperty('--yonu', (b > a ? 14 : -14) + 'px'); sekme = s; mercek(b); silSor = false; secili = null; ay = ''; ekran(); scrollTo(0, 0); }
+/* Cam menü: basılı tutunca mercek kabarır, parmağı izler, bırakınca en yakın sekmeye yaylanır. Bütün hareket CSS geçişi, 3D çizim sürerken de akar */
+const SEK = ['bugun', 'seri', 'hedef', 'ayar'], nav = document.querySelector('nav'), mer = $('mercek'), cam = nav.querySelector('.cam'), kop = nav.querySelector('.kopya');
+const yayEgri = (z, w) => { const l = []; for (let i = 0; i <= 40; i++) { const t = i / 40, q = w * Math.sqrt(1 - z * z); l.push((1 - Math.exp(-z * w * t) * (Math.cos(q * t) + z * w / q * Math.sin(q * t))).toFixed(4)); } l[40] = 1; return `linear(${l})`; };
+const YAY = CSS.supports('transition-timing-function', 'linear(0,1)') ? yayEgri(.72, 11) : 'cubic-bezier(.3,1.35,.5,1)'; document.documentElement.style.setProperty('--yay', YAY);
+let mx = 0; function yerles(x, g) { mx = x; mer.style.transition = kop.style.transition = g ? 'transform ' + g : 'none'; mer.style.transform = `translate3d(${x}px,0,0)`; kop.style.transform = `translate3d(${-x}px,0,0)`; }
+const mercek = (i, g = '.6s ' + YAY) => yerles(i * mer.offsetWidth, g);
+let tut = null; const kabar = (h = 0) => { const s = Math.min(.12, Math.abs(h) * .09); cam.style.transform = `scale(${1.13 + s},${1.2 - s})`; };
+const birak = (e, sec) => { if (!tut || e.pointerId !== tut.id) return; clearTimeout(tut.dur); tut = null; nav.classList.remove('bas'); cam.style.transform = ''; const i = Math.round(mx / mer.offsetWidth); if (sec && SEK[i] !== sekme) git(SEK[i]); else { mercek(SEK.indexOf(sekme)); if (sec) scrollTo({ top: 0, behavior: 'smooth' }); } };
+nav.addEventListener('pointerdown', e => { if (tut || e.button) return; nav.setPointerCapture(e.pointerId); const r = nav.getBoundingClientRect(), w = mer.offsetWidth, i = Math.min(3, Math.max(0, Math.floor((e.clientX - r.left - 4) / w))); tut = { id: e.pointerId, sol: r.left + 4, w, x0: e.clientX, x: e.clientX, t: e.timeStamp, dur: 0, cek: false }; nav.classList.add('bas'); kabar(); mercek(i, '.38s cubic-bezier(.22,1,.36,1)'); });
+nav.addEventListener('pointermove', e => { if (!tut || e.pointerId !== tut.id) return; if (!tut.cek && Math.abs(e.clientX - tut.x0) < 5) return; tut.cek = true; const h = (e.clientX - tut.x) / Math.max(1, e.timeStamp - tut.t); tut.x = e.clientX; tut.t = e.timeStamp; let x = e.clientX - tut.sol - tut.w / 2; const son = tut.w * 3; x = x < 0 ? x * .15 : x > son ? son + (x - son) * .15 : x; yerles(x, '.13s cubic-bezier(.2,.8,.3,1)'); kabar(h); clearTimeout(tut.dur); tut.dur = setTimeout(kabar, 70); });
+nav.addEventListener('pointerup', e => birak(e, true)); nav.addEventListener('pointercancel', e => birak(e, false)); nav.addEventListener('contextmenu', e => e.preventDefault());
+nav.onclick = e => { const x = e.target.closest('button'); if (x && e.detail === 0) git(x.dataset.s); };
 $('koc').onclick = e => { if (!e.target.closest('#kildim')) return; const { b, v } = simdiki(); if (!v) return; if (D.kayit[b]?.[v[0]]) gunAc(b); else isle(b, v[0], 'v'); };
 $('bes').onclick = e => { const x = e.target.closest('button'); if (!x) return; const { b, v } = simdiki(), q = x.dataset.v; if (!D.kayit[b]?.[q] && v?.[0] === q) isle(b, q, 'v'); else gunAc(b); };
 $('uyariBtn').onclick = () => gunAc(kaydir(bugun(), -1)); $('ipucuKapat').onclick = () => { D.ipucu = 1; sakla(); $('ipucu').hidden = true; };
 for (const id of ['sahne', 'sahne2']) { const c = $(id); let x = null, ist = 0; c.onpointerdown = e => { if (TEMA[D.tema].duz) return; x = e.clientX; c.setPointerCapture(e.pointerId); }; c.onpointermove = e => { if (x === null) return; yon -= (e.clientX - x) * .009; x = e.clientX; ist ||= requestAnimationFrame(() => { ist = 0; if (id === 'sahne') sahneCiz(); else { const I = insaat(), s = secili ?? I.i; ciz(c, TEMA[D.tema], { i: s, konan: s === I.i ? I.q : I.tur || s < I.i ? YAPILAR[s][1] * 5 : 0, yon }); } }); }; c.onpointerup = c.onpointercancel = () => x = null; }
 let sonG = '', sonS = ''; const nabiz = () => { if (!D.sehir || document.hidden) return; const { b, v } = simdiki(), s = v?.[0] || ''; if (sekme === 'bugun' && !dus) bugunCiz(b !== sonG || s !== sonS); sonG = b; sonS = s; };
-setInterval(nabiz, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { sonG = ''; nabiz(); tazeleVakit(); } });
-let en = innerWidth; addEventListener('resize', () => { if (innerWidth !== en) { en = innerWidth; ekran(); } });
+let gizli = 0; setInterval(nabiz, 15000); document.addEventListener('visibilitychange', () => { if (document.hidden) { gizli = Date.now(); return; } sonG = ''; nabiz(); if (D.sehir && sekme === 'bugun' && gizli && Date.now() - gizli > 2e4) sayac(); tazeleVakit(); });
+let en = innerWidth; addEventListener('resize', () => { if (innerWidth !== en) { en = innerWidth; mercek(SEK.indexOf(sekme), ''); ekran(); } });
 if (!ren) $('sahneYok').hidden = false;
-tema(D.tema); if (D.sehir) { ekran(); tazeleVakit(); } else { $('hosgeldin').showModal(); $('konum0').hidden = cerceve; $('ornek').hidden = !cerceve; $('sehir0').value = 'İstanbul'; }
+tema(D.tema); if (D.sehir) { ekran(); sayac(); tazeleVakit(); } else { $('hosgeldin').showModal(); $('konum0').hidden = cerceve; $('ornek').hidden = !cerceve; $('sehir0').value = 'İstanbul'; }
 if ('serviceWorker' in navigator && !cerceve) { const eski = navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(() => {}); let yen = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (eski && !yen) { yen = true; location.reload(); } }); }
