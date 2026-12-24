@@ -24,11 +24,11 @@ vec3 yuzey(){int t=int(vB.x+.5);gT=vB.x;vec3 c=t==0?renk[0]:t==1?renk[1]:t==2?re
  if(gY>.5)c=bugun*(stil<.5?.92+.1*gr(vW*9.):1.);
  float e=min(vK.z-abs(vK.x),vK.w-abs(vK.y)),px=fwidth(e)+1e-5;float derz=stil>1.5&&stil<2.5?smoothstep(px*.35,px*1.2,e):smoothstep(0.,.055*olcek+px*.6,e);
  c*=mix(stil>1.5&&stil<2.5?.34:stil>.5&&stil<1.5?.72:.50,1.,derz);
- if(t==3&&isik>.5)c=vec3(.95,.55,.16);return c;}`)
+ if(t==3&&vB.y<isik)c=vec3(.95,.55,.16);return c;}`)
     .replace('#include <color_fragment>', 'diffuseColor.rgb=yuzey();')
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gT>1.5&&gT<2.5&&stil<.5||gT>1.5&&gT<2.5&&stil>1.5?.32:gT>.5&&gT<1.5&&stil<.5?.52:gT>.5&&gT<1.5&&stil>2.5?.3:.86;')
     .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gT>1.5&&gT<2.5&&(stil<.5||stil>2.5)?.85:gT>.5&&gT<1.5&&stil<.5?.3:0.;')
-    .replace('#include <opaque_fragment>', 'if(stil>1.5&&stil<2.5){vec3 q=normalize(vNn);float g=q.x<-.35?.90:q.x>.35?.62:1.;if(q.y>.6)g=1.08;outgoingLight=diffuseColor.rgb*g;}\nif(gT>2.5&&gT<3.5&&isik>.5)outgoingLight=diffuseColor.rgb;\n#include <opaque_fragment>');
+    .replace('#include <opaque_fragment>', 'if(stil>1.5&&stil<2.5){vec3 q=normalize(vNn);float g=q.x<-.35?.90:q.x>.35?.62:1.;if(q.y>.6)g=1.08;outgoingLight=diffuseColor.rgb*g;}\nif(gT>2.5&&gT<3.5&&vB.y<isik)outgoingLight=diffuseColor.rgb;\n#include <opaque_fragment>');
 };
 
 export let ren = null;
@@ -46,18 +46,22 @@ const kp = new THREE.PerspectiveCamera(16, 1, 1, 900), ko = new THREE.Orthograph
 const yapi = i => onb[i] ??= YAPILAR[i][2]();
 
 /* i: yapı, konan ve dun: vakit sayısı, dus: son vaktin taşlarının yüksekliği 0-1, ust: yazıya ayrılan boşluk */
-export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 0 }) {
-  const w = c.clientWidth, h = c.clientHeight; if (!ren || !w || !h) return;
+// Vakte göre ışık: [güneş rengi, güç, ortam, güneş yüksekliği, dolgu rengi, dolgu gücü]
+const GOK = { gunduz: ['#fff0da', 2.5, .36, 1.7, '#a9c2ee', .5], sabah: ['#ffcfc0', 1.9, .27, .75, '#7d9be6', .8], ikindi: ['#ffd9a0', 2.6, .31, 1.05, '#9db6e8', .5], aksam: ['#ffb585', 2.3, .22, .6, '#8f93d0', .6], gece: ['#cfd6ea', 1.45, .2, 1.8, '#8794bd', .45] };
+export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 0, gok = 'gunduz', isik, boy, alt = 0 }) {
+  const [w, h] = boy || [c.clientWidth, c.clientHeight]; if (!ren || !w || !h) return;
   const y = yapi(i), P = y.gun * 5, kac = q => Math.min(y.adet, Math.round(q / P * y.adet)), sim = kac(konan), k = y.kutu, tam = sim >= y.adet, s = tema;
   govde.geometry = y.g; y.g.setDrawRange(0, sim ? y.son[sim - 1] : 0); govde.visible = sim > 0; cizgi.geometry = y.cizgi; cizgi.visible = !tam; kes.constant = -(sim ? y.yk[Math.min(sim, y.adet - 1)] + .05 : -1);
-  U.arz.value.set(kac(dun), sim, 0, 0); U.dusus.value.set(dus ? kac(konan - 1) : 1e9, dus * k.max.y * .22); U.isik.value = tam ? 1 : 0;
+  U.arz.value.set(kac(dun), sim, 0, 0); U.dusus.value.set(dus ? kac(konan - 1) : 1e9, dus * k.max.y * .22); U.isik.value = isik ?? (tam || gok === 'gece' ? 1 : 0); const G = GOK[gok]; gunes.color.set(G[0]); gunes.intensity = G[1]; sah.environmentIntensity = G[2]; dolgu.color.set(G[4]); dolgu.intensity = G[5];
   s.r.forEach((q, j) => U.renk.value[j].set(q)); U.bugun.value.set(s.b); U.stil.value = s.stil; cizgi.material.opacity = s.duz ? .8 : .5;
   const mx = (k.min.x + k.max.x) / 2, mz = (k.min.z + k.max.z) / 2, R = Math.hypot(k.max.x - k.min.x, k.max.z - k.min.z) / 2, H = k.max.y; U.olcek.value = Math.max(1, R / 9);
   // ışık kamerayla döner: sol yüz aydınlık, sağ yüz gölgede
-  const q = yon - .95; gunes.position.set(mx + Math.sin(q) * R * 2.2, H + R * 1.7, mz + Math.cos(q) * R * 2.2); gunes.target.position.set(mx, H * .3, mz); const sc = gunes.shadow.camera, sr = Math.hypot(R, H / 2) * 1.08; sc.left = sc.bottom = -sr; sc.right = sc.top = sr; sc.near = .5; sc.far = R * 8 + H * 2; sc.updateProjectionMatrix(); dolgu.position.set(mx + Math.sin(yon + 1.4) * R * 3, H, mz + Math.cos(yon + 1.4) * R * 3);
-  zemin.material.color.set(s.zemin); for (const z of [zemin, halka]) { z.scale.setScalar(R * 1.12); z.position.set(mx, z === zemin ? -.02 : -.01, mz); z.visible = !s.duz; }
+  const q = yon - .95; gunes.position.set(mx + Math.sin(q) * R * 2.2, H * Math.min(1, G[3]) + R * G[3], mz + Math.cos(q) * R * 2.2); gunes.target.position.set(mx, H * .3, mz); const sc = gunes.shadow.camera, sr = Math.hypot(R, H / 2) * 1.08; sc.left = sc.bottom = -sr; sc.right = sc.top = sr; sc.near = .5; sc.far = R * 8 + H * 2; sc.updateProjectionMatrix(); dolgu.position.set(mx + Math.sin(yon + 1.4) * R * 3, H, mz + Math.cos(yon + 1.4) * R * 3);
+  zemin.material.color.set(gok === 'gunduz' || gok === 'ikindi' ? s.zemin : '#121214'); for (const z of [zemin, halka]) { z.scale.setScalar(R * 1.12); z.position.set(mx, z === zemin ? -.02 : -.01, mz); z.visible = !s.duz; }
   const pay = Math.min(24, h * .06); let kam;
-  if (s.duz) { const o = Math.max((k.max.x - k.min.x + 1) / (w * .91), H / (h - ust - pay * 1.5)); kam = ko; ko.left = -w / 2 * o; ko.right = w / 2 * o; ko.bottom = -pay * 1.1 * o; ko.top = (h - pay * 1.1) * o; ko.position.set(mx, 0, 300); ko.updateProjectionMatrix(); }
-  else { const eg = .30, gor = H * Math.cos(eg) + 2 * R * Math.sin(eg), o = Math.max(2 * R * 1.1 / (w * .98), gor / (h - ust - pay * .6)), uz = o * h / 2 / Math.tan(Math.PI / 180 * 8), my = H * .5; kam = kp; kp.aspect = w / h; kp.position.set(mx + Math.sin(yon) * uz * Math.cos(eg), my + uz * Math.sin(eg), mz + Math.cos(yon) * uz * Math.cos(eg)); kp.lookAt(mx, my, mz); kp.setViewOffset(w, h, 0, -(h / 2 - pay - gor / 2 / o), w, h); kp.far = uz * 3; kp.updateProjectionMatrix(); }
-  const d = Math.min(3, Math.max(2, devicePixelRatio || 1)); ren.setPixelRatio(d); ren.setSize(w, h, false); ren.render(sah, kam); const e = ren.domElement; if (c.width !== e.width || c.height !== e.height) { c.width = e.width; c.height = e.height; } c.getContext('2d').drawImage(e, 0, 0);
+  if (s.duz) { const o = Math.max((k.max.x - k.min.x + 1) / (w * .91), H / (h - ust - alt - pay * 1.5)); kam = ko; ko.left = -w / 2 * o; ko.right = w / 2 * o; ko.bottom = -(pay * 1.1 + alt) * o; ko.top = (h - pay * 1.1 - alt) * o; ko.position.set(mx, 0, 300); ko.updateProjectionMatrix(); }
+  else { const eg = .30, gor = H * Math.cos(eg) + 2 * R * Math.sin(eg), o = Math.max(2 * R * 1.1 / (w * .98), gor / (h - ust - alt - pay * .6)), uz = o * h / 2 / Math.tan(Math.PI / 180 * 8), my = H * .5; kam = kp; kp.aspect = w / h; kp.position.set(mx + Math.sin(yon) * uz * Math.cos(eg), my + uz * Math.sin(eg), mz + Math.cos(yon) * uz * Math.cos(eg)); kp.lookAt(mx, my, mz); kp.setViewOffset(w, h, 0, -(h / 2 - pay - alt - gor / 2 / o), w, h); kp.far = uz * 3; kp.updateProjectionMatrix(); }
+  const d = boy ? 1 : Math.min(3, Math.max(2, devicePixelRatio || 1)); ren.setPixelRatio(d); ren.setSize(w, h, false); ren.render(sah, kam); const e = ren.domElement; if (c.width !== e.width || c.height !== e.height) { c.width = e.width; c.height = e.height; } c.getContext('2d').drawImage(e, 0, 0);
 }
+// Yapılar boş anda önceden kurulur, sekme geçişinde takılmasın
+export function hazirla(j = 0) { if (j >= YAPILAR.length || !ren) return; yapi(j); setTimeout(hazirla, 120, j + 1); }

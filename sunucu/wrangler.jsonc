@@ -1,0 +1,7 @@
+{
+  "name": "kulliye-hatirlatma",
+  "main": "index.js",
+  "compatibility_date": "2026-06-01",
+  "durable_objects": { "bindings": [{ "name": "ABONE", "class_name": "Abone" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Abone"] }]
+}

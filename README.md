@@ -10,3 +10,7 @@ Namaz takibi. Kılınan her vakit üç boyutlu bir yapıya taş ekler: çeşme, 
 Dosyalar: `app.js` ekranlar ve kayıt, `vakit.js` vakitler, `yapi.js` yapıların taşları, `sahne.js` çizim, `veri.js` şehirler ve temalar.
 
 Kullanılan kitaplıklar: three.js (MIT), adhan (MIT), Inter Tight ve IBM Plex Mono (OFL).
+
+## Hatırlatma sunucusu
+
+`sunucu/` klasörü ücretsiz bir Cloudflare Worker'dır. Bir kişinin kurması yeterlidir, uygulamayı kullanan herkese o sunucu hizmet eder. Cloudflare panelinde Workers bölümünden bu depo bağlanır, kök klasör `sunucu` seçilir. Çıkan adres `hatir.js` içindeki `SUNUCU` değerine yazılır. Bildirim anahtarını sunucu kendisi üretir ve saklar.
