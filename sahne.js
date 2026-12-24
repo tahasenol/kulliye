@@ -1,0 +1,63 @@
+// Yapı sahnesi: tek çizici bütün tuvalleri çizer, yalnız istendiğinde çalışır.
+import * as THREE from 'three';
+import { RoomEnvironment } from './three/RoomEnvironment.js';
+import { YAPILAR } from './yapi.js';
+export { YAPILAR };
+
+const C = c => new THREE.Color(c);
+const U = { renk: { value: Array.from({ length: 5 }, () => C('#fff')) }, bugun: { value: C('#fff') }, arz: { value: new THREE.Vector4() }, dusus: { value: new THREE.Vector2(1e9, 0) }, stil: { value: 0 }, isik: { value: 0 }, olcek: { value: 1 } };
+const mat = new THREE.MeshStandardMaterial({ roughness: .8, side: THREE.DoubleSide, shadowSide: THREE.BackSide });
+mat.onBeforeCompile = s => {
+  Object.assign(s.uniforms, U);
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 ken;attribute float pid;attribute vec2 bil;uniform vec2 dusus;varying vec4 vK;varying float vI;varying vec2 vB;varying vec3 vW,vNn;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=ken;vI=pid;vB=bil;vW=position;vNn=normal;if(pid>=dusus.x-.5)transformed.y+=dusus.y;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec4 vK;varying float vI;varying vec2 vB;varying vec3 vW,vNn;uniform vec3 renk[5];uniform vec3 bugun;uniform vec4 arz;uniform float stil,isik,olcek;float gT,gY;
+float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float gr(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
+vec3 yuzey(){int t=int(vB.x+.5);gT=vB.x;vec3 c=t==0?renk[0]:t==1?renk[1]:t==2?renk[2]:t==3?renk[3]:renk[4];
+ gY=(vI>=arz.x-.5&&vI<arz.y-.5&&t!=3)?1.:0.;
+ if(stil>2.5&&t==0){float b=mod(floor(vW.y/.62+.01),4.);if(b<.5)c=mix(vec3(.022,.07,.36),vec3(.018,.23,.33),step(.5,fract(vB.y*7.)));}
+ if(stil<.5||stil>2.5){float k=t==0?.30:t==4?.10:.16;c*=1.-k*.5+k*vB.y;}else if(stil<1.5)c*=.97+.05*vB.y;else c*=.93+.09*step(.5,vB.y);
+ if(stil<.5&&(t==0||t==4)){float g=gr(vW*vec3(3.,5.,3.)+vB.y*31.),d=gr(vW*26.),p=smoothstep(.70,.80,gr(vW*17.+5.));c*=.86+.22*g;c*=.93+.13*d;c*=1.-.24*p*(t==0?1.:.3);}
+ if(stil<.5&&t==1){c*=.86+.26*gr(vW*vec3(2.,.8,2.)+vB.y*9.);}
+ if(gY>.5)c=bugun*(stil<.5?.92+.1*gr(vW*9.):1.);
+ float e=min(vK.z-abs(vK.x),vK.w-abs(vK.y)),px=fwidth(e)+1e-5;float derz=stil>1.5&&stil<2.5?smoothstep(px*.35,px*1.2,e):smoothstep(0.,.055*olcek+px*.6,e);
+ c*=mix(stil>1.5&&stil<2.5?.34:stil>.5&&stil<1.5?.72:.50,1.,derz);
+ if(t==3&&isik>.5)c=vec3(.95,.55,.16);return c;}`)
+    .replace('#include <color_fragment>', 'diffuseColor.rgb=yuzey();')
+    .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gT>1.5&&gT<2.5&&stil<.5||gT>1.5&&gT<2.5&&stil>1.5?.32:gT>.5&&gT<1.5&&stil<.5?.52:gT>.5&&gT<1.5&&stil>2.5?.3:.86;')
+    .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gT>1.5&&gT<2.5&&(stil<.5||stil>2.5)?.85:gT>.5&&gT<1.5&&stil<.5?.3:0.;')
+    .replace('#include <opaque_fragment>', 'if(stil>1.5&&stil<2.5){vec3 q=normalize(vNn);float g=q.x<-.35?.90:q.x>.35?.62:1.;if(q.y>.6)g=1.08;outgoingLight=diffuseColor.rgb*g;}\nif(gT>2.5&&gT<3.5&&isik>.5)outgoingLight=diffuseColor.rgb;\n#include <opaque_fragment>');
+};
+
+export let ren = null;
+try { ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.toneMapping = THREE.NeutralToneMapping; ren.localClippingEnabled = true; } catch { ren = null; }
+const sah = new THREE.Scene(); sah.background = C('#000');
+const govde = new THREE.Mesh(new THREE.BufferGeometry(), mat); govde.castShadow = govde.receiveShadow = true; govde.frustumCulled = false;
+const kes = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), cizgi = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#8b8b96', transparent: true, opacity: .55, clippingPlanes: [kes] })); cizgi.frustumCulled = false;
+const gunes = new THREE.DirectionalLight('#fff0da', 2.5); gunes.castShadow = true; gunes.shadow.mapSize.set(2048, 2048); gunes.shadow.bias = -.0006; gunes.shadow.normalBias = .03; gunes.shadow.radius = 2.5;
+const dolgu = new THREE.DirectionalLight('#a9c2ee', .5);
+const zemin = new THREE.Mesh(new THREE.CircleGeometry(1, 80).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ roughness: .95 })); zemin.receiveShadow = true;
+const halka = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 120 }, (_, i) => new THREE.Vector3(Math.cos(i / 120 * Math.PI * 2), 0, Math.sin(i / 120 * Math.PI * 2)))), new THREE.LineBasicMaterial({ color: '#3c3c43' }));
+sah.add(govde, cizgi, gunes, gunes.target, dolgu, zemin, halka);
+if (ren) { sah.environment = new THREE.PMREMGenerator(ren).fromScene(new RoomEnvironment(), .04).texture; sah.environmentIntensity = .36; ren.toneMappingExposure = .98; }
+const kp = new THREE.PerspectiveCamera(16, 1, 1, 900), ko = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 900), onb = [];
+const yapi = i => onb[i] ??= YAPILAR[i][2]();
+
+/* i: yapı, konan ve dun: vakit sayısı, dus: son vaktin taşlarının yüksekliği 0-1, ust: yazıya ayrılan boşluk */
+export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 0 }) {
+  const w = c.clientWidth, h = c.clientHeight; if (!ren || !w || !h) return;
+  const y = yapi(i), P = y.gun * 5, kac = q => Math.min(y.adet, Math.round(q / P * y.adet)), sim = kac(konan), k = y.kutu, tam = sim >= y.adet, s = tema;
+  govde.geometry = y.g; y.g.setDrawRange(0, sim ? y.son[sim - 1] : 0); govde.visible = sim > 0; cizgi.geometry = y.cizgi; cizgi.visible = !tam; kes.constant = -(sim ? y.yk[Math.min(sim, y.adet - 1)] + .05 : -1);
+  U.arz.value.set(kac(dun), sim, 0, 0); U.dusus.value.set(dus ? kac(konan - 1) : 1e9, dus * k.max.y * .22); U.isik.value = tam ? 1 : 0;
+  s.r.forEach((q, j) => U.renk.value[j].set(q)); U.bugun.value.set(s.b); U.stil.value = s.stil; cizgi.material.opacity = s.duz ? .8 : .5;
+  const mx = (k.min.x + k.max.x) / 2, mz = (k.min.z + k.max.z) / 2, R = Math.hypot(k.max.x - k.min.x, k.max.z - k.min.z) / 2, H = k.max.y; U.olcek.value = Math.max(1, R / 9);
+  // ışık kamerayla döner: sol yüz aydınlık, sağ yüz gölgede
+  const q = yon - .95; gunes.position.set(mx + Math.sin(q) * R * 2.2, H + R * 1.7, mz + Math.cos(q) * R * 2.2); gunes.target.position.set(mx, H * .3, mz); const sc = gunes.shadow.camera, sr = Math.hypot(R, H / 2) * 1.08; sc.left = sc.bottom = -sr; sc.right = sc.top = sr; sc.near = .5; sc.far = R * 8 + H * 2; sc.updateProjectionMatrix(); dolgu.position.set(mx + Math.sin(yon + 1.4) * R * 3, H, mz + Math.cos(yon + 1.4) * R * 3);
+  zemin.material.color.set(s.zemin); for (const z of [zemin, halka]) { z.scale.setScalar(R * 1.12); z.position.set(mx, z === zemin ? -.02 : -.01, mz); z.visible = !s.duz; }
+  const pay = Math.min(24, h * .06); let kam;
+  if (s.duz) { const o = Math.max((k.max.x - k.min.x + 1) / (w * .91), H / (h - ust - pay * 1.5)); kam = ko; ko.left = -w / 2 * o; ko.right = w / 2 * o; ko.bottom = -pay * 1.1 * o; ko.top = (h - pay * 1.1) * o; ko.position.set(mx, 0, 300); ko.updateProjectionMatrix(); }
+  else { const eg = .30, gor = H * Math.cos(eg) + 2 * R * Math.sin(eg), o = Math.max(2 * R * 1.1 / (w * .98), gor / (h - ust - pay * .6)), uz = o * h / 2 / Math.tan(Math.PI / 180 * 8), my = H * .5; kam = kp; kp.aspect = w / h; kp.position.set(mx + Math.sin(yon) * uz * Math.cos(eg), my + uz * Math.sin(eg), mz + Math.cos(yon) * uz * Math.cos(eg)); kp.lookAt(mx, my, mz); kp.setViewOffset(w, h, 0, -(h / 2 - pay - gor / 2 / o), w, h); kp.far = uz * 3; kp.updateProjectionMatrix(); }
+  const d = Math.min(3, Math.max(2, devicePixelRatio || 1)); ren.setPixelRatio(d); ren.setSize(w, h, false); ren.render(sah, kam); const e = ren.domElement; if (c.width !== e.width || c.height !== e.height) { c.width = e.width; c.height = e.height; } c.getContext('2d').drawImage(e, 0, 0);
+}

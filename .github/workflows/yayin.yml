@@ -1,0 +1,21 @@
+# main dalına her gönderimde siteyi yayımlar
+name: Yayın
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+permissions: {contents: read, pages: write, id-token: write}
+concurrency: {group: sayfa, cancel-in-progress: false}
+jobs:
+  yayin:
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: '${{ steps.d.outputs.page_url }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir _s && cp -r *.html *.js *.css *.webmanifest three yazi simge _s/
+          sed -i "s/__SURUM__/${GITHUB_SHA::12}/" _s/sw.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: _s}
+      - id: d
+        uses: actions/deploy-pages@v4
