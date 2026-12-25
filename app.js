@@ -468,7 +468,8 @@ function hosOyna(o) {
   saatci((ms, g, kes) => {
     if (ben !== hosNo || !$('hosgeldin').open) return false; const bitti = ms > o.sure + 3200; if (hosTut === null && Math.abs(hosHiz) > 1e-4) { hosYon += hosHiz * g / 16; hosHiz *= .94 ** (g / 16); }
     hosKare(o, Math.max(0, ms - 400), kes); if (bitti) { n++; yavas += g > 40; } // yavaş telefonda kurulum tamamlanır, sonraki ağır dönüş durur
-    if (bitti && (o.hedef || n > 40 && yavas > n / 2)) { (hosDur = () => hosCiz({ ...hosSon, enD: 3 }))(); return false; }
+    if (bitti && (o.hedef || n > 40 && yavas > n / 2 || ms > o.sure + 1000 + 5200 * Math.PI * 4)) { // açık unutulursa iki gidiş gelişten sonra, hızı sıfırken durur
+      (hosDur = () => hosCiz({ ...hosSon, enD: 3 }))(); return false; }
   });
 }
 const hosDon = () => hosOyna(HOS_YAPI), hosKur = () => hosOyna(D.onden ? { i: D.onden, P: YAPILAR[D.onden][1] * 5, hedef: 6, pay: .2, sure: 2600 } : { i: 0, P: YAPILAR[0][1] * 5, pay: .09, sure: 4600 });
@@ -535,7 +536,7 @@ document.addEventListener('click', e => {
 addEventListener('change', e => { if (e.target.tagName === 'SELECT') ses('sekme', { dokunus: true }); });
 
 /* ---------- gezinme ---------- */
-function ekran() { if (!D.sehir) return; document.querySelectorAll('main>section').forEach(s => s.hidden = s.id !== 's-' + sekme); isaretle(nav.querySelector(`[data-s=${sekme}]`)); ({ bugun: bugunCiz, seri: seriCiz, hedef: hedefCiz, ayar: ayarCiz })[sekme](); }
+function ekran() { if (!D.sehir) return; document.querySelector('main').classList.toggle('uzun', seri().n > 999); document.querySelectorAll('main>section').forEach(s => s.hidden = s.id !== 's-' + sekme); isaretle(nav.querySelector(`[data-s=${sekme}]`)); ({ bugun: bugunCiz, seri: seriCiz, hedef: hedefCiz, ayar: ayarCiz })[sekme](); }
 function git(s, geri) { if (GERI && !geri && s !== sekme) { if (sekme === 'bugun') history.pushState({ s }, ''); else if (s === 'bugun') return history.back(); else history.replaceState({ s }, ''); } const a = SEK.indexOf(sekme), b = SEK.indexOf(s); if (a === b) return scrollTo({ top: 0, behavior: 'smooth' }); document.documentElement.style.setProperty('--yonu', (b > a ? 14 : -14) + 'px'); sekme = s; if (s !== 'bugun') onizle = null; seriBas = true; silSor = false; secili = null; ay = ''; ekran(); scrollTo(0, 0); }
 const GERI = /android/i.test(navigator.userAgent) && !cerceve; addEventListener('popstate', e => { if (GERI && D.sehir) git(e.state?.s || 'bugun', true); }); // Android'in geri tuşu önce Bugün'e döner
 const SEK = ['bugun', 'seri', 'hedef', 'ayar'], nav = document.querySelector('nav div');

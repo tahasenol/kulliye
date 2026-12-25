@@ -24,5 +24,5 @@ export function renkler({ bg, v, acik }) {
   const ink = acik ? kar('#16161a', v, .14) : '#f5f5f7', m = p => kar(bg, ink, p), b = p => kar(bg, '#ffffff', p);
   return { '--bg': bg, '--ink': ink, '--v': v, '--vy': acik ? '#ffffff' : '#000000', '--mute': m(acik ? .72 : .66), '--soluk': m(acik ? .64 : .5), '--sil': m(.36),
     '--cell': acik ? b(.62) : m(.1), '--line': m(acik ? .13 : .155), '--menu': acik ? b(.86) : m(.12), '--pen': acik ? b(.7) : m(.082), '--kenar': m(acik ? .14 : .2), '--dug': m(acik ? .1 : .175), '--alan': m(acik ? .075 : .145), '--sec': m(acik ? .15 : .22), '--cent': m(acik ? .2 : .21), '--an': m(acik ? .28 : .24), '--hal': m(acik ? .38 : .31), '--kir': acik ? '#cf2f3a' : '#ff5a5f',
-    '--nav': acik ? b(.7) + 'a6' : bg === '#000000' ? '#2a2a3080' : m(.17) + '99', '--navy': m(acik ? .7 : .72), '--parla': acik ? '#ffffffd9' : '#ffffff1f', '--golge': acik ? '#0003' : '#0009' };
+    '--nav': acik ? b(.7) + 'e6' : bg === '#000000' ? '#222227e0' : m(.17) + 'e0', '--navy': m(acik ? .7 : .72), '--parla': acik ? '#ffffffd9' : '#ffffff1f', '--golge': acik ? '#0003' : '#0009' };
 }
