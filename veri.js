@@ -5,9 +5,22 @@ export const SEHIRLER = `Adana 37.00 35.32 500|Adıyaman 37.76 38.28 501|Afyonka
 export const V = [['s', 'Sabah', 'Sabahın'], ['o', 'Öğle', 'Öğlenin'], ['i', 'İkindi', 'İkindinin'], ['a', 'Akşam', 'Akşamın'], ['y', 'Yatsı', 'Yatsının']];
 export const TUR = { v: 'Vaktinde', c: 'Cemaatle', k: 'Kaza' };
 
-// Temalar: renkler [taş, kurşun, altın, koyu, mermer], b bugünün taşı, v arayüz vurgusu
+// Temalar: r yapının renkleri [taş, kurşun, altın, koyu, mermer], b bugünün taşı, v vurgu, bg zemin; a açık görünümde değişenler
 export const TEMA = {
-  tas: { ad: 'Taş', v: '#e2cfa6', r: ['#cdb68a', '#738792', '#d9a02e', '#15130f', '#ded3bd'], b: '#ffffff', stil: 0, zemin: '#1a1815' },
-  cini: { ad: 'Çinili', v: '#45c4ba', r: ['#e6e1d3', '#168f8a', '#e0aa38', '#0d1430', '#f3efe4'], b: '#ff6f4a', stil: 3, zemin: '#11161c' },
-  pafta: { ad: 'Pafta', v: '#ff9a62', r: ['#e6dcc4', '#6d93a8', '#e3a93a', '#0a0a0c', '#f5efe0'], b: '#ff8748', stil: 2, zemin: '#000', duz: true },
+  tas: { ad: 'Taş', v: '#e2cfa6', bg: '#000000', r: ['#cdb68a', '#738792', '#d9a02e', '#15130f', '#ded3bd'], b: '#ffffff', stil: 0, zemin: '#1a1815', a: { v: '#7d5c1f', bg: '#f5f0e6', zemin: '#d8cdb8', b: '#fffdf6' } },
+  cini: { ad: 'Çinili', v: '#45c4ba', bg: '#000000', r: ['#e6e1d3', '#168f8a', '#e0aa38', '#0d1430', '#f3efe4'], b: '#ff6f4a', stil: 3, zemin: '#11161c', a: { v: '#0b6f6a', bg: '#eaf4f2', zemin: '#c3dad7' } },
+  pafta: { ad: 'Pafta', v: '#ff9a62', bg: '#000000', r: ['#e6dcc4', '#6d93a8', '#e3a93a', '#0a0a0c', '#f5efe0'], b: '#ff8748', stil: 2, zemin: '#000', duz: true, a: { v: '#ad4413', bg: '#f6f3ec' } },
+  mavi: { ad: 'Bebek mavisi', v: '#a9d8f7', bg: '#0a1826', r: ['#e2e9ee', '#7db4dc', '#dcb655', '#0e1620', '#f6f9fb'], b: '#4fb0f2', stil: 0, zemin: '#152b40', a: { v: '#1b5f94', bg: '#d6eafa', zemin: '#a9cde8' } },
+  yesil: { ad: 'Koyu yeşil', v: '#86d6ab', bg: '#05231a', r: ['#d9cfb2', '#1f6b4c', '#dba93a', '#07150f', '#ece4cf'], b: '#6fe3a4', stil: 0, zemin: '#0e3527', a: { v: '#0f5236', bg: '#e0eee4', zemin: '#a9cab5', b: '#2fb673' } },
+  lila: { ad: 'Lila', v: '#d3b9f5', bg: '#1a1228', r: ['#eae2ee', '#967abf', '#ddb258', '#140e1c', '#f8f4fa'], b: '#b583f5', stil: 0, zemin: '#2c1f42', a: { v: '#6b3fa6', bg: '#ece2f9', zemin: '#cbb6e6' } },
 };
+// Temanın koyu ya da açık hâli
+export const gorunum = (k, acik) => ({ ...TEMA[k], ...(acik ? TEMA[k].a : {}), acik: !!acik });
+const kar = (a, b, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - p) + parseInt(b.slice(i, i + 2), 16) * p).toString(16).padStart(2, '0')).join('');
+// Arayüzün bütün renkleri zemin, yazı ve vurgudan türetilir
+export function renkler({ bg, v, acik }) {
+  const ink = acik ? kar('#16161a', v, .14) : '#f5f5f7', m = p => kar(bg, ink, p), b = p => kar(bg, '#ffffff', p);
+  return { '--bg': bg, '--ink': ink, '--v': v, '--vy': acik ? '#ffffff' : '#000000', '--mute': m(acik ? .72 : .66), '--soluk': m(acik ? .64 : .5), '--sil': m(.36),
+    '--cell': acik ? b(.62) : m(.1), '--line': m(acik ? .13 : .155), '--menu': acik ? b(.86) : m(.12), '--pen': acik ? b(.7) : m(.082), '--kenar': m(acik ? .14 : .2), '--dug': m(acik ? .1 : .175), '--alan': m(acik ? .075 : .145), '--sec': m(acik ? .15 : .22), '--cent': m(acik ? .2 : .21), '--an': m(acik ? .28 : .24), '--hal': m(acik ? .38 : .31), '--kir': acik ? '#cf2f3a' : '#ff5a5f',
+    '--nav': acik ? b(.7) + 'a6' : bg === '#000000' ? '#2a2a3080' : m(.17) + '99', '--navy': m(acik ? .7 : .72), '--parla': acik ? '#ffffffd9' : '#ffffff1f', '--golge': acik ? '#0003' : '#0009' };
+}

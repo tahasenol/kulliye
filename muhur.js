@@ -9,8 +9,8 @@ export function muhur(n, t) {
   const id = 'mg' + ++no;
   const k = kademe(n), [tas, , altin, , mermer] = t.r, vurgu = t.v, cini = t.stil === 3 ? '#1c3f9a' : t.stil === 2 ? '#3f6377' : '#2f6f78', bos = k < 0; let ic = '';
   const son = KADEME[k + 1]?.[0], bas = bos ? 0 : KADEME[k][0], oran = son ? (n - bas) / (son - bas) : 1;
-  const cent = Array.from({ length: 40 }, (_, i) => `<path d="M${N(47.200, i / 40 * T)}L${N(49.600, i / 40 * T)}" stroke="${i < Math.round(oran * 40) ? vurgu : '#34343a'}" stroke-width="1.5"/>`).join('');
-  const zemin = bos ? `<circle cx="50" cy="50" r="42" stroke="#4b4b53" stroke-width="1.2" stroke-dasharray="3 4"/>` : `<circle cx="50" cy="50" r="44" fill="${k > 2 ? altin : tas}"/><circle cx="50" cy="50" r="44" fill="url(#${id})"/><circle cx="50" cy="50" r="40" fill="${k > 1 ? cini : tas}" stroke="#0007" stroke-width="1.2"/>`;
+  const cent = Array.from({ length: 40 }, (_, i) => `<path d="M${N(47.200, i / 40 * T)}L${N(49.600, i / 40 * T)}" stroke="${i < Math.round(oran * 40) ? vurgu : 'var(--cent,#34343a)'}" stroke-width="1.5"/>`).join('');
+  const zemin = bos ? `<circle cx="50" cy="50" r="42" stroke="var(--hal,#4b4b53)" stroke-width="1.2" stroke-dasharray="3 4"/>` : `<circle cx="50" cy="50" r="44" fill="${k > 2 ? altin : tas}"/><circle cx="50" cy="50" r="44" fill="url(#${id})"/><circle cx="50" cy="50" r="40" fill="${k > 1 ? cini : tas}" stroke="#0007" stroke-width="1.2"/>`;
   if (k === 0) ic = oyma(yildiz(8, 2, 27), 3.2, mermer);
   if (k === 1) ic = `<path d="${yildiz(8, 3, 36)}" fill="#0002"/>` + oyma(yildiz(8, 3, 36), 3, mermer) + `<circle cx="50" cy="50" r="7" fill="${cini}" stroke="#0007"/>`;
   if (k === 2) ic = oyma(yildiz(12, 5, 37), 2.3, mermer) + `<circle cx="50" cy="50" r="7.500" fill="${tas}" stroke="#0008"/>` + oyma(yildiz(8, 3, 5.500), .9, mermer);

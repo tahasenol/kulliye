@@ -13,7 +13,7 @@
   Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition: f => window.setTimeout(() => f({ coords: { latitude: 41.01, longitude: 28.98 } }), 420) } });
   Object.defineProperty(navigator, 'serviceWorker', { value: { register: () => Promise.resolve(), addEventListener() {}, ready: new Promise(() => {}), controller: null } });
   Object.defineProperty(navigator, 'share', { configurable: true, value: () => Promise.resolve() }); Object.defineProperty(navigator, 'onLine', { value: true });
-  window.PushManager ||= function () {}; window.Notification = { permission: 'granted' };
+  window.AudioContext = window.webkitAudioContext = undefined; window.PushManager ||= function () {}; window.Notification = { permission: 'granted' };
   const gor = new Map();
   window.__ileri = n => { // n: yeni an (ms)
     t = n; let k = 0; for (;;) { z.sort((a, b) => a.t - b.t); const x = z[0]; if (!x || x.t > t || k++ > 200) break; if (x.ms) x.t += x.ms; else z.shift(); x.f(...x.a); }
