@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir _s && cp -r *.html *.js *.css *.webmanifest three yazi simge _s/
+          mkdir _s && cp -r *.html *.js *.css *.webmanifest three yazi simge kareler _s/
           sed -i "s/__SURUM__/${GITHUB_SHA::12}/" _s/sw.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

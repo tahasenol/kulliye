@@ -1,0 +1,8 @@
+{"level": 2, "use": "personal", "core": "building under construction, time left in the current prayer, five prayers of today, the Kildim button, streak; lock screen: prayer times only", "asked": "construction design from the approved mockup: black ground, stone building, sand accent; lock screen small one shows only the times", "theme": true, "build": "bike",
+"things": ["stone building rising course by course", "prayer timetable", "stone blocks", "scaffold lines", "dome", "sundial"],
+"ideas": [
+{"name": "İnşaat", "body": "stone building on black, unfinished part as thin lines", "holds": "building height = prayers kept; five blocks = today; large digits = time left", "detail": "no texture beyond the app's own render, no people", "own": true, "ground": "#000000 #F5F5F7 #E2CFA6 #303036, dark twin same", "type": "default", "rows": "prayer name, time, mark", "fit": 5},
+{"name": "Taş sırası", "body": "five wide stone blocks in one course", "holds": "each block is a prayer, filled when kept", "detail": "no building", "own": false, "ground": "#15130F #E2CFA6 #F5F5F7", "type": "default", "rows": "block with name and time", "fit": 4},
+{"name": "Güneş yolu", "body": "one flat arc from dawn to night", "holds": "five points at their hours, now as a dot", "detail": "no sky scene", "own": true, "ground": "#0F1B2D #FFFFFF #F2B84B", "type": "rounded", "rows": "time under each point", "fit": 3},
+{"name": "Vakit kartı", "body": "white card, ink text", "holds": "times in a column, the current one bold", "detail": "no picture", "own": false, "ground": "#FFFFFF #111111 #1E7B6B, dark #121419", "type": "default", "rows": "name left, time right", "fit": 4, "calm": true}
+]}
