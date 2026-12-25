@@ -8,14 +8,16 @@ import { ciniRenk } from './muhur.js';
 export { YAPILAR };
 
 const C = c => new THREE.Color(c);
-const U = { renk: { value: Array.from({ length: 5 }, () => C('#fff')) }, bugun: { value: C('#fff') }, arz: { value: new THREE.Vector4() }, dusus: { value: new THREE.Vector2(1e9, 0) }, akis: { value: new THREE.Vector3(1e9, 1, 0) }, stil: { value: 0 }, isik: { value: 0 }, olcek: { value: 1 }, sus: { value: new THREE.Vector3() }, cinir: { value: C('#fff') } };
+const U = { renk: { value: Array.from({ length: 5 }, () => C('#fff')) }, bugun: { value: C('#fff') }, arz: { value: new THREE.Vector4() }, dusus: { value: new THREE.Vector2(1e9, 0) }, akis: { value: new THREE.Vector3(1e9, 1, 0) }, stil: { value: 0 }, isik: { value: 0 }, olcek: { value: 1 }, sus: { value: new THREE.Vector3() }, cinir: { value: C('#fff') }, savrul: { value: new THREE.Vector3() } };
+/* Taşın yeri: son konan taş düşer, kurulan taşlar sırayla iner. savrul.x açıkken taşlar ortanın (y,z) çevresinde dönerek süzülür ve her biri kendi hızındadır */
+const YER_B = 'attribute vec4 ken;attribute float pid;attribute vec2 bil;uniform vec2 dusus;uniform vec3 akis,savrul;varying float vT;', YER = `vT=0.;if(pid>=dusus.x-.5)transformed.y+=dusus.y;if(pid>=akis.x){float t=(pid-akis.x)/akis.y;if(savrul.x>0.){float r=fract(bil.y*7.31),q;t=clamp(t*(.62+.76*r),0.,1.);vT=t;q=t*t*(1.6-.6*t);float a=savrul.x*q*(.7+.6*r);vec2 o=transformed.xz-savrul.yz;transformed.xz=savrul.yz+mat2(cos(a),sin(a),-sin(a),cos(a))*o*(1.+q*(.10+.22*r));transformed.y+=q*akis.z*(.55+.75*r);}else transformed.y+=pow(t,1.6)*akis.z;}`;
 const mat = new THREE.MeshStandardMaterial({ roughness: .8, side: THREE.DoubleSide, shadowSide: THREE.BackSide });
 mat.onBeforeCompile = s => {
   Object.assign(s.uniforms, U);
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 ken;attribute float pid;attribute vec2 bil;uniform vec2 dusus;uniform vec3 akis;varying vec4 vK;varying float vI;varying vec2 vB;varying vec3 vW,vNn;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=ken;vI=pid;vB=bil;vW=position;vNn=normal;if(pid>=dusus.x-.5)transformed.y+=dusus.y;if(pid>=akis.x)transformed.y+=pow((pid-akis.x)/akis.y,1.6)*akis.z;');
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + YER_B + 'varying vec4 vK;varying float vI;varying vec2 vB;varying vec3 vW,vNn;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=ken;vI=pid;vB=bil;vW=position;vNn=normal;' + YER);
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec4 vK;varying float vI;varying vec2 vB;varying vec3 vW,vNn;uniform vec3 renk[5];uniform vec3 bugun;uniform vec4 arz;uniform float stil,isik,olcek;uniform vec3 sus,cinir;float gT,gY,gA;
+varying vec4 vK;varying float vI;varying vec2 vB;varying vec3 vW,vNn;uniform vec3 renk[5];uniform vec3 bugun;uniform vec4 arz;uniform float stil,isik,olcek;uniform vec3 sus,cinir;varying float vT;float gT,gY,gA;
 float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float gr(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
 // Süsleme: duvar sırasında cemaatle çini, sünnetle oyma; kubbe tepesinde geciktirmedikçe altın. Oran kadar taş süslenir
@@ -37,13 +39,13 @@ vec3 yuzey(){int t=int(vB.x+.5);gT=vB.x;vec3 c=t==0?renk[0]:t==1?renk[1]:t==2?re
     .replace('#include <color_fragment>', 'diffuseColor.rgb=yuzey();')
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gA>.5?.3:gT>1.5&&gT<2.5&&stil<.5||gT>1.5&&gT<2.5&&stil>1.5?.32:gT>.5&&gT<1.5&&stil<.5?.52:gT>.5&&gT<1.5&&stil>2.5?.3:.86;')
     .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gA>.5&&gA<1.5?.85:gT>1.5&&gT<2.5&&(stil<.5||stil>2.5)?.85:gT>.5&&gT<1.5&&stil<.5?.3:0.;')
-    .replace('#include <opaque_fragment>', 'if(stil>1.5&&stil<2.5){vec3 q=normalize(vNn);float g=q.x<-.35?.90:q.x>.35?.62:1.;if(q.y>.6)g=1.08;outgoingLight=diffuseColor.rgb*g;}\nif(gT>2.5&&gT<3.5&&vB.y<isik)outgoingLight=diffuseColor.rgb;\n#include <opaque_fragment>');
+    .replace('#include <opaque_fragment>', 'if(stil>1.5&&stil<2.5){vec3 q=normalize(vNn);float g=q.x<-.35?.90:q.x>.35?.62:1.;if(q.y>.6)g=1.08;outgoingLight=diffuseColor.rgb*g;}\nif(gT>2.5&&gT<3.5&&vB.y<isik)outgoingLight=diffuseColor.rgb;\n#include <opaque_fragment>').replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor*=1.-smoothstep(.25,.92,vT);'); // uzaktaki taş saydamdır, göğün içinden belirir
 };
 
 export let ren = null;
 try { ren = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.toneMapping = THREE.NeutralToneMapping; ren.localClippingEnabled = true; } catch { ren = null; }
 const sah = new THREE.Scene(); // zemin saydamdır, rengi ve gökyüzü çizimden önce tuvale konur
-const govde = new THREE.Mesh(new THREE.BufferGeometry(), mat); govde.castShadow = govde.receiveShadow = true; govde.frustumCulled = false;
+const govde = new THREE.Mesh(new THREE.BufferGeometry(), mat); govde.castShadow = govde.receiveShadow = true; govde.customDepthMaterial = new THREE.MeshDepthMaterial(); govde.customDepthMaterial.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + YER_B).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + YER); }; // inen taşın gölgesi de onunla iner govde.frustumCulled = false;
 const kes = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), cizgi = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#8b8b96', transparent: true, opacity: .55, clippingPlanes: [kes] })); cizgi.frustumCulled = false;
 const gunes = new THREE.DirectionalLight('#fff0da', 2.5); gunes.castShadow = true; gunes.shadow.mapSize.set(2048, 2048); gunes.shadow.bias = -.0006; gunes.shadow.normalBias = .03; gunes.shadow.radius = 2.5;
 const dolgu = new THREE.DirectionalLight('#a9c2ee', .5);
@@ -60,10 +62,10 @@ const yapi = i => onb[i] ??= YAPILAR[i][2]();
    oturan: yeniden kurulurken yerine inmiş vakit; oturan ile konan arasındaki taşlar sırayla iner, pay: o aralığın tam genişliği */
 // Vakte göre ışık: [güneş rengi, güç, ortam, güneş yüksekliği, dolgu rengi, dolgu gücü]
 const GOK = { gunduz: ['#fff0da', 2.5, .36, 1.7, '#a9c2ee', .5], sabah: ['#ffcfc0', 1.9, .27, .75, '#7d9be6', .8], ikindi: ['#ffd9a0', 2.6, .31, 1.05, '#9db6e8', .5], aksam: ['#ffb585', 2.3, .22, .6, '#8f93d0', .6], gece: ['#cfd6ea', 1.45, .2, 1.8, '#8794bd', .45] };
-export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 0, gok = 'gunduz', isik, boy, alt = 0, oturan = konan, pay: aralik = 0, arka, saydam, yazi = '', sus, avlu = '' }) {
+export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 0, gok = 'gunduz', isik, boy, alt = 0, oturan = konan, pay: aralik = 0, arka, saydam, yazi = '', sus, avlu = '', avluBoy = 1, savrul = 0 }) {
   const [w, h] = boy || [c.clientWidth, c.clientHeight]; if (!ren || !w || !h || ren.getContext().isContextLost()) return;
   const y = yapi(i), P = y.gun * 5, kac = q => Math.min(y.adet, Math.round(q / P * y.adet)), sim = kac(konan), k = y.kutu, tam = sim >= y.adet, s = tema;
-  govde.geometry = y.g; y.g.setDrawRange(0, sim ? y.son[sim - 1] : 0); govde.visible = sim > 0; cizgi.geometry = y.cizgi; cizgi.visible = !tam; const inen = aralik ? kac(oturan) : sim; kes.constant = -(inen ? y.yk[Math.min(inen, y.adet - 1)] + .05 : -1); U.akis.value.set(aralik ? inen : 1e9, Math.max(1, kac(aralik)), k.max.y * .4);
+  govde.geometry = y.g; y.g.setDrawRange(0, sim ? y.son[sim - 1] : 0); govde.visible = sim > 0; cizgi.geometry = y.cizgi; const inen = aralik ? kac(oturan) : sim; cizgi.visible = inen < y.adet; U.savrul.value.set(savrul, (k.min.x + k.max.x) / 2, (k.min.z + k.max.z) / 2); kes.constant = -(inen > 0 ? y.yk[Math.min(inen, y.adet - 1)] + .05 : -1); U.akis.value.set(aralik ? inen : 1e9, Math.max(1, kac(aralik)), k.max.y * .4);
   U.arz.value.set(kac(dun), sim, 0, 0); U.dusus.value.set(dus ? kac(konan - 1) : 1e9, dus * k.max.y * .22); U.isik.value = isik ?? (tam || gok === 'gece' ? 1 : 0); const G = GOK[gok]; gunes.color.set(G[0]); gunes.intensity = G[1]; sah.environmentIntensity = G[2]; dolgu.color.set(G[4]); dolgu.intensity = G[5]; if (s.acik) { gunes.intensity = Math.max(2.1, G[1]); sah.environmentIntensity = Math.max(.5, G[2] + .16); }
   s.r.forEach((q, j) => U.renk.value[j].set(q)); U.bugun.value.set(s.b); U.sus.value.set(...(sus || [0, 0, 0])); U.cinir.value.set(ciniRenk(s)); U.stil.value = s.stil; cizgi.material.opacity = s.duz ? .8 : .5;
   const mx = (k.min.x + k.max.x) / 2, mz = (k.min.z + k.max.z) / 2, R = Math.hypot(k.max.x - k.min.x, k.max.z - k.min.z) / 2, H = k.max.y; U.olcek.value = Math.max(1, R / 9);
@@ -73,7 +75,7 @@ export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 
   const pay = Math.min(24, h * .06); let kam;
   if (s.duz) { const o = Math.max((k.max.x - k.min.x + 1) / (w * .91), H / (h - ust - alt - pay * 1.5)); kam = ko; ko.left = -w / 2 * o; ko.right = w / 2 * o; ko.bottom = -(pay * 1.1 + alt) * o; ko.top = (h - pay * 1.1 - alt) * o; ko.position.set(mx, 0, 300); ko.updateProjectionMatrix(); }
   else { const eg = .30, gor = H * Math.cos(eg) + 2 * R * Math.sin(eg), o = Math.max(2 * R * 1.1 / (w * .98), gor / (h - ust - alt - pay * .6)), uz = o * h / 2 / Math.tan(Math.PI / 180 * 8), my = H * .5; kam = kp; kp.aspect = w / h; kp.position.set(mx + Math.sin(yon) * uz * Math.cos(eg), my + uz * Math.sin(eg), mz + Math.cos(yon) * uz * Math.cos(eg)); kp.lookAt(mx, my, mz); kp.setViewOffset(w, h, 0, -(h / 2 - pay - alt - gor / 2 / o), w, h); kp.far = uz * 3; kp.updateProjectionMatrix(); }
-  const d = boy ? 1 : Math.min(3, Math.max(2, devicePixelRatio || 1)); ren.setPixelRatio(d); mahya(i, yazi, s, h * d / 2); bahce(i, k, s.duz ? '' : avlu, gok === 'gece' || gok === 'aksam'); ren.setSize(w, h, false); ren.render(sah, kam); const e = ren.domElement; if (c.width !== e.width || c.height !== e.height) { c.width = e.width; c.height = e.height; } const x = c.getContext('2d'); if (saydam) x.clearRect(0, 0, c.width, c.height); else { x.fillStyle = s.bg; x.fillRect(0, 0, c.width, c.height); } arka?.(x, c.width, c.height); x.drawImage(e, 0, 0);
+  const d = boy ? 1 : Math.min(3, Math.max(2, devicePixelRatio || 1)); ren.setPixelRatio(d); mahya(i, yazi, s, h * d / 2); bahce(i, k, s.duz || avluBoy < .01 ? '' : avlu, gok === 'gece' || gok === 'aksam').scale.y = Math.max(.01, avluBoy); ren.setSize(w, h, false); ren.render(sah, kam); const e = ren.domElement; if (c.width !== e.width || c.height !== e.height) { c.width = e.width; c.height = e.height; } const x = c.getContext('2d'); if (saydam) x.clearRect(0, 0, c.width, c.height); else { x.fillStyle = s.bg; x.fillRect(0, 0, c.width, c.height); } arka?.(x, c.width, c.height); x.drawImage(e, 0, 0);
 }
 // Yapılar boş anda önceden kurulur, sekme geçişinde takılmasın
 export function hazirla(j = 0) { if (j >= YAPILAR.length || !ren) return; yapi(j); setTimeout(hazirla, 120, j + 1); }
