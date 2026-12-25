@@ -4,7 +4,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { anahtarUret, gonder } from './webpush.js';
 
-const KOKEN = ['https://tahasenol.github.io'], AD = { s: ['Sabah', 'Sabahın'], o: ['Öğle', 'Öğlenin'], c: ['Cuma', 'Cumanın'], i: ['İkindi', 'İkindinin'], a: ['Akşam', 'Akşamın'], y: ['Yatsı', 'Yatsının'] };
+const KOKEN = ['https://tahasenol.github.io'], AD = { s: ['Sabah', 'Sabahın'], o: ['Öğle', 'Öğlenin'], c: ['Cuma', 'Cumanın'], i: ['İkindi', 'İkindinin'], a: ['Akşam', 'Akşamın'], y: ['Yatsı', 'Yatsının'], h: ['Sahur', 'Sahurun'] };
 const PUSH = /^https:\/\/([\w-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
 const GEC = 15 * 6e4, KOD = 10 * 6e4, UZUN = 90 * 864e5;
 
@@ -24,7 +24,7 @@ export class Abone extends DurableObject {
   async wIsle({ x, t }) { const w = await this.ctx.storage.get('w'); if (!w) return false; w.ek = [...w.ek.filter(q => q.x !== x), { n: ++w.no, x, t }].slice(-200); await this.ctx.storage.put('w', w); return true; }
   async alarm() {
     const d = await this.ctx.storage.get('d'); if (!d) return this.ctx.storage.deleteAll(); const t = Date.now(), gelen = d.olay.filter(o => o.t <= t); if (!gelen.length) return this.kur(d); d.olay = d.olay.filter(o => o.t > t);
-    let m = null; for (const o of gelen) if (t - o.t < GEC && !d.kil.includes(o.k + o.v[0].replace('c', 'o'))) m = o.dk ? { b: `${AD[o.v][1]} çıkmasına ${o.dk === 60 ? '1 saat' : o.dk + ' dakika'}`, y: 'Kıldıysan işaretle, taşı yerine konsun.', e: 'vakit' } : { b: `${AD[o.v][0]} vakti girdi`, y: o.s, e: 'vakit' };
+    let m = null; for (const o of gelen) if (t - o.t < GEC && !d.kil.includes(o.k + o.v[0].replace('c', 'o'))) m = o.v === 'h' ? { b: `İmsaka ${o.dk} dakika`, y: `Sahur vakti. İmsak ${o.s}.`, e: 'vakit' } : o.dk ? { b: `${AD[o.v][1]} çıkmasına ${o.dk === 60 ? '1 saat' : o.dk + ' dakika'}`, y: 'Kıldıysan işaretle, taşı yerine konsun.', e: 'vakit' } : { b: `${AD[o.v][0]} vakti girdi`, y: o.s, e: 'vakit' };
     if (!m && !d.olay.length) m = { b: 'Hatırlatmalar bitti', y: 'Yeni vakitler için uygulamayı bir kez aç.', e: 'vakit' };
     if (m) { const r = await gonder(d.sub, m, await this.env.ABONE.get(this.env.ABONE.idFromName('vapid')).anahtar(), 1800); if (r.status === 404 || r.status === 410) return this.sil(); if (r.status >= 500 || r.status === 429) throw Error('push ' + r.status); if (!r.ok) console.log('push', r.status, (await r.text()).slice(0, 200)); }
     await this.ctx.storage.put('d', d); await this.kur(d);

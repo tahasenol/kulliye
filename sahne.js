@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './three/RoomEnvironment.js';
 import { YAPILAR } from './yapi.js';
+import { mahya } from './mahya.js';
 export { YAPILAR };
 
 const C = c => new THREE.Color(c);
@@ -40,7 +41,7 @@ const gunes = new THREE.DirectionalLight('#fff0da', 2.5); gunes.castShadow = tru
 const dolgu = new THREE.DirectionalLight('#a9c2ee', .5);
 const zemin = new THREE.Mesh(new THREE.CircleGeometry(1, 80).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ roughness: .95 })); zemin.receiveShadow = true;
 const halka = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 120 }, (_, i) => new THREE.Vector3(Math.cos(i / 120 * Math.PI * 2), 0, Math.sin(i / 120 * Math.PI * 2)))), new THREE.LineBasicMaterial({ color: '#3c3c43' }));
-sah.add(govde, cizgi, gunes, gunes.target, dolgu, zemin, halka);
+sah.add(govde, cizgi, gunes, gunes.target, dolgu, zemin, halka, mahya(0, ''));
 const ortam = () => { sah.environment = new THREE.PMREMGenerator(ren).fromScene(new RoomEnvironment(), .04).texture; };
 let geldi = null; export const geriGelince = f => { geldi = f; }; // telefon çizim belleğini geri alıp yeniden verince ortam ışığı baştan kurulur
 if (ren) { ortam(); sah.environmentIntensity = .36; ren.toneMappingExposure = .98; ren.domElement.addEventListener('webglcontextrestored', () => { ortam(); geldi?.(); }); }
@@ -51,7 +52,7 @@ const yapi = i => onb[i] ??= YAPILAR[i][2]();
    oturan: yeniden kurulurken yerine inmiş vakit; oturan ile konan arasındaki taşlar sırayla iner, pay: o aralığın tam genişliği */
 // Vakte göre ışık: [güneş rengi, güç, ortam, güneş yüksekliği, dolgu rengi, dolgu gücü]
 const GOK = { gunduz: ['#fff0da', 2.5, .36, 1.7, '#a9c2ee', .5], sabah: ['#ffcfc0', 1.9, .27, .75, '#7d9be6', .8], ikindi: ['#ffd9a0', 2.6, .31, 1.05, '#9db6e8', .5], aksam: ['#ffb585', 2.3, .22, .6, '#8f93d0', .6], gece: ['#cfd6ea', 1.45, .2, 1.8, '#8794bd', .45] };
-export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 0, gok = 'gunduz', isik, boy, alt = 0, oturan = konan, pay: aralik = 0, arka, saydam }) {
+export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 0, gok = 'gunduz', isik, boy, alt = 0, oturan = konan, pay: aralik = 0, arka, saydam, yazi = '' }) {
   const [w, h] = boy || [c.clientWidth, c.clientHeight]; if (!ren || !w || !h || ren.getContext().isContextLost()) return;
   const y = yapi(i), P = y.gun * 5, kac = q => Math.min(y.adet, Math.round(q / P * y.adet)), sim = kac(konan), k = y.kutu, tam = sim >= y.adet, s = tema;
   govde.geometry = y.g; y.g.setDrawRange(0, sim ? y.son[sim - 1] : 0); govde.visible = sim > 0; cizgi.geometry = y.cizgi; cizgi.visible = !tam; const inen = aralik ? kac(oturan) : sim; kes.constant = -(inen ? y.yk[Math.min(inen, y.adet - 1)] + .05 : -1); U.akis.value.set(aralik ? inen : 1e9, Math.max(1, kac(aralik)), k.max.y * .4);
@@ -64,7 +65,7 @@ export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 
   const pay = Math.min(24, h * .06); let kam;
   if (s.duz) { const o = Math.max((k.max.x - k.min.x + 1) / (w * .91), H / (h - ust - alt - pay * 1.5)); kam = ko; ko.left = -w / 2 * o; ko.right = w / 2 * o; ko.bottom = -(pay * 1.1 + alt) * o; ko.top = (h - pay * 1.1 - alt) * o; ko.position.set(mx, 0, 300); ko.updateProjectionMatrix(); }
   else { const eg = .30, gor = H * Math.cos(eg) + 2 * R * Math.sin(eg), o = Math.max(2 * R * 1.1 / (w * .98), gor / (h - ust - alt - pay * .6)), uz = o * h / 2 / Math.tan(Math.PI / 180 * 8), my = H * .5; kam = kp; kp.aspect = w / h; kp.position.set(mx + Math.sin(yon) * uz * Math.cos(eg), my + uz * Math.sin(eg), mz + Math.cos(yon) * uz * Math.cos(eg)); kp.lookAt(mx, my, mz); kp.setViewOffset(w, h, 0, -(h / 2 - pay - alt - gor / 2 / o), w, h); kp.far = uz * 3; kp.updateProjectionMatrix(); }
-  const d = boy ? 1 : Math.min(3, Math.max(2, devicePixelRatio || 1)); ren.setPixelRatio(d); ren.setSize(w, h, false); ren.render(sah, kam); const e = ren.domElement; if (c.width !== e.width || c.height !== e.height) { c.width = e.width; c.height = e.height; } const x = c.getContext('2d'); if (saydam) x.clearRect(0, 0, c.width, c.height); else { x.fillStyle = s.bg; x.fillRect(0, 0, c.width, c.height); } arka?.(x, c.width, c.height); x.drawImage(e, 0, 0);
+  const d = boy ? 1 : Math.min(3, Math.max(2, devicePixelRatio || 1)); ren.setPixelRatio(d); mahya(i, yazi, s, h * d / 2); ren.setSize(w, h, false); ren.render(sah, kam); const e = ren.domElement; if (c.width !== e.width || c.height !== e.height) { c.width = e.width; c.height = e.height; } const x = c.getContext('2d'); if (saydam) x.clearRect(0, 0, c.width, c.height); else { x.fillStyle = s.bg; x.fillRect(0, 0, c.width, c.height); } arka?.(x, c.width, c.height); x.drawImage(e, 0, 0);
 }
 // Yapılar boş anda önceden kurulur, sekme geçişinde takılmasın
 export function hazirla(j = 0) { if (j >= YAPILAR.length || !ren) return; yapi(j); setTimeout(hazirla, 120, j + 1); }
