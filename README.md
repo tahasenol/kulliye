@@ -7,7 +7,7 @@ Namaz takibi. Kılınan her vakit üç boyutlu bir yapıya taş ekler: çeşme, 
 - Vakitler Diyanet takviminden (ezanvakti.emushaf.net) gelir; bağlantı yoksa cihazda hesaplanır.
 - `main` dalına gönderilen her değişiklik kendiliğinden yayımlanır.
 
-Dosyalar: `app.js` ekranlar ve kayıt, `cek.js` aşağı çekme hareketi, `vakit.js` vakitler, `yapi.js` yapıların taşları, `sahne.js` çizim, `mahya.js` minareler arasındaki ışıklı yazı, `gok.js` gökyüzü ve ay, `muhur.js` seri ve başarım mühürleri, `pano.js` yıl panosu, `takvim.js` hicri takvim, dinî günler, kerahat ve kıble hesabı, `kible.js` kıble penceresi, `ramazan.js` Ramazan modu, `icgoru.js` kişisel içgörüler, `veri.js` şehirler, altı tema ve arayüz renkleri, `ses.js` dokunma ve taş sesleri (dosya kullanmaz, hesaplanır).
+Dosyalar: `app.js` ekranlar ve kayıt, `cek.js` aşağı çekme hareketi, `vakit.js` vakitler, `yapi.js` yapıların taşları, `sahne.js` çizim, `mahya.js` minareler arasındaki ışıklı yazı, `bahce.js` nafilelerle büyüyen avlu, `gok.js` gökyüzü ve ay, `muhur.js` seri ve başarım mühürleri, `pano.js` yıl panosu, `takvim.js` hicri takvim, dinî günler, kerahat ve kıble hesabı, `kible.js` kıble penceresi, `ramazan.js` Ramazan modu, `icgoru.js` kişisel içgörüler, `veri.js` şehirler, altı tema ve arayüz renkleri, `ses.js` dokunma ve taş sesleri (dosya kullanmaz, hesaplanır).
 
 Kullanılan kitaplıklar: three.js (MIT), adhan (MIT), Inter Tight ve IBM Plex Mono (OFL).
 
