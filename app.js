@@ -292,7 +292,7 @@ function ayarCiz() {
 $('yedekSimdi').onclick = () => { D.yedekSus = Date.now() - 23 * 864e5; $('yedekAl').click(); }; $('muhur').onclick = () => git('seri');
 $('yedekAl').onclick = async () => {
   const ad = `kulliye-yedek-${bugun()}.json`, f = new File([JSON.stringify({ uygulama: 'kulliye', ...D, yedek: 0 })], ad, { type: 'application/json' }); try { if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] }); else indirDosya(f); D.yedek = Date.now(); sakla(); ekran(); } catch (e) { if (e.name !== 'AbortError') bildir('Yedek alınamadı'); } };
-$('yedekDosya').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const d = JSON.parse(await f.text()); if (d.uygulama !== 'kulliye' || !gecerli(d)) throw 0; const y = temizle(d); delete y.uygulama; if (!y.sehir) { y.sehir = D.sehir; y.ilce = D.ilce; } D = y; sakla(); yerSec(D); sesAcik(D.ses); tema(D.tema); ekran(); hatirla(); bildir(`Yedek yüklendi, ${toplam()} vakit`); tazeleVakit(); } catch { bildir('Bu dosya bir Külliye yedeği değil'); } };
+$('yedekDosya').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const d = JSON.parse(await f.text()); if (d.uygulama !== 'kulliye' || !gecerli(d)) throw 0; const y = temizle(d); delete y.uygulama; if (!y.sehir) { y.sehir = D.sehir; y.ilce = D.ilce; } D = y; sakla(); yerSec(D); sesCiz(); tema(D.tema); ekran(); hatirla(); bildir(`Yedek yüklendi, ${toplam()} vakit`); tazeleVakit(); } catch { bildir('Bu dosya bir Külliye yedeği değil'); } };
 $('paylas').onclick = () => navigator.share({ title: 'Külliye', text: 'Namaz takibi: her vakit bir taş.', url: location.origin + location.pathname }).catch(() => {});
 $('sil').onclick = () => { if (!silSor) { silSor = true; return ayarCiz(); } silSor = false; D = { ...bos(), sehir: D.sehir, ilce: D.ilce, tema: D.tema, acik: D.acik, ses: D.ses, tesbih: D.tesbih, hedef: D.hedef, ipucu: D.ipucu, bas: Date.now() }; sakla(); hatirla(); git('bugun'); bildir('Kayıtlar silindi'); };
 
@@ -310,14 +310,16 @@ function temaDegis(k, acik, yer) {
   const q = yer.getBoundingClientRect(), x = q.x + q.width / 2, y = q.y + q.height / 2, g = document.startViewTransition(() => { yap(); const h = document.documentElement.style; h.setProperty('--gx', x + 'px'); h.setProperty('--gy', y + 'px'); h.setProperty('--gr', Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 'px'); }); g.ready.catch(() => {}); g.finished.catch(() => {});
 }
 $('modBtn').onclick = e => temaDegis(D.tema, !D.acik, e.currentTarget); $('acikM').onchange = e => temaDegis(D.tema, e.target.checked, e.target);
-$('sesM').onchange = e => { D.ses = e.target.checked; sakla(); sesAcik(D.ses); if (D.ses) ses('acik', { dokunus: true }); };
+// Üstteki düğme ile Ayarlar'daki anahtar aynı ayarı değiştirir
+const sesCiz = () => { sesAcik(D.ses); $('sesM').checked = D.ses; $('sesBtn').classList.toggle('kapali', !D.ses); $('sesBtn').setAttribute('aria-label', D.ses ? 'Sesleri kapat' : 'Sesleri aç'); };
+const sesDegis = a => { D.ses = a; sakla(); sesCiz(); if (a) ses('acik', { dokunus: true }); }; $('sesM').onchange = e => sesDegis(e.target.checked); $('sesBtn').onclick = () => { sesDegis(!D.ses); bildir(D.ses ? 'Sesler açık' : 'Sesler kapalı'); };
 $('tesM').onchange = e => { D.tesbih = e.target.checked; sakla(); };
 const menu = a => { $('temalar').hidden = !a; $('temaBtn').setAttribute('aria-expanded', a); };
 $('temaBtn').onclick = e => { e.stopPropagation(); menu($('temalar').hidden); }; $('temalar').onclick = e => { const b = e.target.closest('button'); if (b) { menu(false); temaDegis(b.dataset.tema, D.acik, $('temaBtn')); } }; document.addEventListener('click', () => menu(false)); document.addEventListener('keydown', e => e.key === 'Escape' && menu(false));
 
 /* ---------- dokunma sesleri: her düğme tek yerden ---------- */
 document.addEventListener('click', e => {
-  const b = e.target.closest?.('button,input[type=checkbox],label.duz,summary'); if (!b || b.disabled || b.id === 'sesM' || b.id === 'tesbihBtn') return; const c = (ad, o) => ses(ad, { dokunus: true, ...o });
+  const b = e.target.closest?.('button,input[type=checkbox],label.duz,summary'); if (!b || b.disabled || b.id === 'sesM' || b.id === 'sesBtn' || b.id === 'tesbihBtn') return; const c = (ad, o) => ses(ad, { dokunus: true, ...o });
   if (b.type === 'checkbox') return c(b.checked ? 'acik' : 'kapali'); if (b.id === 'modBtn') return c(D.acik ? 'kapali' : 'acik'); if (b.closest('nav')) return c('sekme');
   if (b.dataset.h) return c('tok', { h: b.dataset.d > 0 ? 1.14 : .9 }); if (b.getAttribute('aria-pressed') === 'true' && b.closest('.sec,.vsec')) return c('geri'); if (b.closest('#takvim,#yapilar,.ok')) return c('sekme', { g: .8 }); c('tok');
 }, true);
@@ -337,5 +339,5 @@ let sonG = '', sonS = ''; const nabiz = () => { if (!D.sehir || document.hidden)
 let gizli = 0; setInterval(nabiz, 15000); document.addEventListener('visibilitychange', () => { if (document.hidden) { gizli = Date.now(); return; } sonG = ''; nabiz(); if (D.sehir && sekme === 'bugun' && gizli && Date.now() - gizli > 2e4) sayac(); tazeleVakit(); hatirla(); });
 let en = innerWidth; addEventListener('resize', () => { if (innerWidth !== en) { en = innerWidth; ekran(); } });
 if (!ren) $('sahneYok').hidden = false;
-sesAcik(D.ses); tema(D.tema); camYer = cam(nav, b => { isaretle(b); ses('tik', { g: 1.4 }); }, b => git(b.dataset.s)); setTimeout(hazirla, 1500); if (D.sehir) { ekran(); sayac(); tazeleVakit(); hatirla(); } else { $('hosgeldin').showModal(); $('konum0').hidden = cerceve; $('ornek').hidden = !cerceve; $('sehir0').value = 'İstanbul'; }
+sesCiz(); tema(D.tema); camYer = cam(nav, b => { isaretle(b); ses('tik', { g: 1.4 }); }, b => git(b.dataset.s)); setTimeout(hazirla, 1500); if (D.sehir) { ekran(); sayac(); tazeleVakit(); hatirla(); } else { $('hosgeldin').showModal(); $('konum0').hidden = cerceve; $('ornek').hidden = !cerceve; $('sehir0').value = 'İstanbul'; }
 if ('serviceWorker' in navigator && !cerceve) { const eski = navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(() => {}); let yen = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (eski && !yen) { yen = true; location.reload(); } }); }
