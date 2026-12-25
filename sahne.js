@@ -5,12 +5,12 @@ import { YAPILAR } from './yapi.js';
 export { YAPILAR };
 
 const C = c => new THREE.Color(c);
-const U = { renk: { value: Array.from({ length: 5 }, () => C('#fff')) }, bugun: { value: C('#fff') }, arz: { value: new THREE.Vector4() }, dusus: { value: new THREE.Vector2(1e9, 0) }, stil: { value: 0 }, isik: { value: 0 }, olcek: { value: 1 } };
+const U = { renk: { value: Array.from({ length: 5 }, () => C('#fff')) }, bugun: { value: C('#fff') }, arz: { value: new THREE.Vector4() }, dusus: { value: new THREE.Vector2(1e9, 0) }, akis: { value: new THREE.Vector3(1e9, 1, 0) }, stil: { value: 0 }, isik: { value: 0 }, olcek: { value: 1 } };
 const mat = new THREE.MeshStandardMaterial({ roughness: .8, side: THREE.DoubleSide, shadowSide: THREE.BackSide });
 mat.onBeforeCompile = s => {
   Object.assign(s.uniforms, U);
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 ken;attribute float pid;attribute vec2 bil;uniform vec2 dusus;varying vec4 vK;varying float vI;varying vec2 vB;varying vec3 vW,vNn;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=ken;vI=pid;vB=bil;vW=position;vNn=normal;if(pid>=dusus.x-.5)transformed.y+=dusus.y;');
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 ken;attribute float pid;attribute vec2 bil;uniform vec2 dusus;uniform vec3 akis;varying vec4 vK;varying float vI;varying vec2 vB;varying vec3 vW,vNn;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=ken;vI=pid;vB=bil;vW=position;vNn=normal;if(pid>=dusus.x-.5)transformed.y+=dusus.y;if(pid>=akis.x)transformed.y+=pow((pid-akis.x)/akis.y,1.6)*akis.z;');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec4 vK;varying float vI;varying vec2 vB;varying vec3 vW,vNn;uniform vec3 renk[5];uniform vec3 bugun;uniform vec4 arz;uniform float stil,isik,olcek;float gT,gY;
 float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -45,13 +45,14 @@ if (ren) { sah.environment = new THREE.PMREMGenerator(ren).fromScene(new RoomEnv
 const kp = new THREE.PerspectiveCamera(16, 1, 1, 900), ko = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 900), onb = [];
 const yapi = i => onb[i] ??= YAPILAR[i][2]();
 
-/* i: yapı, konan ve dun: vakit sayısı, dus: son vaktin taşlarının yüksekliği 0-1, ust: yazıya ayrılan boşluk */
+/* i: yapı, konan ve dun: vakit sayısı, dus: son vaktin taşlarının yüksekliği 0-1, ust: yazıya ayrılan boşluk,
+   oturan: yeniden kurulurken yerine inmiş vakit; oturan ile konan arasındaki taşlar sırayla iner, pay: o aralığın tam genişliği */
 // Vakte göre ışık: [güneş rengi, güç, ortam, güneş yüksekliği, dolgu rengi, dolgu gücü]
 const GOK = { gunduz: ['#fff0da', 2.5, .36, 1.7, '#a9c2ee', .5], sabah: ['#ffcfc0', 1.9, .27, .75, '#7d9be6', .8], ikindi: ['#ffd9a0', 2.6, .31, 1.05, '#9db6e8', .5], aksam: ['#ffb585', 2.3, .22, .6, '#8f93d0', .6], gece: ['#cfd6ea', 1.45, .2, 1.8, '#8794bd', .45] };
-export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 0, gok = 'gunduz', isik, boy, alt = 0 }) {
+export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 0, gok = 'gunduz', isik, boy, alt = 0, oturan = konan, pay: aralik = 0 }) {
   const [w, h] = boy || [c.clientWidth, c.clientHeight]; if (!ren || !w || !h) return;
   const y = yapi(i), P = y.gun * 5, kac = q => Math.min(y.adet, Math.round(q / P * y.adet)), sim = kac(konan), k = y.kutu, tam = sim >= y.adet, s = tema;
-  govde.geometry = y.g; y.g.setDrawRange(0, sim ? y.son[sim - 1] : 0); govde.visible = sim > 0; cizgi.geometry = y.cizgi; cizgi.visible = !tam; kes.constant = -(sim ? y.yk[Math.min(sim, y.adet - 1)] + .05 : -1);
+  govde.geometry = y.g; y.g.setDrawRange(0, sim ? y.son[sim - 1] : 0); govde.visible = sim > 0; cizgi.geometry = y.cizgi; cizgi.visible = !tam; const inen = aralik ? kac(oturan) : sim; kes.constant = -(inen ? y.yk[Math.min(inen, y.adet - 1)] + .05 : -1); U.akis.value.set(aralik ? inen : 1e9, Math.max(1, kac(aralik)), k.max.y * .4);
   U.arz.value.set(kac(dun), sim, 0, 0); U.dusus.value.set(dus ? kac(konan - 1) : 1e9, dus * k.max.y * .22); U.isik.value = isik ?? (tam || gok === 'gece' ? 1 : 0); const G = GOK[gok]; sah.background?.set(s.bg || '#000'); gunes.color.set(G[0]); gunes.intensity = G[1]; sah.environmentIntensity = G[2]; dolgu.color.set(G[4]); dolgu.intensity = G[5]; if (s.acik) { gunes.intensity = Math.max(2.1, G[1]); sah.environmentIntensity = Math.max(.5, G[2] + .16); }
   s.r.forEach((q, j) => U.renk.value[j].set(q)); U.bugun.value.set(s.b); U.stil.value = s.stil; cizgi.material.opacity = s.duz ? .8 : .5;
   const mx = (k.min.x + k.max.x) / 2, mz = (k.min.z + k.max.z) / 2, R = Math.hypot(k.max.x - k.min.x, k.max.z - k.min.z) / 2, H = k.max.y; U.olcek.value = Math.max(1, R / 9);
