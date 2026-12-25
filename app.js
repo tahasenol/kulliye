@@ -12,11 +12,11 @@ const $ = id => document.getElementById(id), kac = s => String(s).replace(/[&<>"
 const ANAHTAR = 'kulliye-1', cerceve = self !== top, yalin = matchMedia('(display-mode:standalone)').matches || navigator.standalone;
 
 /* ---------- kayıt: yalnız bu cihazda ---------- */
-const bos = () => ({ sehir: null, ilce: null, tema: 'tas', acik: false, ses: true, bas: 0, kayit: {}, muaf: {}, hedef: { sabah: 5, cemaat: 3, tam: 6 }, ozel: [], yedek: 0, borc: {}, odenen: 0, hatir: { gir: true, cik: true, dk: 30, v: 'soiay' } });
+const bos = () => ({ sehir: null, ilce: null, tema: 'tas', acik: false, ses: true, bas: 0, kayit: {}, muaf: {}, hedef: { sabah: 5, cemaat: 3, tam: 6 }, ozel: [], nobet: {}, tesbih: true, ozetGor: '', yedek: 0, borc: {}, odenen: 0, hatir: { gir: true, cik: true, dk: 30, v: 'soiay' } });
 const SIKLIK = { g: 'Her gün', h: 'Her hafta', t: 'Bir kez' };
 const BORC = [...V.map(x => [x[0], x[1]]), ['vitir', 'Vitir']], sayiAl = x => Math.min(99999, Math.max(0, Math.floor(+x) || 0));
 const gecerli = d => d && typeof d === 'object' && d.kayit && typeof d.kayit === 'object';
-function temizle(d) { const o = { ...bos(), ...d, kayit: {}, muaf: {} }; for (const [k, g] of Object.entries(d.kayit)) if (/^\d{4}-\d\d-\d\d$/.test(k)) { const q = Object.fromEntries(Object.entries(g || {}).filter(([v, t]) => V.some(x => x[0] === v) && TUR[t])); if (Object.keys(q).length) o.kayit[k] = q; } for (const k of Object.keys(d.muaf || {})) if (/^\d{4}-\d\d-\d\d$/.test(k)) o.muaf[k] = 1; if (!SEHIRLER.some(s => s.ad === o.sehir)) o.sehir = o.ilce = null; if (o.ilce) o.ilce = /^\d+$/.test(o.ilce.no) ? { ad: String(o.ilce.ad), no: String(o.ilce.no) } : null; if (!Object.hasOwn(TEMA, o.tema)) o.tema = 'tas'; o.acik = o.acik === true; o.ses = o.ses !== false; o.borc = Object.fromEntries(BORC.map(([v]) => [v, sayiAl(d.borc?.[v])]).filter(x => x[1])); o.odenen = sayiAl(d.odenen); const h = d.hatir || {}; o.hatir = { gir: h.gir !== false, cik: h.cik !== false, dk: [15, 30, 45, 60].includes(h.dk) ? h.dk : 30, v: V.map(x => x[0]).filter(v => String(h.v ?? 'soiay').includes(v)).join('') }; o.ozel = (Array.isArray(d.ozel) ? d.ozel : []).filter(x => x && typeof x.ad === 'string' && x.ad.trim() && Object.hasOwn(SIKLIK, x.tur)).slice(0, 100).map((x, i) => ({ id: i + 1, ad: x.ad.trim().slice(0, 140), tur: x.tur, is: Object.fromEntries(Object.keys(x.is || {}).filter(k => k === 'x' || /^\d{4}-\d\d-\d\d$/.test(k)).map(k => [k, 1])) })); o.bas = o.bas > 1.75e12 && o.bas < Date.now() ? +o.bas : 0; o.hedef = Object.fromEntries(Object.entries(bos().hedef).map(([k, v]) => [k, Math.max(1, +d.hedef?.[k] || v)])); return o; }
+function temizle(d) { const o = { ...bos(), ...d, kayit: {}, muaf: {} }; for (const [k, g] of Object.entries(d.kayit)) if (/^\d{4}-\d\d-\d\d$/.test(k)) { const q = Object.fromEntries(Object.entries(g || {}).filter(([v, t]) => V.some(x => x[0] === v) && TUR[t])); if (Object.keys(q).length) o.kayit[k] = q; } for (const k of Object.keys(d.muaf || {})) if (/^\d{4}-\d\d-\d\d$/.test(k)) o.muaf[k] = 1; o.nobet = {}; for (const k of Object.keys(d.nobet || {})) if (/^\d{4}-\d\d-\d\d$/.test(k)) o.nobet[k] = 1; o.tesbih = o.tesbih !== false; o.ozetGor = String(o.ozetGor || ''); if (!SEHIRLER.some(s => s.ad === o.sehir)) o.sehir = o.ilce = null; if (o.ilce) o.ilce = /^\d+$/.test(o.ilce.no) ? { ad: String(o.ilce.ad), no: String(o.ilce.no) } : null; if (!Object.hasOwn(TEMA, o.tema)) o.tema = 'tas'; o.acik = o.acik === true; o.ses = o.ses !== false; o.borc = Object.fromEntries(BORC.map(([v]) => [v, sayiAl(d.borc?.[v])]).filter(x => x[1])); o.odenen = sayiAl(d.odenen); const h = d.hatir || {}; o.hatir = { gir: h.gir !== false, cik: h.cik !== false, dk: [15, 30, 45, 60].includes(h.dk) ? h.dk : 30, v: V.map(x => x[0]).filter(v => String(h.v ?? 'soiay').includes(v)).join('') }; o.ozel = (Array.isArray(d.ozel) ? d.ozel : []).filter(x => x && typeof x.ad === 'string' && x.ad.trim() && Object.hasOwn(SIKLIK, x.tur)).slice(0, 100).map((x, i) => ({ id: i + 1, ad: x.ad.trim().slice(0, 140), tur: x.tur, is: Object.fromEntries(Object.keys(x.is || {}).filter(k => k === 'x' || /^\d{4}-\d\d-\d\d$/.test(k)).map(k => [k, 1])) })); o.bas = o.bas > 1.75e12 && o.bas < Date.now() ? +o.bas : 0; o.hedef = Object.fromEntries(Object.entries(bos().hedef).map(([k, v]) => [k, Math.max(1, +d.hedef?.[k] || v)])); return o; }
 let D; try { D = JSON.parse(localStorage.getItem(ANAHTAR)); } catch {} D = gecerli(D) ? temizle(D) : bos();
 let kayitHata = false; const sakla = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(D)); } catch { kayitHata = true; } };
 if (D.sehir) yerSec(D);
@@ -62,14 +62,16 @@ const gok = () => { const { b, t } = simdiki(), w = vakit(b); return t < w.gunes
 let muhurK = ''; function muhurCiz(n) { const a = n + D.tema + D.acik; if (a === muhurK) return; muhurK = a; $('muhur').innerHTML = muhur(n, R); }
 function bugunCiz(sahne = true) {
   const { b, t, v } = simdiki(), w = vakit(b), g = D.kayit[b] || {}, r = seri(), { i, q, P, tur } = insaat();
-  $('yer').textContent = D.ilce && D.ilce.ad !== D.sehir ? D.ilce.ad : D.sehir; $('tarih').textContent = [yaz(b, { day: 'numeric', month: 'long', weekday: 'long' }), hicri(b).replace(/ \d+$/, ''), D.muaf[b] && 'muaf'].filter(Boolean).join(' · ');
+  $('yer').textContent = D.ilce && D.ilce.ad !== D.sehir ? D.ilce.ad : D.sehir; $('tarih').textContent = [yaz(b, { day: 'numeric', month: 'long', weekday: 'long' }), hicri(b).replace(/ \d+$/, ''), D.muaf[b] && 'muaf', D.nobet[b] && 'nöbet'].filter(Boolean).join(' · ');
   if (!sayiyor && kur === null) { $('sayi').textContent = r.n; muhurCiz(r.n); } $('yapi').textContent = YAPILAR[i][0] + (tur ? `, ${tur + 1}. tur` : ''); $('kalan').textContent = q === P ? 'Tamamlandı' : `${P - q} vakit sonra biter`; $('sahne').setAttribute('aria-label', `${YAPILAR[i][0]} inşaatı, ${P} vaktin ${q} tanesi kondu`);
   $('asm').innerHTML = YAPILAR.map((y, j) => `<i style="flex:${Math.sqrt(y[1])}"><u style="width:${j < i ? 100 : j === i ? q / P * 100 : 0}%"></u></i>`).join('');
   const ad = v && (cumaMi(b, v[0]) ? 'Cumanın' : v[2]), d = v && g[v[0]];
-  $('koc').innerHTML = `<div><span class="alt">${v ? ad + ' çıkmasına' : cumaMi(b, 'o') ? 'Cumaya' : 'Öğleye'}</span><strong>${sure((v ? bitis(b, v[0]) : w.o) - t)}</strong></div>` + (v ? `<button class="go ${d ? 'on' : ''}" id="kildim">${d ? 'Kılındı' : 'Kıldım'}</button>` : '');
+  $('koc').innerHTML = `<div><span class="alt">${v ? ad + ' çıkmasına' : cumaMi(b, 'o') ? 'Cumaya' : 'Öğleye'}</span><strong>${sure((v ? bitis(b, v[0]) : w.o) - t)}</strong></div>` + (!v ? '' : d === 'v' && taze?.k === b && taze.v === v[0] && t < taze.t + CEM ? '<div class="iki"><button class="go bos" id="cemaat">Cemaatle</button><button class="go on" id="kildim">Kılındı</button></div>' : `<button class="go ${d ? 'on' : ''}" id="kildim">${d ? 'Kılındı' : 'Kıldım'}</button>`);
   $('bes').innerHTML = V.map(([x, a]) => { const yok = t < w[x], s = v?.[0] === x, k = g[x]; if (cumaMi(b, x)) a = 'Cuma'; const gec = !yok && !s && !k && eksikler(b).includes(x); return `<button class="${s ? 'simdi' : ''} ${yok ? 'yok' : ''} ${k ? 'on t-' + k : ''} ${gec ? 'gec' : ''}" data-v="${x}" ${yok ? 'disabled' : ''} aria-label="${a} ${saat(w[x])}, ${k ? TUR[k] : yok ? 'girmedi' : s ? 'şimdi' : 'işaretlenmedi'}">${a}${tk}<time>${saat(w[x])}</time></button>`; }).join('');
-  const dun = kaydir(b, -1), e = dun >= ilkGun() ? eksikler(dun).length : 0; $('uyari').hidden = !e; if (e) $('uyariYazi').textContent = r.kopuk === dun && r.geri ? `Dünden ${e} vakit eksik. Kaza edersen ${r.geri} günlük serin sürer.` : `Dünden ${e} vakit eksik.`;
-  const son = Math.max(D.yedek, D.bas, D.yedekSus || 0); $('yedekSerit').hidden = !!e || cerceve || toplam() < 100 || t - son < 30 * 864e5; $('ipucu').hidden = !!e || yalin || cerceve || D.ipucu; if (sahne) sahneCiz();
+  const gh = D.ozel.filter(x => x.tur === 'g'); $('gunluk').hidden = !gh.length; $('gunluk').innerHTML = gh.map(x => `<button data-i="${x.id}" class="${x.is[b] ? 'on' : ''}" aria-pressed="${!!x.is[b]}">${tk}<span>${kac(x.ad)}</span></button>`).join('');
+  const dun = kaydir(b, -1), e = dun >= ilkGun() ? eksikler(dun).length : 0, kc = kacanlar()[0]; if (kc) $('kacanYazi').textContent = `${cumaMi(b, kc) ? 'Cuma' : V.find(x => x[0] === kc)[1]} işaretlenmedi`; if (e) $('uyariYazi').textContent = r.kopuk === dun && r.geri ? `Dünden ${e} vakit eksik. Kaza edersen ${r.geri} günlük serin sürer.` : `Dünden ${e} vakit eksik.`;
+  const son = Math.max(D.yedek, D.bas, D.yedekSus || 0); // Aynı anda tek şerit görünür, sıra önem sırasıdır
+  const serit = [['tesbihSerit', D.tesbih && taze && t < taze.t + 20 * DK && D.kayit[taze.k]?.[taze.v]], ['uyari', e], ['kacan', kc], ['ozetSerit', (haftaGunu(b) === 0 || (haftaGunu(b) === 6 && t >= w.a)) && D.ozetGor !== ozetPzt() && haftaVar(ozetPzt())], ['yedekSerit', !cerceve && toplam() >= 100 && t - son >= 30 * 864e5], ['ipucu', !yalin && !cerceve && !D.ipucu]], ilk = serit.find(x => x[1])?.[0]; for (const [id] of serit) $(id).hidden = id !== ilk; if (sahne) sahneCiz();
 }
 /* Açılışta sayı sıfırdan bugünkü seriye akar */
 let sayiyor = 0, eskiK = -1; function sayac(T) { eskiK = -1; const n = seri().n, ben = ++sayiyor; if (n < 2 || matchMedia('(prefers-reduced-motion:reduce)').matches) { sayiyor = 0; $('sayi').textContent = n; muhurCiz(n); return; }
@@ -95,6 +97,60 @@ function isle(k, v, t) {
   if (!yeni || matchMedia('(prefers-reduced-motion:reduce)').matches) { bugunCiz(); return son(); }
   bugunCiz(false); const t0 = performance.now(), adim = n => { const u = Math.min(1, Math.max(0, (n - t0) / 420)); dus = u < 1 ? 1 - u * u : 0; sahneCiz(); if (u < 1) requestAnimationFrame(adim); else { ses('tas'); son(); } }; dus = 1; requestAnimationFrame(adim);
 }
+/* İçinde olunan vakti tek dokunuşla işaretler. Cuma cemaatle sayılır, ötekilerde kısa süre Cemaatle düğmesi çıkar */
+const CEM = 9000; let taze = null, cemZam; // taze: az önce işaretlenen vakit
+function kildim(b, v) { taze = { k: b, v, t: Date.now() }; clearTimeout(cemZam); cemZam = setTimeout(() => sekme === 'bugun' && !dus && bugunCiz(false), CEM + 60); isle(b, v, cumaMi(b, v) ? 'c' : 'v'); }
+const kacanlar = () => { const { b, t, v } = simdiki(); return eksikler(b).filter(x => t >= vakit(b)[x] && x !== v?.[0]); };
+$('kacanV').onclick = () => { const v = kacanlar()[0]; if (v) isle(bugun(), v, cumaMi(bugun(), v) ? 'c' : 'v'); }; $('kacanK').onclick = () => { const v = kacanlar()[0]; if (v) isle(bugun(), v, 'k'); };
+$('gunluk').onclick = e => { const x = ozelBul(e.target.closest('button')?.dataset.i); if (!x) return; const b = bugun(), l = $('gunluk').scrollLeft; if (x.is[b]) delete x.is[b]; else x.is[b] = 1; sakla(); bugunCiz(false); $('gunluk').scrollLeft = l; };
+
+/* ---------- tesbihat: ekranın her yeri sayar ---------- */
+const ZIKIR = ['Sübhanallah', 'Elhamdülillah', 'Allahu ekber']; let tn = 0;
+$('tesbihH').innerHTML = Array.from({ length: 33 }, (_, i) => { const a = (i + .1) / 33 * Math.PI * 2, z = (i + .9) / 33 * Math.PI * 2, n = (r, q) => `${(100 + r * Math.sin(q)).toFixed(2)} ${(100 - r * Math.cos(q)).toFixed(2)}`; return `<path d="M${n(82, a)}A82 82 0 0 1 ${n(82, z)}L${n(98, z)}A98 98 0 0 0 ${n(98, a)}Z"/>`; }).join('');
+function tesbihCiz() {
+  const bitti = tn >= 99, j = Math.min(2, Math.floor(tn / 33)), n = bitti ? 33 : tn - j * 33; [...$('tesbihH').children].forEach((p, i) => p.classList.toggle('d', i < n)); $('tesbihD').classList.toggle('son', bitti); $('tesbihN').textContent = n; $('tesbihAd').textContent = bitti ? 'Tesbihat tamam' : ZIKIR[j];
+  $('tesbihAlt').textContent = bitti ? 'Lâ ilâhe illallâhü vahdehû lâ şerîke leh, lehü’l-mülkü ve lehü’l-hamdü ve hüve alâ külli şey’in kadîr.' : tn ? `${j + 1} / 3` : 'Saymak için ekrana dokun'; $('tesbihGeri').disabled = !tn; $('tesbihKapat').textContent = bitti ? 'Bitti' : 'Kapat';
+}
+$('tesbihAc').onclick = () => { tn = 0; tesbihCiz(); $('tesbihD').showModal(); };
+// Hızlı sayarken dokunuş kaçmasın diye parmak değer değmez sayar; tıklama yalnız klavye ve ekran okuyucu içindir
+const say = () => { if (tn >= 99) return; tn++; const tur = tn % 33 === 0; ses(tn === 99 ? 'tamam' : tur ? 'muhur' : 'tik', { dokunus: true, g: tur ? .8 : 1.6 }); navigator.vibrate?.(tur ? 40 : 8); tesbihCiz(); };
+$('tesbihBtn').onpointerdown = e => { if (!e.button) say(); }; $('tesbihBtn').onclick = e => { if (e.detail === 0) say(); };
+$('tesbihGeri').onclick = () => { tn = Math.max(0, tn - 1); tesbihCiz(); }; $('tesbihKapat').onclick = () => { if (tn >= 99) taze = null; $('tesbihD').close(); ekran(); };
+
+/* ---------- nöbet: öğleden ertesi sabaha kadar iki hatırlatma ---------- */
+const nobetMi = (k, v) => D.nobet[v === 's' ? kaydir(k, -1) : k], nobetDk = () => [60, D.hatir.dk === 60 ? 30 : D.hatir.dk]; let nAy = '';
+const ayKay = (a, n) => new Date(Date.UTC(+a.slice(0, 4), +a.slice(5) - 1 + n, 1)).toISOString().slice(0, 7);
+function nobetCiz() {
+  const b = bugun(), ilk = nAy + '-01', n = new Date(Date.UTC(+nAy.slice(0, 4), +nAy.slice(5), 0)).getUTCDate(); $('nAd').textContent = yaz(ilk, { month: 'long', year: 'numeric' }); $('nOnce').disabled = nAy <= b.slice(0, 7); $('nSonra').disabled = nAy >= ayKay(b.slice(0, 7), 3);
+  $('nobetNot').textContent = `Seçtiğin gün öğleden ertesi sabaha kadar, işaretlemediğin her vakit için çıkmasına 1 saat ve ${nobetDk()[1]} dakika kala iki kez haber verir.` + (HB.acik() ? '' : ' Bildirimler şu an kapalı, Ayarlar’dan açabilirsin.');
+  $('nIzgara').innerHTML = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'].map(x => `<span>${x}</span>`).join('') + '<i></i>'.repeat(haftaGunu(ilk)) + Array.from({ length: n }, (_, j) => { const k = kaydir(ilk, j); return `<button data-g="${k}" aria-pressed="${!!D.nobet[k]}" ${k < b ? 'disabled' : ''} aria-label="${yaz(k, { day: 'numeric', month: 'long' })}">${j + 1}</button>`; }).join('');
+}
+$('nobetAc').onclick = $('nobetAc2').onclick = () => { nAy = bugun().slice(0, 7); nobetCiz(); $('nobetD').showModal(); }; $('nOnce').onclick = () => { nAy = ayKay(nAy, -1); nobetCiz(); }; $('nSonra').onclick = () => { nAy = ayKay(nAy, 1); nobetCiz(); };
+$('nIzgara').onclick = e => { const x = e.target.closest('button'); if (!x) return; const k = x.dataset.g; if (D.nobet[k]) delete D.nobet[k]; else D.nobet[k] = 1; x.setAttribute('aria-pressed', !!D.nobet[k]); sakla(); }; $('nobetD').addEventListener('close', () => { hatirla(); ekran(); });
+
+/* ---------- haftalık özet: pazar akşamından sonra biten hafta, öncesinde bir önceki ---------- */
+const ozetPzt = () => { const b = bugun(), g = haftaGunu(b), p = kaydir(b, -g); return g === 6 && Date.now() >= vakit(b).a ? p : kaydir(p, -7); };
+const haftaGunleri = p => Array.from({ length: 7 }, (_, j) => kaydir(p, j)), haftaVar = p => haftaGunleri(p).some(adet), haftaTas = p => haftaGunleri(p).reduce((n, k) => n + adet(k), 0);
+function haftaOzet(p) {
+  const g = haftaGunleri(p), ilk = ilkGun(), t = Date.now(), oran = V.map(([v, ad]) => { const l = g.filter(k => k >= ilk && !D.muaf[k] && gerek(k).includes(v) && (D.kayit[k]?.[v] || bitis(k, v) <= t)); return { ad, n: l.length, m: l.filter(k => 'vc'.includes(D.kayit[k]?.[v] || '-')).length }; }).filter(x => x.n), s = [...oran].sort((x, y) => y.m / y.n - x.m / x.n), a = s[0], z = s.at(-1), once = kaydir(p, -7), tas = haftaTas(p), fark = tas - haftaTas(once);
+  const es = q => `${oran.filter(x => x.m / x.n === q.m / q.n).map((x, i) => i ? x.ad.toLocaleLowerCase('tr') : x.ad).join(', ')}: ${q.n} günde ${q.m}`;
+  const sat = a && a.m / a.n === z.m / z.n ? [['Vakitler', a.m === a.n ? 'Hepsi vaktinde' : 'Hepsi aynı düzeyde']] : a ? [['En güçlü', es(a)], ['En çok zorlayan', es(z)]] : [];
+  const son = g[6], ay = o => ({ day: 'numeric', ...o }); return { g, tas, tarih: `${yaz(p, ay(p.slice(5, 7) === son.slice(5, 7) ? {} : { month: 'long' }))} – ${yaz(son, ay({ month: 'long' }))}`, fark: once >= ilk ? fark ? `Geçen haftadan ${Math.abs(fark)} ${fark > 0 ? 'fazla' : 'az'}` : 'Geçen haftayla aynı' : 'İlk karşılaştırma gelecek hafta', sat: [['Tam gün', `${g.filter(tamam).length} / 7`], ...sat, ['Cemaatle', `${g.reduce((n, k) => n + Object.values(D.kayit[k] || {}).filter(x => x === 'c').length, 0)} vakit`]], hal: (k, v) => k < ilk || D.muaf[k] ? 'm' : D.kayit[k]?.[v] || (gerek(k).includes(v) && bitis(k, v) <= t ? 'x' : '') };
+}
+let ozetP = '';
+function ozetAc() {
+  ozetP = ozetPzt(); const o = haftaOzet(ozetP); D.ozetGor = ozetP; sakla(); $('ozetTarih').textContent = o.tarih;
+  $('ozetIc').innerHTML = `<div class="oz"><strong>${o.tas}</strong><span><b>taş kondu</b>${o.fark}</span></div><div class="hf" aria-hidden="true"><i></i>${['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'].map(x => `<i style="font-style:normal">${x}</i>`).join('')}${V.map(([v, ad]) => `<b>${ad}</b>` + o.g.map(k => `<u class="${o.hal(k, v)}"></u>`).join('')).join('')}</div><ul class="oz2">${o.sat.map(x => `<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('')}</ul>`; $('ozetD').showModal();
+}
+$('ozetAc').onclick = $('ozetGor').onclick = ozetAc; $('ozetD').addEventListener('close', () => ekran());
+// Paylaşılan görselde kaçan vakitler öne çıkarılmaz
+$('ozetPay').onclick = async () => {
+  const o = haftaOzet(ozetP), a = document.createElement('canvas'), c = document.createElement('canvas'), { i, q } = insaat(), W = 1080, H = 1350; ciz(a, GECE, { i, konan: q, ust: 40, gok: 'gece', boy: [600, 640] }); c.width = W; c.height = H; const x = c.getContext('2d'), F = '"Inter Tight",sans-serif', y = (s, X, Y, renk, font) => { x.fillStyle = renk; x.font = font; x.fillText(s, X, Y); }; x.fillStyle = GECE.bg; x.fillRect(0, 0, W, H);
+  if (a.width) x.drawImage(a, 460, 60, 600, 640); y('Haftam', 72, 150, '#f5f5f7', `650 84px ${F}`); y(o.tarih, 74, 210, '#b4b4be', `500 38px ${F}`); y(String(o.tas), 64, 430, '#f5f5f7', '500 190px "IBM Plex Mono",monospace'); y('taş kondu', 74, 500, GECE.v, `600 44px ${F}`); y(o.fark, 74, 556, '#b4b4be', `500 34px ${F}`);
+  V.forEach(([v, ad], r) => { const Y = 760 + r * 58; y(ad, 74, Y + 27, '#f5f5f7', `600 32px ${F}`); o.g.forEach((k, j) => { const h = o.hal(k, v); if (h === 'm') return; x.beginPath(); x.roundRect(262 + j * 108, Y, 88, 36, 8); if (h !== 'k') { x.fillStyle = h === 'v' || h === 'c' ? GECE.v : '#34343a'; x.fill(); } else { x.strokeStyle = GECE.v; x.lineWidth = 3; x.stroke(); } }); });
+  o.sat.filter(q => q[0] !== 'En çok zorlayan').forEach(([ad, d], r) => { const Y = 1112 + r * 50; y(ad, 74, Y, '#b4b4be', `500 32px ${F}`); y(d, 400, Y, '#f5f5f7', `600 32px ${F}`); }); x.textAlign = 'right'; y('Külliye', 1008, 1306, '#b4b4be', `600 32px ${F}`); pngPaylas(c);
+};
+
 /* ---------- gün penceresi ---------- */
 function gunAc(k) { acikGun = k; gunCiz(); if (!$('gun').open) $('gun').showModal(); }
 function gunCiz() {
@@ -178,14 +234,17 @@ function toren(i, yeni) {
 $('torenKapat').onclick = () => $('toren').close(); $('toren').addEventListener('close', () => { torenNo++; ekran(); }); $('torenAc').onclick = () => toren(secili ?? insaat().i, false);
 $('torenPay').onclick = async () => {
   const [ad, g] = YAPILAR[torenI], a = document.createElement('canvas'), c = document.createElement('canvas'); ciz(a, GECE, { i: torenI, konan: g * 5, ust: 330, gok: 'gece', isik: 1, boy: [1080, 1350] }); c.width = 1080; c.height = 1350; const x = c.getContext('2d'); x.drawImage(a, 0, 0); x.fillStyle = '#f5f5f7'; x.font = '650 92px "Inter Tight",sans-serif'; x.fillText(ad, 72, 160); x.fillStyle = GECE.v; x.font = '500 44px "Inter Tight",sans-serif'; x.fillText(`${g * 5} vakitte tamamlandı`, 74, 232); x.fillStyle = '#a2a2ad'; x.font = '500 34px "Inter Tight",sans-serif'; x.fillText('Külliye', 74, 288);
-  const f = new File([await new Promise(r => c.toBlob(r, 'image/png'))], 'kulliye.png', { type: 'image/png' }); try { if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] }); else indirDosya(f); } catch (e) { if (e.name !== 'AbortError') bildir('Paylaşılamadı'); }
+  pngPaylas(c);
 };
+async function pngPaylas(c) {
+  const f = new File([await new Promise(r => c.toBlob(r, 'image/png'))], 'kulliye.png', { type: 'image/png' }); try { if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] }); else indirDosya(f); } catch (e) { if (e.name !== 'AbortError') bildir('Paylaşılamadı'); }
+}
 const indirDosya = f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); };
 
 /* ---------- hatırlatma ---------- */
 function hatirVeri() {
-  const t = Date.now(), b = bugun(), H = D.hatir, olay = [], kil = []; for (let i = 0; i < 28; i++) { const k = kaydir(b, i); if (D.muaf[k]) continue; const w = vakit(k); for (const [v] of V) { if (!H.v.includes(v)) continue; const s = saat(w[v]), ad = cumaMi(k, v) ? 'c' : v; if (H.gir && w[v] > t) olay.push({ t: w[v], v: ad, k, s, dk: 0 }); const c = bitis(k, v) - H.dk * DK; if (H.cik && c > t && c > w[v]) olay.push({ t: c, v: ad, k, s, dk: H.dk }); } }
-  for (const k of [kaydir(b, -1), b]) for (const v of Object.keys(D.kayit[k] || {})) kil.push(k + v); olay.sort((x, y) => x.t - y.t); return { olay, kil, ayar: [H, D.sehir, D.ilce?.no, Object.keys(D.muaf).length, sonGun()] };
+  const t = Date.now(), b = bugun(), H = D.hatir, olay = [], kil = []; for (let i = 0; i < 28; i++) { const k = kaydir(b, i); if (D.muaf[k]) continue; const w = vakit(k); for (const [v] of V) { if (!H.v.includes(v)) continue; const s = saat(w[v]), ad = cumaMi(k, v) ? 'c' : v; if (H.gir && w[v] > t) olay.push({ t: w[v], v: ad, k, s, dk: 0 }); for (const dk of nobetMi(k, v) ? nobetDk() : H.cik ? [H.dk] : []) { const c = bitis(k, v) - dk * DK; if (c > t && c > w[v]) olay.push({ t: c, v: ad, k, s, dk }); } } }
+  for (const k of [kaydir(b, -1), b]) for (const v of Object.keys(D.kayit[k] || {})) kil.push(k + v); olay.sort((x, y) => x.t - y.t); const nb = Object.keys(D.nobet).filter(k => k >= kaydir(b, -1)).sort().join(); return { olay: olay.slice(0, 400), kil, ayar: [H, ...(nb ? [nb] : []), D.sehir, D.ilce?.no, Object.keys(D.muaf).length, sonGun()] };
 }
 const hatirla = () => { HB.esitle(hatirVeri); WB.esitle(wVeri, wUygula); };
 
@@ -196,7 +255,7 @@ function wVeri() {
   return { gun: b, seri: seri().n - (tamam(b) ? 1 : 0), toplam: toplam(), gerek: gerek(b).join(''), tema: WT.includes(D.tema) ? D.tema : 'tas', kil, muaf: gunler.filter(k => D.muaf[k]), vakit: Object.fromEntries(gunler.map(k => { const w = vakit(k); return [k, [w.s, w.gunes, w.o, w.i, w.a, w.y].map(saat)]; })) };
 }
 function wUygula(l) { // widget yalnız içinde olunan vakti işaretler, bu yüzden vaktinde sayılır
-  const once = insaat(); for (const { x, t } of l) { const k = x.slice(0, 10), v = x[10]; if (vakit(k)[v] > Date.now()) continue; if (!t) { if (D.kayit[k]) { delete D.kayit[k][v]; if (!adet(k)) delete D.kayit[k]; } } else (D.kayit[k] ??= {})[v] ||= 'v'; }
+  const once = insaat(); for (const { x, t } of l) { const k = x.slice(0, 10), v = x[10]; if (vakit(k)[v] > Date.now()) continue; if (!t) { if (D.kayit[k]) { delete D.kayit[k][v]; if (!adet(k)) delete D.kayit[k]; } } else (D.kayit[k] ??= {})[v] ||= cumaMi(k, v) ? 'c' : 'v'; }
   sakla(); HB.esitle(hatirVeri); if (acikGun) gunCiz(); ekran(); const s = insaat(); if (s.q === s.P && once.q !== s.q) toren(s.i, true);
 }
 function widgetCiz() { const a = WB.bagli(); $('wNot').textContent = a ? 'Widget bağlı. İşaretlerin iki yönde eşitlenir; ayda bir uygulamayı açman yeterli.' : 'Widget’ta görünen altı haneli kodu yaz. Serin, toplam vaktin, son iki günün işaretleri ve bir aylık vakitler sunucuya gider; geçmişin telefonda kalır.'; $('wSatir').hidden = a; $('wKes').hidden = !a; }
@@ -228,14 +287,14 @@ function ayarCiz() {
   $('sehir').value = D.sehir; const l = ilceL[D.sehir]; $('ilceSatir').hidden = !l && !D.ilce; $('ilce').innerHTML = (l || (D.ilce ? [D.ilce] : [])).map(x => `<option value="${x.no}">${kac(x.ad)}</option>`).join(''); if (D.ilce) $('ilce').value = D.ilce.no; kaynak();
   if (!l && !cerceve && navigator.onLine) ilceler(D.sehir).then(q => { ilceL[D.sehir] = q; if (sekme === 'ayar') ayarCiz(); }, () => ilceL[D.sehir] = undefined);
   $('sil').textContent = silSor ? 'Emin misin? Tüm kayıtlar silinir' : 'Tüm kayıtları sil'; $('yedekTarih').textContent = D.yedek ? `Son yedek ${new Date(D.yedek).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}.` : 'Henüz yedek alınmadı.';
-  $('acikM').checked = D.acik; $('sesM').checked = D.ses; $('konum').hidden = $('yedekKutu').hidden = $('widgetKutu').hidden = cerceve; $('paylasKutu').hidden = cerceve || !navigator.share;
+  $('acikM').checked = D.acik; $('sesM').checked = D.ses; $('tesM').checked = D.tesbih; $('konum').hidden = $('yedekKutu').hidden = $('widgetKutu').hidden = cerceve; $('paylasKutu').hidden = cerceve || !navigator.share;
 }
 $('yedekSimdi').onclick = () => { D.yedekSus = Date.now() - 23 * 864e5; $('yedekAl').click(); }; $('muhur').onclick = () => git('seri');
 $('yedekAl').onclick = async () => {
   const ad = `kulliye-yedek-${bugun()}.json`, f = new File([JSON.stringify({ uygulama: 'kulliye', ...D, yedek: 0 })], ad, { type: 'application/json' }); try { if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] }); else indirDosya(f); D.yedek = Date.now(); sakla(); ekran(); } catch (e) { if (e.name !== 'AbortError') bildir('Yedek alınamadı'); } };
 $('yedekDosya').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const d = JSON.parse(await f.text()); if (d.uygulama !== 'kulliye' || !gecerli(d)) throw 0; const y = temizle(d); delete y.uygulama; if (!y.sehir) { y.sehir = D.sehir; y.ilce = D.ilce; } D = y; sakla(); yerSec(D); sesAcik(D.ses); tema(D.tema); ekran(); hatirla(); bildir(`Yedek yüklendi, ${toplam()} vakit`); tazeleVakit(); } catch { bildir('Bu dosya bir Külliye yedeği değil'); } };
 $('paylas').onclick = () => navigator.share({ title: 'Külliye', text: 'Namaz takibi: her vakit bir taş.', url: location.origin + location.pathname }).catch(() => {});
-$('sil').onclick = () => { if (!silSor) { silSor = true; return ayarCiz(); } silSor = false; D = { ...bos(), sehir: D.sehir, ilce: D.ilce, tema: D.tema, acik: D.acik, ses: D.ses, hedef: D.hedef, ipucu: D.ipucu, bas: Date.now() }; sakla(); hatirla(); git('bugun'); bildir('Kayıtlar silindi'); };
+$('sil').onclick = () => { if (!silSor) { silSor = true; return ayarCiz(); } silSor = false; D = { ...bos(), sehir: D.sehir, ilce: D.ilce, tema: D.tema, acik: D.acik, ses: D.ses, tesbih: D.tesbih, hedef: D.hedef, ipucu: D.ipucu, bas: Date.now() }; sakla(); hatirla(); git('bugun'); bildir('Kayıtlar silindi'); };
 
 /* ---------- tema ve görünüm ---------- */
 const ikiRenk = t => `linear-gradient(135deg,${t.r[0]} 50%,${t.r[1]} 50%)`;
@@ -252,12 +311,13 @@ function temaDegis(k, acik, yer) {
 }
 $('modBtn').onclick = e => temaDegis(D.tema, !D.acik, e.currentTarget); $('acikM').onchange = e => temaDegis(D.tema, e.target.checked, e.target);
 $('sesM').onchange = e => { D.ses = e.target.checked; sakla(); sesAcik(D.ses); if (D.ses) ses('acik', { dokunus: true }); };
+$('tesM').onchange = e => { D.tesbih = e.target.checked; sakla(); };
 const menu = a => { $('temalar').hidden = !a; $('temaBtn').setAttribute('aria-expanded', a); };
 $('temaBtn').onclick = e => { e.stopPropagation(); menu($('temalar').hidden); }; $('temalar').onclick = e => { const b = e.target.closest('button'); if (b) { menu(false); temaDegis(b.dataset.tema, D.acik, $('temaBtn')); } }; document.addEventListener('click', () => menu(false)); document.addEventListener('keydown', e => e.key === 'Escape' && menu(false));
 
 /* ---------- dokunma sesleri: her düğme tek yerden ---------- */
 document.addEventListener('click', e => {
-  const b = e.target.closest?.('button,input[type=checkbox],label.duz,summary'); if (!b || b.disabled || b.id === 'sesM') return; const c = (ad, o) => ses(ad, { dokunus: true, ...o });
+  const b = e.target.closest?.('button,input[type=checkbox],label.duz,summary'); if (!b || b.disabled || b.id === 'sesM' || b.id === 'tesbihBtn') return; const c = (ad, o) => ses(ad, { dokunus: true, ...o });
   if (b.type === 'checkbox') return c(b.checked ? 'acik' : 'kapali'); if (b.id === 'modBtn') return c(D.acik ? 'kapali' : 'acik'); if (b.closest('nav')) return c('sekme');
   if (b.dataset.h) return c('tok', { h: b.dataset.d > 0 ? 1.14 : .9 }); if (b.getAttribute('aria-pressed') === 'true' && b.closest('.sec,.vsec')) return c('geri'); if (b.closest('#takvim,#yapilar,.ok')) return c('sekme', { g: .8 }); c('tok');
 }, true);
@@ -269,9 +329,9 @@ function git(s) { const a = SEK.indexOf(sekme), b = SEK.indexOf(s); if (a === b)
 const SEK = ['bugun', 'seri', 'hedef', 'ayar'], nav = document.querySelector('nav div');
 const isaretle = b => { nav.querySelectorAll('button').forEach(x => x === b ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); camYer?.(); };
 let camYer = null; nav.onclick = e => { const x = e.target.closest('button'); if (x) git(x.dataset.s); };
-$('koc').onclick = e => { if (!e.target.closest('#kildim')) return; const { b, v } = simdiki(); if (!v) return; if (D.kayit[b]?.[v[0]]) gunAc(b); else isle(b, v[0], 'v'); };
-$('bes').onclick = e => { const x = e.target.closest('button'); if (!x) return; const { b, v } = simdiki(), q = x.dataset.v; if (!D.kayit[b]?.[q] && v?.[0] === q) isle(b, q, 'v'); else gunAc(b); };
-$('uyariBtn').onclick = () => gunAc(kaydir(bugun(), -1)); $('ipucuKapat').onclick = () => { D.ipucu = 1; sakla(); $('ipucu').hidden = true; };
+$('koc').onclick = e => { if (e.target.closest('#cemaat') && taze) { const { k, v } = taze; isle(k, v, 'c'); return bildir('Cemaatle kılındı'); } if (!e.target.closest('#kildim')) return; const { b, v } = simdiki(); if (!v) return; if (D.kayit[b]?.[v[0]]) gunAc(b); else kildim(b, v[0]); };
+$('bes').onclick = e => { const x = e.target.closest('button'); if (!x) return; const { b, v } = simdiki(), q = x.dataset.v; if (!D.kayit[b]?.[q] && v?.[0] === q) kildim(b, q); else gunAc(b); };
+$('uyariBtn').onclick = () => gunAc(kaydir(bugun(), -1)); $('ipucuKapat').onclick = () => { D.ipucu = 1; sakla(); bugunCiz(); };
 for (const id of ['sahne', 'sahne2']) { const c = $(id); let x = null, ist = 0; c.onpointerdown = e => { if (R.duz) return; x = e.clientX; c.setPointerCapture(e.pointerId); }; c.onpointermove = e => { if (x === null) return; if (cekiliyor()) { x = e.clientX; return; } yon -= (e.clientX - x) * .009; x = e.clientX; ist ||= requestAnimationFrame(() => { ist = 0; if (id === 'sahne') sahneCiz(); else { const I = insaat(), s = secili ?? I.i; ciz(c, R, { i: s, konan: s === I.i ? I.q : I.tur || s < I.i ? YAPILAR[s][1] * 5 : 0, yon }); } }); }; c.onpointerup = c.onpointercancel = () => x = null; }
 let sonG = '', sonS = ''; const nabiz = () => { if (!D.sehir || document.hidden) return; const { b, v } = simdiki(), s = v?.[0] || ''; if (sekme === 'bugun' && !dus && kur === null) bugunCiz(b !== sonG || s !== sonS); sonG = b; sonS = s; };
 let gizli = 0; setInterval(nabiz, 15000); document.addEventListener('visibilitychange', () => { if (document.hidden) { gizli = Date.now(); return; } sonG = ''; nabiz(); if (D.sehir && sekme === 'bugun' && gizli && Date.now() - gizli > 2e4) sayac(); tazeleVakit(); hatirla(); });
