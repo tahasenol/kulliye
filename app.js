@@ -4,6 +4,7 @@ import { cam } from './cam.js';
 import { muhur, kademe, KADEME } from './muhur.js';
 import { ses, sesAcik } from './ses.js';
 import * as HB from './hatir.js';
+import * as WB from './bag.js';
 import { DK, vakit, bitis, bugun, kaydir, saat, haftaGunu, yaz, hicri, sonGun, yerSec, ilceler, merkez, indir, yakinSehir } from './vakit.js';
 
 const $ = id => document.getElementById(id), kac = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -122,7 +123,7 @@ function borcCiz() {
   const l = BORC.filter(([v]) => D.borc[v]), n = l.reduce((t, [v]) => t + D.borc[v], 0); $('borcNot').textContent = n ? `${n.toLocaleString('tr-TR')} vakit kaldı${D.odenen ? `, ${D.odenen.toLocaleString('tr-TR')} vakit ödendi` : ''}. Her kaza yapıya bir taş koyar.` : D.odenen ? `Borcun bitti, ${D.odenen.toLocaleString('tr-TR')} vakit ödedin.` : 'Uygulamadan önceki kaza namazlarını buraya yaz, kıldıkça azalsın. Her kaza yapıya bir taş koyar.';
   $('borclar').innerHTML = l.map(([v, a]) => `<li><span>${a}</span><b>${D.borc[v].toLocaleString('tr-TR')}</b><button class="duz" data-b="${v}">Kıldım</button></li>`).join(''); $('borcDuz').textContent = n || D.odenen ? 'Borcu düzenle' : 'Borç ekle';
 }
-$('borclar').onclick = e => { const v = e.target.closest('button')?.dataset.b; if (!v) return; const once = insaat().q; D.borc[v]--; if (!D.borc[v]) delete D.borc[v]; D.odenen++; sakla(); ses('tas', { g: .8 }); const s = insaat(); hedefCiz(); if (s.q === s.P && once !== s.P) toren(s.i, true); else bildir('Bir kaza daha, bir taş daha'); };
+$('borclar').onclick = e => { const v = e.target.closest('button')?.dataset.b; if (!v) return; const once = insaat().q; D.borc[v]--; if (!D.borc[v]) delete D.borc[v]; D.odenen++; sakla(); ses('tas', { g: .8 }); const s = insaat(); hedefCiz(); if (s.q === s.P && once !== s.P) toren(s.i, true); else bildir('Bir kaza daha, bir taş daha'); hatirla(); };
 $('borcDuz').onclick = () => { $('bAlan').innerHTML = BORC.map(([v, a]) => `<label>${a}<input type="number" inputmode="numeric" min="0" max="99999" data-b="${v}" value="${D.borc[v] || 0}"></label>`).join(''); $('bYil').value = $('bAy').value = ''; $('borcD').showModal(); };
 $('bEkle').onclick = () => { const g = Math.round(sayiAl($('bYil').value) * 365.25 + sayiAl($('bAy').value) * 30.44); $('bAlan').querySelectorAll('input').forEach(x => x.value = sayiAl(sayiAl(x.value) + g)); $('bYil').value = $('bAy').value = ''; };
 $('borcKaydet').onclick = () => { $('bAlan').querySelectorAll('input').forEach(x => { const n = sayiAl(x.value); if (n) D.borc[x.dataset.b] = n; else delete D.borc[x.dataset.b]; }); sakla(); $('borcD').close(); hedefCiz(); };
@@ -152,7 +153,21 @@ function hatirVeri() {
   const t = Date.now(), b = bugun(), H = D.hatir, olay = [], kil = []; for (let i = 0; i < 28; i++) { const k = kaydir(b, i); if (D.muaf[k]) continue; const w = vakit(k); for (const [v] of V) { if (!H.v.includes(v)) continue; const s = saat(w[v]), ad = cumaMi(k, v) ? 'c' : v; if (H.gir && w[v] > t) olay.push({ t: w[v], v: ad, k, s, dk: 0 }); const c = bitis(k, v) - H.dk * DK; if (H.cik && c > t && c > w[v]) olay.push({ t: c, v: ad, k, s, dk: H.dk }); } }
   for (const k of [kaydir(b, -1), b]) for (const v of Object.keys(D.kayit[k] || {})) kil.push(k + v); olay.sort((x, y) => x.t - y.t); return { olay, kil, ayar: [H, D.sehir, D.ilce?.no, Object.keys(D.muaf).length, sonGun()] };
 }
-const hatirla = () => HB.esitle(hatirVeri);
+const hatirla = () => { HB.esitle(hatirVeri); WB.esitle(wVeri, wUygula); };
+
+/* ---------- ana ekran widget'ı ---------- */
+const WT = ['tas', 'cini', 'pafta']; // widget'ın resmi ve sunucunun tanıdığı temalar bunlar, ötekiler orada Taş görünür
+function wVeri() {
+  const b = bugun(), dun = kaydir(b, -1), kil = []; for (const k of [dun, b]) for (const v of Object.keys(D.kayit[k] || {})) kil.push(k + v); const gunler = Array.from({ length: 32 }, (_, i) => kaydir(b, i - 1));
+  return { gun: b, seri: seri().n - (tamam(b) ? 1 : 0), toplam: toplam(), gerek: gerek(b).join(''), tema: WT.includes(D.tema) ? D.tema : 'tas', kil, muaf: gunler.filter(k => D.muaf[k]), vakit: Object.fromEntries(gunler.map(k => { const w = vakit(k); return [k, [w.s, w.gunes, w.o, w.i, w.a, w.y].map(saat)]; })) };
+}
+function wUygula(l) { // widget yalnız içinde olunan vakti işaretler, bu yüzden vaktinde sayılır
+  const once = insaat(); for (const { x, t } of l) { const k = x.slice(0, 10), v = x[10]; if (vakit(k)[v] > Date.now()) continue; if (!t) { if (D.kayit[k]) { delete D.kayit[k][v]; if (!adet(k)) delete D.kayit[k]; } } else (D.kayit[k] ??= {})[v] ||= 'v'; }
+  sakla(); HB.esitle(hatirVeri); if (acikGun) gunCiz(); ekran(); const s = insaat(); if (s.q === s.P && once.q !== s.q) toren(s.i, true);
+}
+function widgetCiz() { const a = WB.bagli(); $('wNot').textContent = a ? 'Widget bağlı. İşaretlerin iki yönde eşitlenir; ayda bir uygulamayı açman yeterli.' : 'Widget’ta görünen altı haneli kodu yaz. Serin, toplam vaktin, son iki günün işaretleri ve bir aylık vakitler sunucuya gider; geçmişin telefonda kalır.'; $('wSatir').hidden = a; $('wKes').hidden = !a; }
+$('wForm').onsubmit = async e => { e.preventDefault(); const kod = $('wKod').value.replace(/\D/g, ''), d = $('wBagla'); if (kod.length !== 6) return bildir('Kod altı haneli olmalı'); d.disabled = true; try { await WB.bagla(kod, wVeri, wUygula); $('wKod').value = ''; bildir('Widget bağlandı'); } catch (h) { bildir(h.message === '404' ? 'Kod bulunamadı ya da süresi doldu, widget’tan yeni kod al' : 'Sunucuya ulaşılamadı, biraz sonra yeniden dene'); } d.disabled = false; widgetCiz(); };
+$('wKes').onclick = async () => { await WB.kes(); widgetCiz(); bildir('Widget bağlantısı kesildi'); };
 function hatirCiz() {
   $('hatirKutu').hidden = cerceve || !HB.SUNUCU; const s = HB.durum(), a = HB.acik(), H = D.hatir; $('hAc').checked = a; $('hAc').disabled = !a && s !== 'var'; $('hAlt').hidden = !a; $('hatirNot').textContent = s === 'red' ? 'Bildirim izni kapalı. Telefonun ayarlarından Külliye için bildirimlere izin ver.' : s === 'yok' ? 'Bildirim için uygulamayı ana ekrana ekleyip oradan aç.' : a ? 'Uygulama kapalıyken de gelir. Ayda bir uygulamayı açman yeterli.' : 'Vakit girince ve çıkmadan önce haber verir.';
   $('hGir').checked = H.gir; $('hCik').checked = H.cik; $('hDk').value = H.dk; $('hV').innerHTML = V.map(([v, ad]) => `<button data-v="${v}" aria-pressed="${H.v.includes(v)}">${ad}</button>`).join('');
@@ -175,11 +190,11 @@ $('hosgeldin').oncancel = e => e.preventDefault();
 
 /* ---------- Ayarlar ---------- */
 function ayarCiz() {
-  hatirCiz();
+  hatirCiz(); widgetCiz();
   $('sehir').value = D.sehir; const l = ilceL[D.sehir]; $('ilceSatir').hidden = !l && !D.ilce; $('ilce').innerHTML = (l || (D.ilce ? [D.ilce] : [])).map(x => `<option value="${x.no}">${kac(x.ad)}</option>`).join(''); if (D.ilce) $('ilce').value = D.ilce.no; kaynak();
   if (!l && !cerceve && navigator.onLine) ilceler(D.sehir).then(q => { ilceL[D.sehir] = q; if (sekme === 'ayar') ayarCiz(); }, () => ilceL[D.sehir] = undefined);
   $('sil').textContent = silSor ? 'Emin misin? Tüm kayıtlar silinir' : 'Tüm kayıtları sil'; $('yedekTarih').textContent = D.yedek ? `Son yedek ${new Date(D.yedek).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}.` : 'Henüz yedek alınmadı.';
-  $('acikM').checked = D.acik; $('sesM').checked = D.ses; $('konum').hidden = $('yedekKutu').hidden = cerceve; $('paylasKutu').hidden = cerceve || !navigator.share;
+  $('acikM').checked = D.acik; $('sesM').checked = D.ses; $('konum').hidden = $('yedekKutu').hidden = $('widgetKutu').hidden = cerceve; $('paylasKutu').hidden = cerceve || !navigator.share;
 }
 $('yedekSimdi').onclick = () => { D.yedekSus = Date.now() - 23 * 864e5; $('yedekAl').click(); }; $('muhur').onclick = () => git('seri');
 $('yedekAl').onclick = async () => {
@@ -198,7 +213,7 @@ function tema(k, acik = D.acik) {
 }
 // Yeni renkler dokunulan yerden daire olarak yayılır; tarayıcı desteklemiyorsa bir anda değişir
 function temaDegis(k, acik, yer) {
-  const yap = () => { tema(k, acik); sakla(); ekran(); }; if (!document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) return yap();
+  const yap = () => { tema(k, acik); sakla(); hatirla(); ekran(); }; if (!document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) return yap();
   const q = yer.getBoundingClientRect(), x = q.x + q.width / 2, y = q.y + q.height / 2, g = document.startViewTransition(() => { yap(); const h = document.documentElement.style; h.setProperty('--gx', x + 'px'); h.setProperty('--gy', y + 'px'); h.setProperty('--gr', Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 'px'); }); g.ready.catch(() => {}); g.finished.catch(() => {});
 }
 $('modBtn').onclick = e => temaDegis(D.tema, !D.acik, e.currentTarget); $('acikM').onchange = e => temaDegis(D.tema, e.target.checked, e.target);

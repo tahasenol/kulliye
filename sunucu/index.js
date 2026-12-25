@@ -1,11 +1,12 @@
 // Külliye hatırlatma sunucusu. Her telefon için ayrı bir Abone nesnesi vardır; sıradaki hatırlatmaya kendi alarmını kurar.
 // Saklanan: bildirim adresi, gelecek hatırlatma saatleri, son günlerin işaretleri. Ad, şehir ve geçmiş tutulmaz.
+// Widget bağlanırsa ayrı bir nesnede seri, toplam, tema ve günlerin vakitleri de durur (w:), eşleştirme kodu on dakika yaşar (k:).
 import { DurableObject } from 'cloudflare:workers';
 import { anahtarUret, gonder } from './webpush.js';
 
 const KOKEN = ['https://tahasenol.github.io'], AD = { s: ['Sabah', 'Sabahın'], o: ['Öğle', 'Öğlenin'], c: ['Cuma', 'Cumanın'], i: ['İkindi', 'İkindinin'], a: ['Akşam', 'Akşamın'], y: ['Yatsı', 'Yatsının'] };
 const PUSH = /^https:\/\/([\w-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
-const GEC = 15 * 6e4;
+const GEC = 15 * 6e4, KOD = 10 * 6e4, UZUN = 90 * 864e5;
 
 export class Abone extends DurableObject {
   async anahtar() { let a = await this.ctx.storage.get('vapid'); if (!a) { a = await anahtarUret(); await this.ctx.storage.put('vapid', a); } return a; }
@@ -14,8 +15,15 @@ export class Abone extends DurableObject {
   }
   async sil() { await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); }
   async kur(d) { if (d.olay.length) await this.ctx.storage.setAlarm(Math.max(Date.now() + 500, d.olay[0].t)); else await this.ctx.storage.deleteAlarm(); }
+  /* eşleştirme kodu: widget kendi kimliğini bırakır, uygulama kodla bir kez alır */
+  async kodKoy(id) { const e = await this.ctx.storage.get('kod'); if (e && e.id !== id && e.son > Date.now()) return false; await this.ctx.storage.put('kod', { id, son: Date.now() + KOD }); await this.ctx.storage.setAlarm(Date.now() + KOD); return true; }
+  async kodAl() { const e = await this.ctx.storage.get('kod'); if (!e || e.son < Date.now()) return null; await this.sil(); return e.id; }
+  /* widget: v uygulamanın son özeti, ek widget'ta konup uygulamanın henüz almadığı işaretler */
+  async wOku() { const w = await this.ctx.storage.get('w'); return w ? { v: w.v, ek: w.ek } : { v: null, ek: [] }; }
+  async wYaz({ v, son }) { const e = await this.ctx.storage.get('w') || { ek: [], no: son }; await this.ctx.storage.put('w', { v, ek: e.ek.filter(x => x.n > son), no: Math.max(e.no, son) }); await this.ctx.storage.setAlarm(Date.now() + UZUN); }
+  async wIsle({ x, t }) { const w = await this.ctx.storage.get('w'); if (!w) return false; w.ek = [...w.ek.filter(q => q.x !== x), { n: ++w.no, x, t }].slice(-200); await this.ctx.storage.put('w', w); return true; }
   async alarm() {
-    const d = await this.ctx.storage.get('d'); if (!d) return; const t = Date.now(), gelen = d.olay.filter(o => o.t <= t); if (!gelen.length) return this.kur(d); d.olay = d.olay.filter(o => o.t > t);
+    const d = await this.ctx.storage.get('d'); if (!d) return this.ctx.storage.deleteAll(); const t = Date.now(), gelen = d.olay.filter(o => o.t <= t); if (!gelen.length) return this.kur(d); d.olay = d.olay.filter(o => o.t > t);
     let m = null; for (const o of gelen) if (t - o.t < GEC && !d.kil.includes(o.k + o.v[0].replace('c', 'o'))) m = o.dk ? { b: `${AD[o.v][1]} çıkmasına ${o.dk === 60 ? '1 saat' : o.dk + ' dakika'}`, y: 'Kıldıysan işaretle, taşı yerine konsun.', e: 'vakit' } : { b: `${AD[o.v][0]} vakti girdi`, y: o.s, e: 'vakit' };
     if (!m && !d.olay.length) m = { b: 'Hatırlatmalar bitti', y: 'Yeni vakitler için uygulamayı bir kez aç.', e: 'vakit' };
     if (m) { const r = await gonder(d.sub, m, await this.env.ABONE.get(this.env.ABONE.idFromName('vapid')).anahtar(), 1800); if (r.status === 404 || r.status === 410) return this.sil(); if (r.status >= 500 || r.status === 429) throw Error('push ' + r.status); if (!r.ok) console.log('push', r.status, (await r.text()).slice(0, 200)); }
@@ -30,10 +38,27 @@ function dogrula(d, env) {
   return !!o.sub === !!o.olay ? o : null;
 }
 
+const GUN = /^\d{4}-\d\d-\d\d$/, ISARET = /^\d{4}-\d\d-\d\d[soiay]$/, sayi = x => Number.isInteger(x) && x >= 0 && x < 1e7, liste = (l, n, r) => Array.isArray(l) && l.length <= n && l.every(x => typeof x === 'string' && r.test(x));
+function ozet(d) {
+  const v = d?.v; if (!v || !sayi(d.son) || !GUN.test(v.gun) || !sayi(v.seri) || !sayi(v.toplam) || !/^s?o?i?a?y?$/.test(v.gerek) || !['tas', 'cini', 'pafta'].includes(v.tema) || !liste(v.kil, 20, ISARET) || !liste(v.muaf, 60, GUN)) return null;
+  const g = Object.entries(v.vakit || {}); if (!g.length || g.length > 40 || !g.every(([k, l]) => GUN.test(k) && liste(l, 6, /^\d\d:\d\d$/) && l.length === 6)) return null;
+  return { son: d.son, v: { gun: v.gun, seri: v.seri, toplam: v.toplam, gerek: v.gerek, tema: v.tema, kil: v.kil, muaf: v.muaf, vakit: Object.fromEntries(g) } };
+}
+async function widget(req, yol, nesne, yanit) {
+  const m = req.method, govde = async () => { const q = await req.text(); if (q.length > 2e4) return null; try { return JSON.parse(q); } catch { return null; } }, json = g => yanit(200, JSON.stringify(g));
+  const kod = yol.match(/^\/k\/(\d{6})$/)?.[1], w = yol.match(/^\/w\/([0-9a-f]{32})(\/i)?$/);
+  if (kod) { const n = nesne('k:' + kod); if (m === 'PUT') { const d = await govde(); if (!/^[0-9a-f]{32}$/.test(d?.id)) return yanit(400); return yanit(await n.kodKoy(d.id) ? 204 : 409); } if (m === 'POST') { const id = await n.kodAl(); return id ? json({ id }) : yanit(404); } return yanit(405); }
+  if (!w) return yanit(404); const n = nesne('w:' + w[1]);
+  if (w[2]) { if (m !== 'PUT') return yanit(405); const d = await govde(); if (!ISARET.test(d?.x) || ![0, 1].includes(d.t)) return yanit(400); return yanit(await n.wIsle(d) ? 204 : 404); }
+  if (m === 'GET') return json(await n.wOku()); if (m === 'DELETE') { await n.sil(); return yanit(204); } if (m !== 'PUT') return yanit(405);
+  const d = ozet(await govde()); if (!d) return yanit(400); await n.wYaz(d); return yanit(204);
+}
+
 export default {
   async fetch(req, env) {
-    const k = req.headers.get('Origin'), izin = KOKEN.includes(k) || (env.DENEME && k), bas = { 'Access-Control-Allow-Origin': izin ? k : KOKEN[0], 'Access-Control-Allow-Methods': 'GET,PUT,DELETE', 'Access-Control-Max-Age': '86400', Vary: 'Origin' }, yanit = (s, g = null) => new Response(g, { status: s, headers: bas });
-    if (req.method === 'OPTIONS') return yanit(204); if (!izin) return yanit(403); const yol = new URL(req.url).pathname, nesne = ad => env.ABONE.get(env.ABONE.idFromName(ad));
+    const k = req.headers.get('Origin'), izin = KOKEN.includes(k) || (env.DENEME && k), bas = { 'Access-Control-Allow-Origin': izin ? k : KOKEN[0], 'Access-Control-Allow-Methods': 'GET,PUT,POST,DELETE', 'Access-Control-Max-Age': '86400', Vary: 'Origin' }, yanit = (s, g = null) => new Response(g, { status: s, headers: bas });
+    const yol = new URL(req.url).pathname, nesne = ad => env.ABONE.get(env.ABONE.idFromName(ad));
+    if (req.method === 'OPTIONS') return yanit(204); if ((izin || !k) && /^\/[kw]\//.test(yol)) return widget(req, yol, nesne, yanit); if (!izin) return yanit(403); // widget tarayıcı değildir, Origin göndermez
     if (req.method === 'GET' && yol === '/anahtar') return yanit(200, (await nesne('vapid').anahtar()).acik);
     const id = yol.match(/^\/a\/([0-9a-f]{32})$/)?.[1]; if (!id) return yanit(404);
     if (req.method === 'DELETE') { await nesne(id).sil(); return yanit(204); }

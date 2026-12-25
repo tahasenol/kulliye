@@ -43,3 +43,4 @@ dialog{border:1px solid var(--kenar);background:var(--pen);color:var(--ink);bord
 /* Görünüm değişirken yeni renkler düğmeden açılır */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}::view-transition-new(root){animation:yayil .62s cubic-bezier(.4,0,.1,1)}@keyframes yayil{from{clip-path:circle(0 at var(--gx,50%) var(--gy,0))}to{clip-path:circle(var(--gr,150vmax) at var(--gx,50%) var(--gy,0))}}
 @media(prefers-reduced-motion:reduce){*,::view-transition-new(root){animation:none!important;transition:none!important}}
+.kodAl{display:flex;gap:8px}#wKod{width:128px;height:44px;border:0;border-radius:14px;background:var(--alan);color:var(--ink);padding:0 14px;font:500 17px var(--num)}#wBagla:disabled{opacity:.35}
