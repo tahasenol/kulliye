@@ -13,6 +13,8 @@ Kullanılan kitaplıklar: three.js (MIT), adhan (MIT), Inter Tight ve IBM Plex M
 
 `three/three.js`, three.js'in yalnız kullanılan parçalarından derlenir. Yeni bir parça gerekirse `three/giris.js` listesine eklenir ve `three@0.188.0` ile `esbuild` kurulu bir klasörde yeniden üretilir: `npx esbuild giris.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.js`.
 
+İlk açılıştaki yapı, üç boyutlu motor inene kadar `simge/karsilama.avif` görselidir. Yapıların görünüşü değişirse `tanitim/karsilama.cjs` ile yeniden üretilir.
+
 Yeni bir `.js` dosyası eklenince `sw.js` içindeki listeye ve `index.html` önyüklemelerine de yazılır, yoksa çevrimdışı açılmaz.
 
 ## Hatırlatma sunucusu

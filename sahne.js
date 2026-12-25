@@ -27,12 +27,13 @@ vec3 yuzey(){int t=int(vB.x+.5);gT=vB.x;vec3 c=t==0?renk[0]:t==1?renk[1]:t==2?re
  c=susle(c,t);gY=(vI>=arz.x-.5&&vI<arz.y-.5&&t!=3)?1.:0.;
  if(stil>2.5&&t==0){float b=mod(floor(vW.y/.62+.01),4.);if(b<.5)c=mix(vec3(.022,.07,.36),vec3(.018,.23,.33),step(.5,fract(vB.y*7.)));}
  if(stil<.5||stil>2.5){float k=t==0?.30:t==4?.10:.16;c*=1.-k*.5+k*vB.y;}else if(stil<1.5)c*=.97+.05*vB.y;else c*=.93+.09*step(.5,vB.y);
- if(stil<.5&&(t==0||t==4)){float g=gr(vW*vec3(3.,5.,3.)+vB.y*31.),d=gr(vW*26.),p=smoothstep(.70,.80,gr(vW*17.+5.));c*=.86+.22*g;c*=.93+.13*d;c*=1.-.24*p*(t==0?1.:.3);}
+ if(stil<.5&&(t==0||t==4)){float g=gr(vW*vec3(3.,5.,3.)+vB.y*31.),fw=length(fwidth(vW)),d=gr(vW*26.),i=gr(vW*vec3(70.,95.,70.)),kt=gr(vW*vec3(5.,38.,5.)+vB.y*17.),p=smoothstep(.72,.78,gr(vW*41.+5.)),ya=1.-smoothstep(.006,.022,fw);c*=.86+.22*g;c*=.94+.11*d;c*=1.+ya*((i-.5)*.13+(kt-.5)*(t==0?.13:.05)-.2*p*(t==0?1.:.25));}
  if(stil<.5&&t==1){c*=.86+.26*gr(vW*vec3(2.,.8,2.)+vB.y*9.);}
  if(gY>.5)c=bugun*(stil<.5?.92+.1*gr(vW*9.):1.);
- float e=min(vK.z-abs(vK.x),vK.w-abs(vK.y)),px=fwidth(e)+1e-5;float derz=stil>1.5&&stil<2.5?smoothstep(px*.35,px*1.2,e):smoothstep(0.,.055*olcek+px*.6,e);
+ float e=min(vK.z-abs(vK.x),vK.w-abs(vK.y)),px=fwidth(e)+1e-5;float derz=stil>1.5&&stil<2.5?smoothstep(px*.35,px*1.2,e):smoothstep(0.,(stil<.5?.03:.055)*olcek+px*.6,e);if(stil<.5&&t!=3){float ke=.05*olcek;c*=1.+.16*smoothstep(ke*.5,ke,e)*(1.-smoothstep(ke,ke*2.1,e))*(1.-smoothstep(.006,.03,px));}
  c*=mix(stil>1.5&&stil<2.5?.34:stil>.5&&stil<1.5?.72:.50,1.,derz);
- if(t==3&&vB.y<isik)c=vec3(.95,.55,.16);return c;}`)
+ if(t==3&&vB.y<isik){c=vec3(.95,.55,.16);if(vK.z<0.){vec2 q=vec2(vK.x/-vK.z,vK.y/vK.w);c=mix(vec3(1.,.72,.33),vec3(.80,.38,.09),smoothstep(.1,.8,length((q-vec2(0.,.42))*vec2(1.25,1.))));
+  float ad=.19*clamp(-vK.z/1.5,.55,1.);vec2 g=vec2(vK.x+vK.y,vK.x-vK.y)*.7071/ad,a=abs(fract(g)-.5);float w=fwidth(g.x)+fwidth(g.y)*.0,k=1.-smoothstep(.055,.055+w*1.2,.5-max(a.x,a.y)),kn=1.-smoothstep(.02,.02+w*ad,min(-vK.z*.5-abs(vK.x),1.));c=mix(c,vec3(.16,.085,.03),max(k,kn)*.86*(1.-smoothstep(.18,.5,w)));}}return c;}`)
     .replace('#include <color_fragment>', 'diffuseColor.rgb=yuzey();')
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gA>.5?.3:gT>1.5&&gT<2.5&&stil<.5||gT>1.5&&gT<2.5&&stil>1.5?.32:gT>.5&&gT<1.5&&stil<.5?.52:gT>.5&&gT<1.5&&stil>2.5?.3:.86;')
     .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gA>.5&&gA<1.5?.85:gT>1.5&&gT<2.5&&(stil<.5||stil>2.5)?.85:gT>.5&&gT<1.5&&stil<.5?.3:0.;')
