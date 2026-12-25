@@ -32,8 +32,8 @@ vec3 yuzey(){int t=int(vB.x+.5);gT=vB.x;vec3 c=t==0?renk[0]:t==1?renk[1]:t==2?re
 };
 
 export let ren = null;
-try { ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.toneMapping = THREE.NeutralToneMapping; ren.localClippingEnabled = true; } catch { ren = null; }
-const sah = new THREE.Scene(); sah.background = C('#000');
+try { ren = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.toneMapping = THREE.NeutralToneMapping; ren.localClippingEnabled = true; } catch { ren = null; }
+const sah = new THREE.Scene(); // zemin saydamdır, rengi ve gökyüzü çizimden önce tuvale konur
 const govde = new THREE.Mesh(new THREE.BufferGeometry(), mat); govde.castShadow = govde.receiveShadow = true; govde.frustumCulled = false;
 const kes = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), cizgi = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#8b8b96', transparent: true, opacity: .55, clippingPlanes: [kes] })); cizgi.frustumCulled = false;
 const gunes = new THREE.DirectionalLight('#fff0da', 2.5); gunes.castShadow = true; gunes.shadow.mapSize.set(2048, 2048); gunes.shadow.bias = -.0006; gunes.shadow.normalBias = .03; gunes.shadow.radius = 2.5;
@@ -51,11 +51,11 @@ const yapi = i => onb[i] ??= YAPILAR[i][2]();
    oturan: yeniden kurulurken yerine inmiş vakit; oturan ile konan arasındaki taşlar sırayla iner, pay: o aralığın tam genişliği */
 // Vakte göre ışık: [güneş rengi, güç, ortam, güneş yüksekliği, dolgu rengi, dolgu gücü]
 const GOK = { gunduz: ['#fff0da', 2.5, .36, 1.7, '#a9c2ee', .5], sabah: ['#ffcfc0', 1.9, .27, .75, '#7d9be6', .8], ikindi: ['#ffd9a0', 2.6, .31, 1.05, '#9db6e8', .5], aksam: ['#ffb585', 2.3, .22, .6, '#8f93d0', .6], gece: ['#cfd6ea', 1.45, .2, 1.8, '#8794bd', .45] };
-export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 0, gok = 'gunduz', isik, boy, alt = 0, oturan = konan, pay: aralik = 0 }) {
+export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 0, gok = 'gunduz', isik, boy, alt = 0, oturan = konan, pay: aralik = 0, arka, saydam }) {
   const [w, h] = boy || [c.clientWidth, c.clientHeight]; if (!ren || !w || !h || ren.getContext().isContextLost()) return;
   const y = yapi(i), P = y.gun * 5, kac = q => Math.min(y.adet, Math.round(q / P * y.adet)), sim = kac(konan), k = y.kutu, tam = sim >= y.adet, s = tema;
   govde.geometry = y.g; y.g.setDrawRange(0, sim ? y.son[sim - 1] : 0); govde.visible = sim > 0; cizgi.geometry = y.cizgi; cizgi.visible = !tam; const inen = aralik ? kac(oturan) : sim; kes.constant = -(inen ? y.yk[Math.min(inen, y.adet - 1)] + .05 : -1); U.akis.value.set(aralik ? inen : 1e9, Math.max(1, kac(aralik)), k.max.y * .4);
-  U.arz.value.set(kac(dun), sim, 0, 0); U.dusus.value.set(dus ? kac(konan - 1) : 1e9, dus * k.max.y * .22); U.isik.value = isik ?? (tam || gok === 'gece' ? 1 : 0); const G = GOK[gok]; sah.background?.set(s.bg || '#000'); gunes.color.set(G[0]); gunes.intensity = G[1]; sah.environmentIntensity = G[2]; dolgu.color.set(G[4]); dolgu.intensity = G[5]; if (s.acik) { gunes.intensity = Math.max(2.1, G[1]); sah.environmentIntensity = Math.max(.5, G[2] + .16); }
+  U.arz.value.set(kac(dun), sim, 0, 0); U.dusus.value.set(dus ? kac(konan - 1) : 1e9, dus * k.max.y * .22); U.isik.value = isik ?? (tam || gok === 'gece' ? 1 : 0); const G = GOK[gok]; gunes.color.set(G[0]); gunes.intensity = G[1]; sah.environmentIntensity = G[2]; dolgu.color.set(G[4]); dolgu.intensity = G[5]; if (s.acik) { gunes.intensity = Math.max(2.1, G[1]); sah.environmentIntensity = Math.max(.5, G[2] + .16); }
   s.r.forEach((q, j) => U.renk.value[j].set(q)); U.bugun.value.set(s.b); U.stil.value = s.stil; cizgi.material.opacity = s.duz ? .8 : .5;
   const mx = (k.min.x + k.max.x) / 2, mz = (k.min.z + k.max.z) / 2, R = Math.hypot(k.max.x - k.min.x, k.max.z - k.min.z) / 2, H = k.max.y; U.olcek.value = Math.max(1, R / 9);
   // ışık kamerayla döner: sol yüz aydınlık, sağ yüz gölgede
@@ -64,7 +64,7 @@ export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 
   const pay = Math.min(24, h * .06); let kam;
   if (s.duz) { const o = Math.max((k.max.x - k.min.x + 1) / (w * .91), H / (h - ust - alt - pay * 1.5)); kam = ko; ko.left = -w / 2 * o; ko.right = w / 2 * o; ko.bottom = -(pay * 1.1 + alt) * o; ko.top = (h - pay * 1.1 - alt) * o; ko.position.set(mx, 0, 300); ko.updateProjectionMatrix(); }
   else { const eg = .30, gor = H * Math.cos(eg) + 2 * R * Math.sin(eg), o = Math.max(2 * R * 1.1 / (w * .98), gor / (h - ust - alt - pay * .6)), uz = o * h / 2 / Math.tan(Math.PI / 180 * 8), my = H * .5; kam = kp; kp.aspect = w / h; kp.position.set(mx + Math.sin(yon) * uz * Math.cos(eg), my + uz * Math.sin(eg), mz + Math.cos(yon) * uz * Math.cos(eg)); kp.lookAt(mx, my, mz); kp.setViewOffset(w, h, 0, -(h / 2 - pay - alt - gor / 2 / o), w, h); kp.far = uz * 3; kp.updateProjectionMatrix(); }
-  const d = boy ? 1 : Math.min(3, Math.max(2, devicePixelRatio || 1)); ren.setPixelRatio(d); ren.setSize(w, h, false); ren.render(sah, kam); const e = ren.domElement; if (c.width !== e.width || c.height !== e.height) { c.width = e.width; c.height = e.height; } c.getContext('2d').drawImage(e, 0, 0);
+  const d = boy ? 1 : Math.min(3, Math.max(2, devicePixelRatio || 1)); ren.setPixelRatio(d); ren.setSize(w, h, false); ren.render(sah, kam); const e = ren.domElement; if (c.width !== e.width || c.height !== e.height) { c.width = e.width; c.height = e.height; } const x = c.getContext('2d'); if (saydam) x.clearRect(0, 0, c.width, c.height); else { x.fillStyle = s.bg; x.fillRect(0, 0, c.width, c.height); } arka?.(x, c.width, c.height); x.drawImage(e, 0, 0);
 }
 // Yapılar boş anda önceden kurulur, sekme geçişinde takılmasın
 export function hazirla(j = 0) { if (j >= YAPILAR.length || !ren) return; yapi(j); setTimeout(hazirla, 120, j + 1); }
