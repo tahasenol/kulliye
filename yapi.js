@@ -1,5 +1,6 @@
 // Yapılar: her parça ayrı bir taş ya da levha. Parçalar yükseklik sırasıyla dizilir, inşaat bu sırayı izler.
 import * as THREE from 'three';
+import { YAPILAR as AD } from './veri.js';
 export const TAS = 0, KURSUN = 1, ALTIN = 2, KOYU = 3, MERMER = 4;
 const TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -77,4 +78,4 @@ function selatin() { const y = new Yapi(); selatinGovde(y); y.revak(-7.2, 9.7, 7
 function kulliye() { const y = new Yapi(); selatinGovde(y); for (const a of [-1, 1]) { y.minare(a * 9.1, 7, 27, .68, [.42, .56, .69], 12, .8); y.minare(a * 9.1, -7, 24, .62, [.5, .67], 12, .8); y.minare(a * 9.1, 21.4, 21, .58, [.5, .67], 12, .8); y.revak(a * 7.1, 10.5, a * 7.1, 20, 4, 0, .16, 2.7); }
   y.revak(-7.1, 9.4, 7.1, 9.4, 6, 0, .18, 3); y.revak(-6, 21, 6, 21, 5, 0, .16, 2.7); y.duvar(0, 15.2, 2.8, 2.8, 0, .4, .4, .9, MERMER, .5); y.silindir(0, 15.2, 1, .4, 2, 8, .5, MERMER); y.cati(0, 15.2, 2.9, 2.9, 2, .12, 1.4); y.kubbe(0, 15.2, 1.05, 2.12, 14, 4);
   for (const a of [-1, 1]) { const x = a * 14.6; y.duvar(x, 6, 5, 30, 0, 3, .6, 1.4); y.pencereler(x, 6, 5, 30, 1, 9, .7, 1.4, [1, 3]); y.pencereler(x, 6, 5, 30, 1, 1, 1.2, 1.7, [0, 2]); y.cati(x, 6, 5.3, 30.3, 3, .16, 2); for (let i = 0; i < 7; i++) y.kubbe(x, -6.6 + i * 4.2, 1.6, 3.16, 14, 4); } return y.bitir(197); }
-export const YAPILAR = [['Çeşme', 7, cesme], ['Mescit', 21, mescit], ['Cami', 40, cami], ['Selatin camii', 100, selatin], ['Külliye', 197, kulliye]];
+export const YAPILAR = AD.map((y, i) => [...y, [cesme, mescit, cami, selatin, kulliye][i]]);

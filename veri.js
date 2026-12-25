@@ -3,6 +3,8 @@ export const SEHIRLER = `Adana 37.00 35.32 500|Adıyaman 37.76 38.28 501|Afyonka
   .split('|').map(s => { const [ad, e, b, no] = s.split(' '); return { ad, e: +e, b: +b, no }; });
 
 export const V = [['s', 'Sabah', 'Sabahın'], ['o', 'Öğle', 'Öğlenin'], ['i', 'İkindi', 'İkindinin'], ['a', 'Akşam', 'Akşamın'], ['y', 'Yatsı', 'Yatsının']];
+// Yapılar: ad ve kaç günde biteceği; taşları yapi.js'te
+export const YAPILAR = [['Çeşme', 7], ['Mescit', 21], ['Cami', 40], ['Selatin camii', 100], ['Külliye', 197]];
 export const TUR = { v: 'Vaktinde', c: 'Cemaatle', k: 'Kaza' };
 
 // Temalar: r yapının renkleri [taş, kurşun, altın, koyu, mermer], b bugünün taşı, v vurgu, bg zemin; a açık görünümde değişenler

@@ -6,7 +6,7 @@ const degis = (s, a, b) => { if (!s.includes(a)) throw Error('kalıp yok: ' + a)
 const EK = {
   'index.html': s => degis(s, '<meta charset="utf-8">', '<meta charset="utf-8"><script src="/tanitim/saat.js"></script>'),
   'stil.css': s => s.replace(/env\(safe-area-inset-top\)/g, '56px').replace(/env\(safe-area-inset-bottom\)/g, '20px').replace(/env\(safe-area-inset-(left|right)\)/g, '0px').replace(/100svh/g, '874px').replace(/92svh/g, '804px'),
-  'app.js': s => degis(s, 'cerceve = self !== top', 'cerceve = false') + '\nwindow.__k={sahneCiz,bugunCiz,ekran,git,tema,seriCiz,D:()=>D,yon:v=>{yon=v}};',
+  'app.js': s => degis(s, 'cerceve = self !== top', 'cerceve = false') + '\nawait sahneGeldi; window.__k={sahneCiz,bugunCiz,ekran,git,tema,seriCiz,D:()=>D,yon:v=>{yon=v}};',
   'sahne.js': s => degis(degis(s, 'const G = GOK[gok];', 'const G = window.__gok || GOK[gok];'), 'isik ?? (', 'isik ?? window.__isik ?? (') + '\nexport { GOK };',
   'yapi.js': s => s + '\nexport { Yapi };',
 };
