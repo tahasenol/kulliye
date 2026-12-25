@@ -8,15 +8,11 @@ import { ciniRenk } from './muhur.js';
 export { YAPILAR };
 
 const C = c => new THREE.Color(c);
-const U = { renk: { value: Array.from({ length: 5 }, () => C('#fff')) }, bugun: { value: C('#fff') }, arz: { value: new THREE.Vector4() }, dusus: { value: new THREE.Vector2(1e9, 0) }, akis: { value: new THREE.Vector3(1e9, 1, 0) }, stil: { value: 0 }, isik: { value: 0 }, olcek: { value: 1 }, sus: { value: new THREE.Vector3() }, cinir: { value: C('#fff') }, savrul: { value: new THREE.Vector3() } };
-/* Taşın yeri: son konan taş düşer, kurulan taşlar sırayla iner. x taşın yolda kalan payıdır: 1 uçta, 0 yerinde.
-   savrul.x açıkken taş uzakta bir nokta gibi belirir, ortanın (y,z) çevresinde ve kendi ekseninde dönerek yaklaşır, yuvasının üstünde hizalanır ve yavaşça oturur */
-const YER_B = `attribute vec4 ken;attribute float pid;attribute vec2 bil;attribute vec3 orta;uniform vec2 dusus;uniform vec3 akis,savrul;
-vec3 don(vec3 v,vec3 e,float a){float c=cos(a);return v*c+cross(e,v)*sin(a)+e*dot(e,v)*(1.-c);}
+const U = { renk: { value: Array.from({ length: 5 }, () => C('#fff')) }, bugun: { value: C('#fff') }, arz: { value: new THREE.Vector4() }, dusus: { value: new THREE.Vector2(1e9, 0) }, akis: { value: new THREE.Vector3(1e9, 1, 0) }, stil: { value: 0 }, isik: { value: 0 }, olcek: { value: 1 }, sus: { value: new THREE.Vector3() }, cinir: { value: C('#fff') } };
+/* Taşın yeri: son konan taş düşer, kurulan taşlar alttan üste sıra sıra örülür. x taşın yolda kalan payıdır: 1 uçta, 0 yerinde. Taş yuvasının hemen üstünde belirir, hafif eğik iner ve oturur */
+const YER_B = `attribute vec4 ken;attribute float pid;attribute vec2 bil;attribute vec3 orta;uniform vec2 dusus;uniform vec3 akis;
 void yerles(inout vec3 p,inout vec3 n){if(pid>=dusus.x-.5)p.y+=dusus.y;float x=min(1.,(pid-akis.x)/akis.y);if(x<=0.)return;
- if(savrul.x<=0.){p=orta+(p-orta)*(1.-smoothstep(.6,1.,x));p.y+=pow(x,1.7)*akis.z;return;}
- float r=fract(bil.y*7.31),q=fract(bil.y*23.7),t=pow(x,mix(.8,1.35,r)),h=smoothstep(.07,1.,t),a=savrul.x*h*(.8+.5*r),d=h*(.8+1.5*q)*(r<.5?-1.:1.);mat2 m=mat2(cos(a),sin(a),-sin(a),cos(a));vec3 e=normalize(vec3(r-.5,.35,q-.5)),o=orta;
- p=don(p-o,e,d)*(1.-smoothstep(.6,1.,t));n=don(n,e,d);p.xz=m*p.xz;n.xz=m*n.xz;o.xz=savrul.yz+m*(o.xz-savrul.yz)*(1.+h*(.14+.34*r));o.y+=akis.z*(.6+.7*r)*t*t*(1.7-.7*t);p+=o;}
+ float r=fract(bil.y*7.31),a=(r-.5)*.9*x*x,c=cos(a),s=sin(a);mat2 m=mat2(c,s,-s,c);vec3 o=p-orta;o.xy=m*o.xy;n.xy=m*n.xy;p=orta+o*(1.-smoothstep(.2,1.,x));p.y+=akis.z*(.7+.6*r)*x*x;}
 `;
 const mat = new THREE.MeshStandardMaterial({ roughness: .8, side: THREE.DoubleSide, shadowSide: THREE.BackSide });
 mat.onBeforeCompile = s => {
@@ -63,17 +59,24 @@ const ortam = () => { sah.environment = new THREE.PMREMGenerator(ren).fromScene(
 let geldi = null; export const geriGelince = f => { geldi = f; }; // telefon çizim belleğini geri alıp yeniden verince ortam ışığı baştan kurulur
 if (ren) { ortam(); sah.environmentIntensity = .36; ren.toneMappingExposure = .98; ren.domElement.addEventListener('webglcontextrestored', () => { ortam(); geldi?.(); }); }
 const kp = new THREE.PerspectiveCamera(16, 1, 1, 900), ko = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 900), onb = [];
-const yapi = i => { if (onb[i]) return onb[i]; const y = onb[i] = YAPILAR[i][2](), n = y.adet, k = Math.max(2, Math.round(n * .03)), t = [0]; for (const q of y.yk) t.push(t.at(-1) + q); y.on = x => { const a = Math.max(0, Math.min(n - 1, x)), b = Math.floor(a), o = j => { const p = Math.max(0, j - k), z = Math.min(n, j + k + 1); return (t[z] - t[p]) / (z - p); }; return o(b) + (o(Math.min(n - 1, b + 1)) - o(b)) * (a - b); }; return y; }; // on(x): kurulum sürerken ince çizgilerin silindiği yükseklik, basamaksız
+/* Kurulumun hızı: ilerleme yarı taş sayısı, yarı yükseklikle ölçülür. Yalnız taş sayılsa duvarlar ağır, minareler birden yükselirdi.
+   ol(n): n taşın ilerlemesi 0-1, tasi(v): o ilerlemede örülmüş taş; uçların dışında aynı hızla sürer. on(n): ince çizgilerin silindiği yükseklik, basamaksız */
+const yapi = i => {
+  if (onb[i]) return onb[i]; const y = onb[i] = YAPILAR[i][2](), n = y.adet, k = Math.max(2, Math.round(n * .015)), t = [0]; for (const q of y.yk) t.push(t.at(-1) + q);
+  const ara = (f, x) => { const a = Math.max(0, Math.min(n - 1, x)), b = Math.floor(a); return f(b) + (f(Math.min(n - 1, b + 1)) - f(b)) * (a - b); }, ort = j => { const p = Math.max(0, j - k), z = Math.min(n, j + k + 1); return (t[z] - t[p]) / (z - p); }, H0 = ort(0), H = ort(n - 1) - H0;
+  y.on = x => ara(ort, x); const V = Array.from({ length: n + 1 }, (_, j) => .5 * j / n + .5 * (ort(Math.min(n - 1, j)) - H0) / H); y.ol = x => V[Math.max(0, Math.min(n, Math.round(x)))];
+  y.tasi = v => { const e = Math.max(1, n >> 5); if (v <= 0) return v * e / V[e]; if (v >= 1) return n + (v - 1) * e / (1 - V[n - e]); let a = 0, z = n; while (z - a > 1) { const o = (a + z) >> 1; if (V[o] <= v) a = o; else z = o; } return a + (v - V[a]) / Math.max(1e-9, V[z] - V[a]); }; return y;
+};
 
 /* i: yapı, konan ve dun: vakit sayısı, dus: son vaktin taşlarının yüksekliği 0-1, ust: yazıya ayrılan boşluk,
-   oturan: yeniden kurulurken yerine inmiş vakit; oturan ile konan arasındaki taşlar sırayla iner, pay: o aralığın tam genişliği,
+   kurulum: konan vakitlerin 0-1 arası örülen bölümü, pay: bir taşın inişinin kurulum içindeki süresi,
    eg: bakış açısının yüksekliği, enD: ekran keskinliğinin üst sınırı */
 // Vakte göre ışık: [güneş rengi, güç, ortam, güneş yüksekliği, dolgu rengi, dolgu gücü]
 const GOK = { gunduz: ['#fff0da', 2.5, .36, 1.7, '#a9c2ee', .5], sabah: ['#ffcfc0', 1.9, .27, .75, '#7d9be6', .8], ikindi: ['#ffd9a0', 2.6, .31, 1.05, '#9db6e8', .5], aksam: ['#ffb585', 2.3, .22, .6, '#8f93d0', .6], gece: ['#cfd6ea', 1.45, .2, 1.8, '#8794bd', .45] };
-export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 0, gok = 'gunduz', isik, boy, alt = 0, oturan = konan, pay: aralik = 0, arka, saydam, yazi = '', sus, avlu = '', avluBoy = 1, savrul = 0, eg = .30, enD = 3 }) {
+export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 0, gok = 'gunduz', isik, boy, alt = 0, kurulum = null, pay: sur = .07, arka, saydam, yazi = '', sus, avlu = '', avluBoy = 1, eg = .30, enD = 3 }) {
   const [w, h] = boy || [c.clientWidth, c.clientHeight]; if (!ren || !w || !h || ren.getContext().isContextLost()) return;
-  const y = yapi(i), P = y.gun * 5, kac = q => Math.min(y.adet, Math.round(q / P * y.adet)), sim = kac(konan), k = y.kutu, tam = sim >= y.adet, s = tema;
-  govde.geometry = y.g; y.g.setDrawRange(0, sim ? y.son[sim - 1] : 0); govde.visible = sim > 0; cizgi.geometry = y.cizgi; const inen = aralik ? oturan / P * y.adet : sim; cizgi.visible = inen < y.adet; U.savrul.value.set(savrul, (k.min.x + k.max.x) / 2, (k.min.z + k.max.z) / 2); kes.constant = -(inen <= 0 ? -1 : aralik ? y.on(inen) : y.yk[Math.min(inen, y.adet - 1)] + .05); U.akis.value.set(aralik ? inen : 1e9, Math.max(1, aralik / P * y.adet), k.max.y * .4);
+  const y = yapi(i), P = y.gun * 5, kac = q => Math.min(y.adet, Math.round(q / P * y.adet)), hep = kac(konan), aralik = kurulum !== null && kurulum < 1, son = y.ol(hep), us = aralik ? y.tasi(kurulum * (1 + sur) * son) : 0, inen = aralik ? y.tasi((kurulum * (1 + sur) - sur) * son) : hep, sim = aralik ? Math.max(0, Math.min(hep, Math.ceil(us))) : hep, k = y.kutu, tam = sim >= y.adet, s = tema;
+  govde.geometry = y.g; y.g.setDrawRange(0, sim ? y.son[sim - 1] : 0); govde.visible = sim > 0; cizgi.geometry = y.cizgi; cizgi.visible = inen < y.adet; kes.constant = -(inen <= 0 ? -1 : aralik ? y.on(inen) : y.yk[Math.min(inen, y.adet - 1)] + .05); U.akis.value.set(aralik ? inen : 1e9, Math.max(1, us - inen), Math.min(.9, k.max.y * .06));
   U.arz.value.set(kac(dun), sim, 0, 0); U.dusus.value.set(dus ? kac(konan - 1) : 1e9, dus * k.max.y * .22); U.isik.value = isik ?? (tam || gok === 'gece' ? 1 : 0); const G = GOK[gok]; gunes.color.set(G[0]); gunes.intensity = G[1]; sah.environmentIntensity = G[2]; dolgu.color.set(G[4]); dolgu.intensity = G[5]; if (s.acik) { gunes.intensity = Math.max(2.1, G[1]); sah.environmentIntensity = Math.max(.5, G[2] + .16); }
   s.r.forEach((q, j) => U.renk.value[j].set(q)); U.bugun.value.set(s.b); U.sus.value.set(...(sus || [0, 0, 0])); U.cinir.value.set(ciniRenk(s)); U.stil.value = s.stil; cizgi.material.opacity = s.duz ? .8 : .5;
   const mx = (k.min.x + k.max.x) / 2, mz = (k.min.z + k.max.z) / 2, R = Math.hypot(k.max.x - k.min.x, k.max.z - k.min.z) / 2, H = k.max.y; U.olcek.value = Math.max(1, R / 9);

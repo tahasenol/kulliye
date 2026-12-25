@@ -89,9 +89,8 @@ let dus = 0, kur = null, kurNo = 0, kurKes = 3; // kur: yeniden kurulurken yapı
    telefon yetişemiyorsa hareket sürerken keskinlik iner, durunca çağıran tam keskin çizer */
 function saatci(her) { let once = 0, top = 0, ort = 16, n = 0, kes = 3; const f = t => { const g = once ? t - once : 0; once = t; top += Math.min(g, Math.max(34, ort * 1.6)); if (g) ort += (Math.min(g, 400) - ort) * .2; if (++n % 20 === 0 && kes > 2 && (ort > 38 || ort > 19.5 && ort < 31)) kes -= .5; if (her(top, g, kes) !== false) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 const kis = x => Math.max(0, Math.min(1, x)), yum = x => x * x * (3 - 2 * x);
-const inis = q => Math.max(.6, q * .34); // aynı anda havada olan taşlar, vakit cinsinden
 function sahneCiz() {
-  const { i, q, P } = insaat(), b = Math.min(q, adet(bugun())), o = { i, konan: q, dun: q === P ? q : q - b, yon, dus, ust: $('sahne').clientHeight < 270 ? 12 : 62, gok: onizle ? 'gece' : gok(), arka: gokyuzu, yazi: mahyaYazi(ram()?.gece), sus: sus(i)?.o, avlu: avlu() }; if (kur !== null) { const p = inis(q), a = kur * (q + p); Object.assign(o, { konan: Math.min(q, a), oturan: a - p, pay: p, dus: 0, savrul: R.duz ? 0 : 1.25, yon: yon - .7 * (1 - kur) ** 1.4, enD: kurKes }); $('asm').children[i].firstChild.style.width = o.konan / P * 100 + '%'; }
+  const { i, q, P } = insaat(), b = Math.min(q, adet(bugun())), o = { i, konan: q, dun: q === P ? q : q - b, yon, dus, ust: $('sahne').clientHeight < 270 ? 12 : 62, gok: onizle ? 'gece' : gok(), arka: gokyuzu, yazi: mahyaYazi(ram()?.gece), sus: sus(i)?.o, avlu: avlu() }; if (kur !== null) { Object.assign(o, { kurulum: kur, dun: q, dus: 0, yon: yon - .7 * (1 - kur) ** 1.4, enD: kurKes }); $('asm').children[i].firstChild.style.width = q * kur / P * 100 + '%'; }
   ciz($('sahne'), R, o);
 }
 const gok = () => { const { b, t } = simdiki(), w = vakit(b); return t < w.gunes ? 'sabah' : t < w.i ? 'gunduz' : t < w.a - 40 * DK ? 'ikindi' : t < w.y ? 'aksam' : 'gece'; };
@@ -165,7 +164,7 @@ const seriOrani = o => { const m = Math.round(seri().n * o); $('sayi').textConte
 function kurAkit(a, z, T, egri, her, son) { const ben = ++kurNo; saatci((ms, g, kes) => { if (ben !== kurNo) return false; if (sekme !== 'bugun') { kurDur(); return false; } const u = Math.min(1, ms / T); kurKes = kes; kur = a + (z - a) * egri(u); sahneCiz(); her?.(ms); if (u < 1) return true; kurDur(); bugunCiz(); son?.(); return false; }); }
 /* Yapıyı baştan kurar: çekip bırakınca, simgeye dokununca ve günün ilk açılışında */
 function yenidenKur(son) {
-  const { q } = insaat(), T = 1800 + Math.min(1700, q * 8); let sonTik = 0; kur = 0; sayac(T); kurAkit(0, 1, T, u => .55 * u + .45 * yum(u), t => { if (seri().n < 2 && q && t - sonTik > 90) { sonTik = t; ses('tik', { g: .5 }); } }, () => { if (q) ses('tas'); son?.(); });
+  const { q } = insaat(), T = 2000 + Math.min(1800, q * 8); let sonTik = 0; kur = 0; sayac(T); kurAkit(0, 1, T, u => .55 * u + .45 * yum(u), t => { if (seri().n < 2 && q && t - sonTik > 90) { sonTik = t; ses('tik', { g: .5 }); } }, () => { if (q) ses('tas'); son?.(); });
 }
 /* Çekmeyi öğreten açılış: günün ilk açılışında yapı kendiliğinden kurulur; kişi hareketi iki kez yapana kadar sayfa her açılışta bir kez kendi iner, taşlar kımıldar.
    n: kaç kez çekti ya da dokundu, g: son kurulan gün. Namaz kayıtlarından ayrı durur */
@@ -397,9 +396,9 @@ const muafUygula = v => { const a = $('muafA').value, n = muafGun(); for (let i 
 let torenI = 0, torenNo = 0;
 function toren(i, yeni) {
   torenI = i; const ben = ++torenNo, d = $('toren'), [ad, g] = YAPILAR[i], az = matchMedia('(prefers-reduced-motion:reduce)').matches, son = YAPILAR[i + 1]?.[0]; d.classList.remove('son'); $('torenAd').textContent = ad + ' tamamlandı'; $('torenAlt').textContent = `${g * 5} vakitte, taş taş yükseldi.` + (yeni ? son ? ` Sırada ${son.toLocaleLowerCase('tr')} var.` : ' Yeni bir tur başlıyor.' : ''); if (!d.open) d.showModal();
-  const kare = (u, y, o) => ciz($('torenC'), GECE, { i, konan: g * 5, yon: y, ust: 190, alt: 96, gok: 'gece', isik: u, sus: sus(i)?.o, avlu: avlu(), ...o }), T = 7200, K = .46, P = g * 5, p = P * .24; if (az) { kare(1, .62); return d.classList.add('son'); }
+  const kare = (u, y, o) => ciz($('torenC'), GECE, { i, konan: g * 5, yon: y, ust: 190, alt: 96, gok: 'gece', isik: u, sus: sus(i)?.o, avlu: avlu(), ...o }), T = 7200, K = .46; if (az) { kare(1, .62); return d.classList.add('son'); }
   // önce taş taş kurulur, sonra pencereler sırayla yanar; dönüş baştan sona sürer
-  kare(0, .62, { konan: 0 }); ses('gum'); let isikN = 0, oturdu = false; saatci((ms, _, enD) => { if (ben !== torenNo || !d.open) return false; const u = Math.min(1, ms / T), e = yum(u), v = kis(u / K), a = (.5 * v + .5 * yum(v)) * (P + p), w = kis((u - K + .02) / .4); kare(w, .62 + e * Math.PI * 2, { konan: Math.min(P, a), oturan: a - p, pay: v < 1 ? p : 0, savrul: 1.4, enD: u < 1 ? enD : 3 });
+  kare(0, .62, { kurulum: 0 }); ses('gum'); let isikN = 0, oturdu = false; saatci((ms, _, enD) => { if (ben !== torenNo || !d.open) return false; const u = Math.min(1, ms / T), e = yum(u), v = kis(u / K), w = kis((u - K + .02) / .4); kare(w, .62 + e * Math.PI * 2, { kurulum: .5 * v + .5 * yum(v), enD: u < 1 ? enD : 3 });
     if (v === 1 && !oturdu) { oturdu = true; ses('tas'); } const n = Math.floor(w * 14); if (n > isikN) { isikN = n; ses('tik', { g: .8, h: .8 + n * .04 }); } if (u >= 1) ses('gum', { g: .7, h: 1.15 }); if (u > .72) d.classList.add('son'); return u < 1; });
 }
 $('torenKapat').onclick = () => $('toren').close(); $('toren').addEventListener('close', () => { torenNo++; ekran(); }); $('torenAc').onclick = () => toren(secili ?? insaat().i, false);
@@ -455,13 +454,13 @@ const ekleCiz = () => { $('ekleBtn').hidden = !ekle; $('ekleNot').hidden = !!ekl
 const kurdur = async () => { const e = ekle; ekle = null; if (!e) return; e.prompt(); const r = await e.userChoice.catch(() => null); ekleCiz(); if (r?.outcome === 'accepted') bildir('Ana ekrana ekleniyor, uygulamayı oradan aç'); }; $('ekleBtn').onclick = kurdur;
 /* Karşılamanın yapısı gözün önünde kurulur: önce ince siluet görünür (simge/karsilama-0.avif, aynı duruştan çizildi), taşlar dönerek iner,
    pencereler tek tek yanar, süsler ve bahçe belirir, sonra yapı ağır ağır döner. Parmakla çevrilebilir */
-const HOS_YAPI = { i: 3, P: 500, pay: 95, sure: 6800, sus: [.5, 1, .45], avlu: 'kktkekktkkektkkktkekktkk' }, HOS_BAS = -.55, HOS_EG = .16; let hosNo = 0, hosSon = null, hosDur = null, hosYon = 0, hosHiz = 0, hosTut = null; const hosAz = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const HOS_YAPI = { i: 3, P: 500, pay: .06, sure: 7000, sus: [.5, 1, .45], avlu: 'kktkekktkkektkkktkekktkk' }, HOS_BAS = -.55, HOS_EG = .16; let hosNo = 0, hosSon = null, hosDur = null, hosYon = 0, hosHiz = 0, hosTut = null; const hosAz = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const hosCiz = o => { hosSon = o; ciz($('hosC'), R, { ...o, saydam: true }); if (ren) $('hosSah').classList.add('canli'); };
 const hosGok = () => { const c = $('hosGok'), d = Math.min(3, devicePixelRatio || 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (!w || !h) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const x = c.getContext('2d'); x.clearRect(0, 0, w, h); if (!R.acik) gokCiz(x, w, h, { gok: 'gece', acik: false, ay: 4, u: 1.7, taban: .8 }); };
 new ResizeObserver(() => { if (!$('hosgeldin').open) return; hosGok(); if (hosSon) hosCiz(hosSon); }).observe($('hosSah'));
 function hosKare({ i, P, pay, sure, sus = [0, 0, 0], avlu = '', hedef = P }, t, enD = 3) {
-  const u = kis(t / sure), a = (.45 * u + .55 * yum(u)) * (hedef + pay), tam = hedef === P, k = q => tam ? yum(kis((t - sure * .93 - q) / 1500)) : 0, z = Math.max(0, t - sure - 600), e = 1 - (1 - kis(t / (sure + 1400))) ** 2.4;
-  hosCiz({ i, konan: Math.min(hedef, a), oturan: a - pay, pay: u < 1 ? pay : 0, savrul: 1.5, ust: i ? 0 : 10, gok: 'gece', isik: tam ? k(0) : 0, sus: [sus[0] * k(700), sus[1] * k(500), sus[2] * k(900)], avlu, avluBoy: k(1000), enD, eg: HOS_EG + (.30 - HOS_EG) * e, yon: HOS_BAS + (.62 - HOS_BAS) * e + (tam ? .2 * (1 - Math.cos(z / 5200)) : 0) + hosYon });
+  const u = kis(t / sure), a = .5 * u + .5 * yum(u), tam = hedef === P, k = q => tam ? yum(kis((t - sure * .93 - q) / 1500)) : 0, z = Math.max(0, t - sure - 600), e = 1 - (1 - kis(t / (sure + 1400))) ** 2.4;
+  hosCiz({ i, konan: hedef, kurulum: a, pay, ust: i ? 0 : 10, gok: 'gece', isik: tam ? k(0) : 0, sus: [sus[0] * k(700), sus[1] * k(500), sus[2] * k(900)], avlu, avluBoy: k(1000), enD, eg: HOS_EG + (.30 - HOS_EG) * e, yon: HOS_BAS + (.62 - HOS_BAS) * e + (tam ? .2 * (1 - Math.cos(z / 5200)) : 0) + hosYon });
 }
 function hosOyna(o) {
   const ben = ++hosNo; hosYon = hosHiz = 0; if (!ren) return $('hosSah').classList.add('yedek'); hosDur = null; if (hosAz()) { hosKare(o, 1e5); hosDur = () => hosCiz(hosSon); return; } let n = 0, yavas = 0;
@@ -472,7 +471,7 @@ function hosOyna(o) {
     if (bitti && (o.hedef || n > 40 && yavas > n / 2)) { (hosDur = () => hosCiz({ ...hosSon, enD: 3 }))(); return false; }
   });
 }
-const hosDon = () => hosOyna(HOS_YAPI), hosKur = () => hosOyna(D.onden ? { i: D.onden, P: YAPILAR[D.onden][1] * 5, hedef: 6, pay: 4, sure: 2600 } : { i: 0, P: YAPILAR[0][1] * 5, pay: 9, sure: 4600 });
+const hosDon = () => hosOyna(HOS_YAPI), hosKur = () => hosOyna(D.onden ? { i: D.onden, P: YAPILAR[D.onden][1] * 5, hedef: 6, pay: .2, sure: 2600 } : { i: 0, P: YAPILAR[0][1] * 5, pay: .09, sure: 4600 });
 { const c = $('hosC'); c.onpointerdown = e => { hosTut = e.clientX; hosHiz = 0; c.setPointerCapture(e.pointerId); }; c.onpointermove = e => { if (hosTut === null || !hosSon) return; const d = -(e.clientX - hosTut) * .009; hosTut = e.clientX; hosYon += d; hosHiz = d; if (hosDur) { hosSon.yon += d; hosDur(); } }; c.onpointerup = c.onpointercancel = () => hosTut = null; }
 function adim(a) { for (const x of $('hosgeldin').querySelectorAll('[data-adim]')) x.hidden = x.dataset.adim !== a; if (a === 'ekle') ekleCiz(); if (a === 'haber') sesizCiz(); const m = HOS[a]; if (m) { $('hos').textContent = m[0]; $('hosP').textContent = m[1]; } $('hos').focus({ preventScroll: true }); $('hosgeldin').scrollTop = 0; }
 const HOS = { giris: ['Külliye', 'Kıldığın her vakit bir taş olur. Bir haftada çeşme, bir yılda külliye yükselir.'], ekle: ['Ana ekrana ekle', 'Bildirimler oradan gelir. Kayıtların da orada tutulur, tarayıcıdakiler oraya geçmez.'], yol: ['Nereden başlayalım?', 'Kıldığın her vakit yapıya bir taş ekler. Seri herkeste bugünden başlar.'], sehir: ['Şehrin hangisi?', 'Vakitler Diyanet takviminden gelir. İlçeni sonra Ayarlar’dan seçebilirsin.'], borc: ['Kaza borcun var mı?', 'Yaklaşık yazman yeter, sonra düzeltirsin. Kıldıkça azalır, her kaza yapıya bir taş koyar.'], haber: ['Vakti kaçırma', 'Haber geldiğinde işaretlemen yeter. İşaretlediğin vakit için uyarı gelmez.'] };
