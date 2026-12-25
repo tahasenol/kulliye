@@ -125,7 +125,7 @@ $('vakitSat').onclick = vakitAc; $('kibleBtn').onclick = () => kibleAc(yerOf(D.s
 let rozetS = ''; function rozetle(liste) {
   if (!navigator.setAppBadge || cerceve || !D.sehir) return; const ac = HB.acik() && D.hatir.roz, { b, t, v } = simdiki(), n = ac ? kacanlar().length + (v && eksikler(b).includes(v[0]) ? 1 : 0) : 0; if (rozetS !== n + b) { rozetS = n + b; (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); }
   if (!liste || !('caches' in window)) return; const gun = ac ? Array.from({ length: 30 }, (_, i) => kaydir(b, i)).filter(k => !D.muaf[k]).map(k => { const w = vakit(k); return { k, bas: w.s, son: vakit(kaydir(k, 1)).s, v: gerek(k).map(x => [w[x], x]) }; }) : [];
-  caches.open('rozet').then(c => ac ? c.put('rozet', new Response(JSON.stringify({ gun, kil: Object.keys(D.kayit[b] || {}).map(x => b + x) }))) : c.delete('rozet')).catch(() => {});
+  (ac ? caches.open('rozet').then(c => c.put('rozet', new Response(JSON.stringify({ gun, kil: Object.keys(D.kayit[b] || {}).map(x => b + x) })))) : caches.delete('rozet')).catch(() => {});
 }
 /* Açılışta sayı sıfırdan bugünkü seriye akar */
 let sayiyor = 0, eskiK = -1; function sayac(T) { eskiK = -1; const n = seri().n, ben = ++sayiyor; if (n < 2 || matchMedia('(prefers-reduced-motion:reduce)').matches) { sayiyor = 0; $('sayi').textContent = n; muhurCiz(n); return; }
