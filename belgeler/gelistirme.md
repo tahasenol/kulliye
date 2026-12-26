@@ -36,6 +36,10 @@
 
 ## Notlar
 
+Ortaköy temasında yapı Boğaz kıyısında bir rıhtıma oturur; arkada köprü ve karşı kıyı, önde yapının yansıdığı deniz vardır. Kışın bütün temalarda kar yağar (Ayarlar'dan her zaman ya da hiç), taşların üstünde birikir, parmağa ve aşağı çekişe tepki verir. Yarım dakika dokunulmazsa ikisi de durur.
+
+Önceden düzenli kılan kişi başladığı günü yazar; takvim o günden dolar, seri ve yapı oradan sürer. Vaktinde ve cemaatle kılmayı ölçen mühürler yine uygulamadaki günlerden kazanılır.
+
 `three/three.js`, three.js'in yalnız kullanılan parçalarından derlenir. Yeni bir parça gerekirse `three/giris.js` listesine eklenir ve `three@0.188.0` ile `esbuild` kurulu bir klasörde yeniden üretilir: `npx esbuild giris.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.js`.
 
 Bugün ve Seri ekranında aşağı çekip bırakınca (Bugün'de üstteki kubbe simgesine dokununca da) yapı ve sağ üstteki mühür baştan kurulur, mühür kendi çevresinde döner; günün ilk açılışında kendiliğinden kurulur. Kişi bunu iki kez yapana kadar sayfa her açılışta bir kez kendi iner ve hareketi gösterir (`kulliye-cek`).

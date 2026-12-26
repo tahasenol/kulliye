@@ -17,7 +17,7 @@ let acik = false, guc = 0, ortu = 0, firtina = 0, cekis = 0, saat = 0, ruz = 0, 
 /* v: kar yağıyor mu. hemen: örtü birikmeyi beklemeden görünsün */
 export const karAc = (v, hemen) => { acik = v; if (!v) { ortu = guc = 0; KAR_G.value = 0; } else if (hemen) ortu = Math.max(ortu, hemen); };
 export const karDin = v => { dinmek = v; }; // uzun süre dokunulmazsa yağış diner, örtü kalır
-export const ortuNe = () => ortu, karVar = () => acik && guc > .004, karSerbest = () => firtina < .02 && ortu > .995;
+export const ortuNe = () => ortu, karVar = () => acik && guc > .004, karSakin = () => firtina < .06 && !cekis && P.g < .05, karSerbest = () => firtina < .02 && ortu > .995;
 /* Parmak: sahne eni cinsinden yer ve hız. Geçtiği yerdeki taneleri sürükler */
 export const karParmak = (x, y, u, v) => { P.x = x; P.y = y; P.u = u; P.v = v; P.g = 1; };
 /* Aşağı çekiş: taneler parmakla iner, ağırlaşıp havada asılır ve yapının çevresinde dönmeye başlar; örtü taşlarla birlikte kalkar */
