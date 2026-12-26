@@ -54,9 +54,17 @@ class Yapi {
     for (let i = 0; i < n; i++) { const x = x0 + dx * (i + .5), z = z0 + dz * (i + .5), a = L * .5; this.duvar(x, z, a * 2, a * 2, y + h, y + h + .42, .42, L * .6, TAS, a * .3); this.cati(x, z, a * 1.96, a * 1.96, y + h + .42, .08, 9); this.kubbe(x, z, L * .4, y + h + .5, 12, 3, KURSUN, 0, TAU, false); }
   }
   bitir(gun) {
-    const p = this.p; p.forEach(q => q.yk = Math.round(q.y * 12)); p.sort((a, b) => a.yk - b.yk || a.aci - b.aci); const pos = [], nor = [], ken = [], id = [], bil = [], ort = [], son = []; let s = 0;
-    p.forEach((q, i) => { const t = Math.abs(Math.sin(i * 91.7 + q.y * 13.1) * 43758.5) % 1, o = V(0, 0, 0); for (const f of q.yuzler) for (const v of f.v) o.add(v); o.multiplyScalar(1 / q.yuzler.length / 4); for (const f of q.yuzler) { const v = f.v, su = v[0].distanceTo(v[1]) / 2 + v[3].distanceTo(v[2]) / 2, sv = v[0].distanceTo(v[3]) / 2 + v[1].distanceTo(v[2]) / 2, E = f.k ? [[-1, -1], [1, -1], [1, 1], [-1, 1]] : null; for (const j of [0, 1, 2, 0, 2, 3]) { pos.push(v[j].x, v[j].y, v[j].z); nor.push(f.n[j].x, f.n[j].y, f.n[j].z); ken.push(...(f.u ? f.u[j] : E ? [E[j][0] * su / 2, E[j][1] * sv / 2, su / 2, sv / 2] : [0, 0, 9, 9])); id.push(i); bil.push(q.tur, t); ort.push(o.x, o.y, o.z); } } s += q.yuzler.length * 6; son.push(s); });
-    const g = new THREE.BufferGeometry(); for (const [k, a, b] of [['position', pos, 3], ['normal', nor, 3], ['ken', ken, 4], ['pid', id, 1], ['bil', bil, 2], ['orta', ort, 3]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a), b));
+    const p = this.p; p.forEach(q => q.yk = Math.round(q.y * 12)); p.sort((a, b) => a.yk - b.yk || a.aci - b.aci); const son = []; let s = 0;
+    // Boyu baştan bellidir: diziler büyütülmeden doldurulur, telefon külliyeyi kurarken takılmaz
+    const n = p.reduce((t, q) => t + q.yuzler.length * 6, 0), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), ken = new Float32Array(n * 4), id = new Float32Array(n), bil = new Float32Array(n * 2), ort = new Float32Array(n * 3), KX = [-1, 1, 1, -1], KY = [-1, -1, 1, 1], S = [0, 1, 2, 0, 2, 3];
+    p.forEach((q, i) => {
+      const t = Math.abs(Math.sin(i * 91.7 + q.y * 13.1) * 43758.5) % 1; let ox = 0, oy = 0, oz = 0; for (const f of q.yuzler) for (const v of f.v) { ox += v.x; oy += v.y; oz += v.z; } const m = 1 / q.yuzler.length / 4; ox *= m; oy *= m; oz *= m;
+      for (const f of q.yuzler) {
+        const v = f.v, su = f.k ? v[0].distanceTo(v[1]) / 2 + v[3].distanceTo(v[2]) / 2 : 0, sv = f.k ? v[0].distanceTo(v[3]) / 2 + v[1].distanceTo(v[2]) / 2 : 0;
+        for (const j of S) { const a = s * 3, b = s * 4, V = v[j], N = f.n[j]; pos[a] = V.x; pos[a + 1] = V.y; pos[a + 2] = V.z; nor[a] = N.x; nor[a + 1] = N.y; nor[a + 2] = N.z; ort[a] = ox; ort[a + 1] = oy; ort[a + 2] = oz; if (f.u) ken.set(f.u[j], b); else if (f.k) { ken[b] = KX[j] * su / 2; ken[b + 1] = KY[j] * sv / 2; ken[b + 2] = su / 2; ken[b + 3] = sv / 2; } else ken[b + 2] = ken[b + 3] = 9; id[s] = i; bil[s * 2] = q.tur; bil[s * 2 + 1] = t; s++; }
+      } son.push(s);
+    });
+    const g = new THREE.BufferGeometry(); for (const [k, a, b] of [['position', pos, 3], ['normal', nor, 3], ['ken', ken, 4], ['pid', id, 1], ['bil', bil, 2], ['orta', ort, 3]]) g.setAttribute(k, new THREE.BufferAttribute(a, b));
     g.computeBoundingBox(); return { g, son, adet: p.length, yk: p.map(q => q.y), gun, cizgi: this.cizgiler(), kutu: g.boundingBox.clone() };
   }
   /* bitmemiş kısmın ince çizgileri */
