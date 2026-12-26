@@ -10,7 +10,7 @@ const ADIM = [
   { s: 'seri', a: ['.tbas', '#takvim'], b: nav('seri'), ad: 'Serin ve takvimin', y: 'Bir güne dokunup geçmişi düzeltebilirsin. Ay ve Yıl’ın yanındaki düğme takvimin temasını değiştirir.' },
   { s: 'hedef', a: ['#hSec'], b: nav('hedef'), ad: 'Hedefler, kaza, mühürler', y: 'Haftalık hedefini ayarla, kendi hedefini yaz, kaza borcunu takip et. Kazandığın mühürler de burada.' },
   { s: 'tesbih', a: ['#tesModel', '#tesAlan'], b: nav('tesbih'), cek: true, ad: 'Namaz sonrası tesbihat', y: 'Tespihi aşağı kaydırarak çek. Görünümünü ve modelini yukarıdan seçersin.' },
-  { s: 'ayar', a: ['#yedekKutu'], b: nav('ayar'), ad: 'Yedek almayı unutma', y: 'Kayıtların yalnızca bu telefonda. Ara sıra yedek al. Hatırlatmalar, sesler ve bu tur da Ayarlar’da.' }
+  { s: 'ayar', a: ['#yedekKutu'], b: nav('ayar'), ad: 'Yedeğini aç', y: 'Kayıtların bu telefonda durur. Yedeği açıp kodunu saklarsan uygulama silinse de hepsi geri gelir.' }
 ];
 const BOS = [0, 0, 0, 0], az = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const kutu = l => { const r = l.map(q => document.querySelector(q)).filter(x => x && x.offsetParent !== null || x?.closest('nav')).map(x => x.getBoundingClientRect()).filter(x => x.width && x.height); return r.length ? [Math.min(...r.map(x => x.left)), Math.min(...r.map(x => x.top)), Math.max(...r.map(x => x.right)), Math.max(...r.map(x => x.bottom))] : null; };

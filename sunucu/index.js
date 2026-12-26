@@ -1,12 +1,13 @@
 // Külliye hatırlatma sunucusu. Her telefon için ayrı bir Abone nesnesi vardır; sıradaki hatırlatmaya kendi alarmını kurar.
 // Saklanan: bildirim adresi, gelecek hatırlatma saatleri, son günlerin işaretleri. Ad, şehir ve geçmiş tutulmaz.
+// Çevrimiçi yedek (y:) telefonda şifrelenmiş hâliyle durur, sunucu açamaz; on dört ay yazılmazsa silinir.
 // Widget bağlanırsa ayrı bir nesnede seri, toplam, tema ve günlerin vakitleri de durur (w:), eşleştirme kodu on dakika yaşar (k:).
 import { DurableObject } from 'cloudflare:workers';
 import { anahtarUret, gonder } from './webpush.js';
 
 const KOKEN = ['https://tahasenol.github.io'], AD = { s: ['Sabah', 'Sabahın'], o: ['Öğle', 'Öğlenin'], c: ['Cuma', 'Cumanın'], i: ['İkindi', 'İkindinin'], a: ['Akşam', 'Akşamın'], y: ['Yatsı', 'Yatsının'], h: ['Sahur', 'Sahurun'] };
 const PUSH = /^https:\/\/([\w-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
-const GEC = 15 * 6e4, KOD = 10 * 6e4, UZUN = 90 * 864e5;
+const GEC = 15 * 6e4, KOD = 10 * 6e4, UZUN = 90 * 864e5, YEDEK = 425 * 864e5;
 
 export class Abone extends DurableObject {
   async anahtar() { let a = await this.ctx.storage.get('vapid'); if (!a) { a = await anahtarUret(); await this.ctx.storage.put('vapid', a); } return a; }
@@ -24,6 +25,9 @@ export class Abone extends DurableObject {
   async wOku() { const w = await this.ctx.storage.get('w'); return w ? { v: w.v, ek: w.ek } : { v: null, ek: [] }; }
   async wYaz({ v, son }) { const e = await this.ctx.storage.get('w') || { ek: [], no: son }; await this.ctx.storage.put('w', { v, ek: e.ek.filter(x => x.n > son), no: Math.max(e.no, son) }); await this.ctx.storage.setAlarm(Date.now() + UZUN); }
   async wIsle({ x, t }) { const w = await this.ctx.storage.get('w'); if (!w) return false; w.ek = [...w.ek.filter(q => q.x !== x), { n: ++w.no, x, t }].slice(-200); await this.ctx.storage.put('w', w); return true; }
+  /* yedek: başka telefon kodla devralınca (n eşleşir) eski telefonun yazması reddedilir, yeni kayıtların üstüne yazamaz */
+  async yYaz({ n, c, g }) { const e = await this.ctx.storage.get('y'); if (e && e.c !== c && e.n !== n) return 0; const y = { n: (e?.n || 0) + 1, c, g, t: Date.now() }; await this.ctx.storage.put('y', y); await this.ctx.storage.setAlarm(Date.now() + YEDEK); return y.n; }
+  async yOku() { const e = await this.ctx.storage.get('y'); return e ? { n: e.n, t: e.t, g: e.g } : null; }
   async alarm() {
     const d = await this.ctx.storage.get('d'); if (!d) return this.ctx.storage.deleteAll(); const t = Date.now(), gelen = d.olay.filter(o => o.t <= t), dene = d.dene <= t; if (!gelen.length && !dene) return this.kur(d); if (dene) delete d.dene; d.olay = d.olay.filter(o => o.t > t);
     let m = null; for (const o of gelen) if (t - o.t < GEC && !d.kil.includes(o.k + o.v[0].replace('c', 'o'))) m = o.v === 'h' ? { b: `İmsaka ${o.dk} dakika`, y: `Sahur vakti. İmsak ${o.s}.`, e: 'vakit' } : o.dk ? { b: `${AD[o.v][1]} çıkmasına ${o.dk === 60 ? '1 saat' : o.dk + ' dakika'}`, y: 'Kıldıysan işaretle, taşı yerine konsun.', e: 'vakit' } : { b: `${AD[o.v][0]} vakti girdi`, y: o.s, e: 'vakit' };
@@ -56,11 +60,17 @@ async function widget(req, yol, nesne, yanit) {
   const d = ozet(await govde()); if (!d) return yanit(400); await n.wYaz(d); return yanit(204);
 }
 
+async function yedek(req, id, nesne, yanit) {
+  const n = nesne('y:' + id), m = req.method; if (m === 'GET') { const y = await n.yOku(); return y ? yanit(200, JSON.stringify(y)) : yanit(404); } if (m === 'DELETE') { await n.sil(); return yanit(204); } if (m !== 'PUT') return yanit(405);
+  const q = await req.text(); if (q.length > 6e5) return yanit(413); let d; try { d = JSON.parse(q); } catch {} if (!d || !sayi(d.n) || !/^[0-9a-f]{16}$/.test(d.c) || typeof d.g !== 'string' || !/^[A-Za-z0-9+/]{40,}={0,2}$/.test(d.g)) return yanit(400); const s = await n.yYaz(d); return s ? yanit(200, JSON.stringify({ n: s })) : yanit(409);
+}
+
 export default {
   async fetch(req, env) {
     const k = req.headers.get('Origin'), izin = KOKEN.includes(k) || (env.DENEME && k), bas = { 'Access-Control-Allow-Origin': izin ? k : KOKEN[0], 'Access-Control-Allow-Methods': 'GET,PUT,POST,DELETE', 'Access-Control-Max-Age': '86400', Vary: 'Origin' }, yanit = (s, g = null) => new Response(g, { status: s, headers: bas });
     const yol = new URL(req.url).pathname, nesne = ad => env.ABONE.get(env.ABONE.idFromName(ad));
     if (req.method === 'OPTIONS') return yanit(204); if ((izin || !k) && /^\/[kw]\//.test(yol)) return widget(req, yol, nesne, yanit); if (!izin) return yanit(403); // widget tarayıcı değildir, Origin göndermez
+    const yd = yol.match(/^\/y\/([0-9a-f]{32})$/)?.[1]; if (yd) return yedek(req, yd, nesne, yanit);
     if (req.method === 'GET' && yol === '/anahtar') return yanit(200, (await nesne('vapid').anahtar()).acik);
     const dn = yol.match(/^\/a\/([0-9a-f]{32})\/dene$/)?.[1]; if (dn) return yanit(req.method !== 'POST' ? 405 : await nesne(dn).deneme() ? 204 : 404);
     const id = yol.match(/^\/a\/([0-9a-f]{32})$/)?.[1]; if (!id) return yanit(404);

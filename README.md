@@ -7,7 +7,7 @@ Namaz takibi. Kılınan her vakit üç boyutlu bir yapıya taş ekler: çeşme, 
 - Vakitler Diyanet takviminden (ezanvakti.emushaf.net) gelir; bağlantı yoksa cihazda hesaplanır.
 - `main` dalına gönderilen her değişiklik kendiliğinden yayımlanır.
 
-Dosyalar: `app.js` ekranlar ve kayıt, `cek.js` aşağı çekme hareketi, `vakit.js` vakitler, `yapi.js` yapıların taşları, `sahne.js` çizim, `mahya.js` minareler arasındaki ışıklı yazı, `bahce.js` nafilelerle büyüyen avlu, `gok.js` gökyüzü ve ay, `muhur.js` seri ve başarım mühürleri, `muhurcan.js` mührün taş taş kurulması ve dönmesi, `sayfala.js` takvimi parmakla kaydırma, `ozet.js` haftalık özetin çini ve halka çizimleri, `pano.js` yıl panosu, `takvimtema.js` Seri takviminin temaları, `tesbihat.js` tesbihat ekranı ve sayımı, `tesbih.js` üç boyutlu tespihler, `takvim.js` hicri takvim, dinî günler, kerahat ve kıble hesabı, `kible.js` kıble penceresi, `tur.js` ilk kurulumdan sonraki tanıtım turu, `kurulum.js` ana ekrana ekleme adımları (telefonu ve tarayıcıyı tanır), `ramazan.js` Ramazan modu, `icgoru.js` kişisel içgörüler, `veri.js` şehirler, altı tema ve arayüz renkleri, `ses.js` dokunma ve taş sesleri (dosya kullanmaz, hesaplanır).
+Dosyalar: `app.js` ekranlar ve kayıt, `cek.js` aşağı çekme hareketi, `vakit.js` vakitler, `yapi.js` yapıların taşları, `sahne.js` çizim, `mahya.js` minareler arasındaki ışıklı yazı, `bahce.js` nafilelerle büyüyen avlu, `gok.js` gökyüzü ve ay, `muhur.js` seri ve başarım mühürleri, `muhurcan.js` mührün taş taş kurulması ve dönmesi, `sayfala.js` takvimi parmakla kaydırma, `ozet.js` haftalık özetin çini ve halka çizimleri, `pano.js` yıl panosu, `takvimtema.js` Seri takviminin temaları, `tesbihat.js` tesbihat ekranı ve sayımı, `tesbih.js` üç boyutlu tespihler, `takvim.js` hicri takvim, dinî günler, kerahat ve kıble hesabı, `kible.js` kıble penceresi, `tur.js` ilk kurulumdan sonraki tanıtım turu, `kodyedek.js` kurtarma kodlu çevrimiçi yedek, `kurulum.js` ana ekrana ekleme adımları (telefonu ve tarayıcıyı tanır), `ramazan.js` Ramazan modu, `icgoru.js` kişisel içgörüler, `veri.js` şehirler, altı tema ve arayüz renkleri, `ses.js` dokunma ve taş sesleri (dosya kullanmaz, hesaplanır).
 
 Kullanılan kitaplıklar: three.js (MIT), adhan (MIT), Inter Tight ve IBM Plex Mono (OFL).
 
@@ -20,6 +20,10 @@ Bugün ve Seri ekranında aşağı çekip bırakınca (Bugün'de üstteki kubbe 
 iPhone'da ana ekrandan açılan uygulamada `100svh` durum çubuğu kadar kısa döner; gerçek yükseklik ölçülüp `--boy` değişkenine yazılır, tam boy ekranlar onu kullanır.
 
 Yeni bir `.js` dosyası eklenince `sw.js` içindeki listeye ve `index.html` önyüklemelerine de yazılır, yoksa çevrimdışı açılmaz.
+
+## Çevrimiçi yedek
+
+Ayarlar, Yedek bölümünden açılır ve 16 harfli bir kurtarma kodu verir. Kayıtlar telefonda bu koddan türeyen anahtarla şifrelenir (PBKDF2, AES-GCM), değiştikçe en sık saatte bir aynı sunucuya gider. Kod sunucuya gönderilmez, bu yüzden yedeği sunucunun sahibi de açamaz ve kaybolan kodun yerine yenisi verilemez. Kod başka telefonda kullanılınca yedek o telefona geçer, eskisi yazmayı bırakır. On dört ay yazılmayan yedek silinir.
 
 ## Hatırlatma sunucusu
 
