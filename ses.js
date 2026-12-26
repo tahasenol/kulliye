@@ -2,7 +2,18 @@
 const T2 = Math.PI * 2;
 // Her ses: [süre, düzey, (t, gürültü) => örnek]. g(kesim) aynı gürültünün süzülmüş hâlidir
 const vur = (t, f, d, k = 0, h = 60) => Math.sin(T2 * (f * t + k * (1 - Math.exp(-t * h)))) * Math.exp(-t * d);
+/* Ney: üfleme başlangıcı, hafif titreme, nefes. l: [başlangıç, süre, perde] */
+const ney = l => (t, g) => {
+  const nefes = g(2600) - g(900); return l.reduce((s, [b, u, f]) => {
+    const q = t - b; if (q < 0 || q > u) return s; const z = Math.min(1, q / .11) ** 1.4 * Math.min(1, (u - q) / .32) ** 1.3, faz = T2 * (f * q + .55 * Math.min(1, q / .6) * Math.sin(T2 * 4.8 * q) / 4.8 * 1.6 - .5 * Math.exp(-q * 16));
+    return s + z * (.5 * Math.sin(faz) + .26 * Math.sin(2 * faz) + .13 * Math.sin(3 * faz) + .035 * Math.sin(4 * faz) + .5 * nefes * (.35 + Math.exp(-q * 14)));
+  }, 0);
+};
 const TARIF = {
+  // vakit girince, uygulama açıkken
+  ney: [3.3, .42, ney([[0, .95, 293.7], [.72, .75, 322.6], [1.25, .8, 349.2], [1.82, 1.45, 293.7]])],
+  kudum: [1.9, .5, (t, g) => [[0, 0], [.5, 1], [.75, 1], [1, 0], [1.02, 1]].reduce((s, [b, k]) => t < b ? s : s + (k ? .5 * vur(t - b, 262, 17, .5) + .22 * vur(t - b, 430, 26) + .5 * g(1500) * Math.exp(-(t - b) * 120) : vur(t - b, 148, 7.5, .8) + .4 * vur(t - b, 236, 11) + .5 * g(700) * Math.exp(-(t - b) * 70)), 0)],
+  taslar: [1.3, .45, (t, g) => [[0, 224], [.26, 252], [.52, 336]].reduce((s, [b, f], i) => t < b ? s : s + (.75 + i * .12) * (vur(t - b, f, 24 - i * 7, .5) + .42 * vur(t - b, f * 2.01, 40) + .14 * vur(t - b, f * 3.2, 70) + .5 * g(1300) * Math.exp(-(t - b) * 190)), 0)],
   tok: [.16, .62, (t, g) => vur(t, 176, 32, 1.1) + .55 * vur(t, 352, 48) + .22 * vur(t, 610, 80) + 1.3 * g(1500) * Math.exp(-t * 170)],
   sekme: [.14, .5, (t, g) => vur(t, 236, 40, .9) + .5 * vur(t, 472, 60) + 1.1 * g(1900) * Math.exp(-t * 200)],
   tik: [.06, .26, (t, g) => vur(t, 420, 95) + .4 * vur(t, 840, 130) + .9 * g(2600) * Math.exp(-t * 330)],
@@ -25,8 +36,11 @@ export function uret(ad, sr) {
   for (let i = 0; i < n; i++) o[i] *= duz / tepe; return o;
 }
 
+export const VAKIT_SESI = { ney: 'Ney', kudum: 'Kudüm', taslar: 'Taş', yok: 'Kapalı' };
 let x = null, acik = true, cikis = null; const depo = {};
 export const sesAcik = a => { acik = a; };
+/* Ses çıkışı açık mı: tarayıcı ilk dokunuştan önce ve arka plandan dönünce izin vermez */
+export const hazir = () => acik && x?.state === 'running' && !document.hidden;
 const uyan = () => { if (!acik) return; try { if (!x) { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; x = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); cikis = x.createGain(); cikis.gain.value = .8; cikis.connect(x.destination); } if (x.state !== 'running') x.resume(); } catch { x = null; } };
 /* g: şiddet, h: perde. dokunus: parmağın kendi sesi, uyuyan ses çıkışını da açar */
 export function ses(ad, { g = 1, h = 1, dokunus = false } = {}) {
