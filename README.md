@@ -7,15 +7,17 @@ Namaz takibi. Kılınan her vakit üç boyutlu bir yapıya taş ekler: çeşme, 
 - Vakitler Diyanet takviminden (ezanvakti.emushaf.net) gelir; bağlantı yoksa cihazda hesaplanır.
 - `main` dalına gönderilen her değişiklik kendiliğinden yayımlanır.
 
-Dosyalar: `app.js` ekranlar ve kayıt, `cek.js` aşağı çekme hareketi, `vakit.js` vakitler, `yapi.js` yapıların taşları, `sahne.js` çizim, `mahya.js` minareler arasındaki ışıklı yazı, `bahce.js` nafilelerle büyüyen avlu, `gok.js` gökyüzü ve ay, `muhur.js` seri ve başarım mühürleri, `pano.js` yıl panosu, `takvim.js` hicri takvim, dinî günler, kerahat ve kıble hesabı, `kible.js` kıble penceresi, `ramazan.js` Ramazan modu, `icgoru.js` kişisel içgörüler, `veri.js` şehirler, altı tema ve arayüz renkleri, `ses.js` dokunma ve taş sesleri (dosya kullanmaz, hesaplanır).
+Dosyalar: `app.js` ekranlar ve kayıt, `cek.js` aşağı çekme hareketi, `vakit.js` vakitler, `yapi.js` yapıların taşları, `sahne.js` çizim, `mahya.js` minareler arasındaki ışıklı yazı, `bahce.js` nafilelerle büyüyen avlu, `gok.js` gökyüzü ve ay, `muhur.js` seri ve başarım mühürleri, `muhurcan.js` mührün taş taş kurulması ve dönmesi, `sayfala.js` takvimi parmakla kaydırma, `ozet.js` haftalık özetin çini ve halka çizimleri, `pano.js` yıl panosu, `takvim.js` hicri takvim, dinî günler, kerahat ve kıble hesabı, `kible.js` kıble penceresi, `ramazan.js` Ramazan modu, `icgoru.js` kişisel içgörüler, `veri.js` şehirler, altı tema ve arayüz renkleri, `ses.js` dokunma ve taş sesleri (dosya kullanmaz, hesaplanır).
 
 Kullanılan kitaplıklar: three.js (MIT), adhan (MIT), Inter Tight ve IBM Plex Mono (OFL).
 
 `three/three.js`, three.js'in yalnız kullanılan parçalarından derlenir. Yeni bir parça gerekirse `three/giris.js` listesine eklenir ve `three@0.188.0` ile `esbuild` kurulu bir klasörde yeniden üretilir: `npx esbuild giris.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.js`.
 
-Bugün ekranında aşağı çekip bırakınca ya da üstteki kubbe simgesine dokununca yapı baştan kurulur; günün ilk açılışında kendiliğinden kurulur. Kişi bunu iki kez yapana kadar sayfa her açılışta bir kez kendi iner ve hareketi gösterir (`kulliye-cek`).
+Bugün ve Seri ekranında aşağı çekip bırakınca (Bugün'de üstteki kubbe simgesine dokununca da) yapı ve sağ üstteki mühür baştan kurulur, mühür kendi çevresinde döner; günün ilk açılışında kendiliğinden kurulur. Kişi bunu iki kez yapana kadar sayfa her açılışta bir kez kendi iner ve hareketi gösterir (`kulliye-cek`).
 
 İlk açılışta, üç boyutlu motor inene kadar yapının silueti `simge/karsilama-0.avif` görünür, sonra yapı taş taş kurulur; üç boyutlu çizimi açamayan tarayıcıda bitmiş hâli `simge/karsilama.avif` görünür. Yapıların görünüşü değişirse `tanitim/karsilama.cjs` ile yeniden üretilir.
+
+iPhone'da ana ekrandan açılan uygulamada `100svh` durum çubuğu kadar kısa döner; gerçek yükseklik ölçülüp `--boy` değişkenine yazılır, tam boy ekranlar onu kullanır.
 
 Yeni bir `.js` dosyası eklenince `sw.js` içindeki listeye ve `index.html` önyüklemelerine de yazılır, yoksa çevrimdışı açılmaz.
 
