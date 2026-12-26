@@ -37,13 +37,36 @@ export function uret(ad, sr) {
 }
 
 export const VAKIT_SESI = { taslar: 'Taş', ney: 'Ney', kudum: 'Kudüm', yok: 'Kapalı' };
-let x = null, acik = true, cikis = null; const depo = {};
-export const sesAcik = a => { acik = a; };
+const HZ = 48000, depo = {}, orn = {}, son = {}; let x = null, acik = true, cikis = null, bekleyen = null, bakis = 0;
+const ornek = ad => orn[ad] ??= uret(ad, HZ);
+export const sesAcik = a => { acik = a; if (!a) bekleyen = null; };
 /* Ses çıkışı açık mı: tarayıcı ilk dokunuştan önce ve arka plandan dönünce izin vermez */
 export const hazir = () => acik && x?.state === 'running' && !document.hidden;
-const uyan = () => { if (!acik) return; try { if (!x) { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; x = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); cikis = x.createGain(); cikis.gain.value = .8; cikis.connect(x.destination); } if (x.state !== 'running') x.resume(); } catch { x = null; } };
-/* g: şiddet, h: perde. dokunus: parmağın kendi sesi, uyuyan ses çıkışını da açar */
-export function ses(ad, { g = 1, h = 1, dokunus = false } = {}) {
-  if (dokunus) uyan(); if (!acik || !x || (!dokunus && x.state !== 'running') || document.hidden) return;
-  try { let b = depo[ad]; if (!b) { const d = uret(ad, x.sampleRate); b = depo[ad] = x.createBuffer(1, d.length, x.sampleRate); b.copyToChannel(d, 0); } const k = x.createBufferSource(), v = x.createGain(); k.buffer = b; k.playbackRate.value = h * (.98 + Math.random() * .04); v.gain.value = g; k.connect(v).connect(cikis); k.start(); } catch {}
+const birak = () => { const e = x; x = null; bekleyen = null; for (const l of [depo, son]) for (const k in l) delete l[k]; e?.close().catch(() => {}); };
+/* iPhone arka plandan dönünce çıkış çalışıyor görünüp donmuş olabilir: saati ilerlemiyorsa atılır, sonraki dokunuş yenisini kurar */
+const yokla = () => { clearTimeout(bakis); const e = x, t = e?.currentTime; bakis = setTimeout(() => { if (e && e === x && !document.hidden && (e.state !== 'running' || e.currentTime === t)) birak(); }, 900); };
+const uyan = () => {
+  if (!acik) return; try {
+    if (!x) { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; const e = x = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); cikis = e.createGain(); cikis.gain.value = .8; cikis.connect(e.destination); e.onstatechange = () => { if (e !== x || e.state !== 'running') return; const b = bekleyen; bekleyen = null; if (b && performance.now() - b.t < 400) cal(b.ad, b.o); }; }
+    if (x.state !== 'running') x.resume()?.catch?.(() => {}); yokla();
+  } catch { x = null; }
+};
+/* ara: aynı sesin iki çalışı arasındaki en kısa süre, sn. Erken gelen vuruş tam aralığına yerleşir, böylece kare atlansa da tıkırtı düzgün gider */
+function cal(ad, { g = 1, h = 1, ara = 0 }) {
+  try {
+    const t = x.currentTime; let z = t; if (ara) { const s = (son[ad] ?? -9) + ara; if (s > t + .02) return; z = Math.max(t, s); son[ad] = z; }
+    let b = depo[ad]; if (!b) { const d = ornek(ad); b = depo[ad] = x.createBuffer(1, d.length, HZ); b.copyToChannel(d, 0); } const k = x.createBufferSource(), v = x.createGain(); k.buffer = b; k.playbackRate.value = h * (.98 + Math.random() * .04); v.gain.value = g; k.connect(v).connect(cikis); k.start(z);
+  } catch {}
+}
+/* g: şiddet, h: perde. dokunus: parmağın kendi sesi, uyuyan ses çıkışını da açar. Çıkış uyanana kadar sesler birikmez, yalnız son dokunuşunki bekler */
+export function ses(ad, { dokunus = false, ...o } = {}) {
+  if (dokunus && x?.state !== 'running') uyan(); if (!acik || !x || document.hidden) return;
+  if (x.state === 'running') cal(ad, o); else if (dokunus) bekleyen = { ad, o, t: performance.now() };
+}
+/* Ekrana ilk dokunuş, nereye olursa olsun, çıkışı hazırlar. Kısa sesler önceden hesaplanır ki ilk çalışta kare atlamasın */
+if (typeof document !== 'undefined') {
+  let sonU = 0; const dokun = () => { const t = performance.now(); if (x?.state === 'running' && t - sonU < 3000) return; sonU = t; x?.state === 'running' ? yokla() : uyan(); };
+  for (const n of ['touchend', 'pointerup', 'click', 'keydown']) document.addEventListener(n, dokun, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (!x) return; if (document.hidden) { clearTimeout(bakis); x.suspend().catch(() => {}); } else if (acik) uyan(); });
+  const l = ['tik', 'tas', 'tok', 'muhur', 'sekme', 'geri', 'acik', 'kapali', 'tamam', 'gum'], f = () => { const a = l.shift(); if (!a) return; ornek(a); setTimeout(f, 30); }; f();
 }
