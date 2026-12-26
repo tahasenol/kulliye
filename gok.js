@@ -1,6 +1,8 @@
 // Yapının arkasındaki gökyüzü: ufukta vaktin ışığı, gece yıldızlar ve hicri güne uygun ay. Sayfanın zeminine eriyerek biter, bir kez çizilip saklanır.
 // Her vakit: [ufuk rengi, gücü, üst renk, gücü, yıldız gücü]
 const KOYU = { sabah: ['#d98a72', .34, '#4d5da6', .3, .35], gunduz: ['#86aed8', .2, '#3f6fae', .2, 0], ikindi: ['#dcae72', .24, '#50749f', .2, 0], aksam: ['#e0703e', .38, '#6a3f7c', .32, .45], gece: ['#33457c', .34, '#141d42', .5, 1] };
+// Boğaz kıyısında ufuk daha canlıdır, gün batımı suya da vurur
+const DENIZ = { sabah: ['#f0a184', .56, '#5563b0', .34, .25], gunduz: ['#a9cbe6', .34, '#4a80c0', .3, 0], ikindi: ['#f2c98a', .42, '#5a83b4', .28, 0], aksam: ['#ff9a5a', .78, '#5a4a92', .44, .25], gece: ['#3d5494', .42, '#16224c', .55, 1] };
 const ACIK = { sabah: ['#f3a184', .42, '#a7b6ec', .3, 0], gunduz: ['#ffffff', .55, '#8fc0ee', .34, 0], ikindi: ['#ffd392', .5, '#a5c4e6', .3, 0], aksam: ['#f58d5a', .46, '#b98fd0', .32, 0], gece: ['#8d9bd6', .4, '#5b6bb4', .34, .7] };
 let c = null, son = '', nokta = null; const ren = (h, a) => h + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, '0');
 /* Geniş ve koyu geçişlerde basamak görünmesin diye çok hafif kumlama */
@@ -12,10 +14,10 @@ export function ayCiz(x, X, Y, r, n, isikli, golge) {
 }
 /* o: { gok, acik, ay: hicri gün, u: gecenin geçen bölümü 0-1 ya da null, taban: ufkun yüksekliği 0-1 } */
 export function gokCiz(hedef, W, H, o) {
-  const a = [W, H, o.gok, o.acik, o.ay, o.u === null ? '' : Math.round(o.u * 30), o.taban].join(); if (a !== son) { son = a; c ||= document.createElement('canvas'); c.width = W; c.height = H; ciz(c.getContext('2d'), W, H, o); } hedef.drawImage(c, 0, 0);
+  const a = [W, H, o.gok, o.acik, o.ay, o.u === null ? '' : Math.round(o.u * 30), o.taban, o.deniz].join(); if (a !== son) { son = a; c ||= document.createElement('canvas'); c.width = W; c.height = H; ciz(c.getContext('2d'), W, H, o); } hedef.drawImage(c, 0, 0);
 }
-function ciz(x, W, H, { gok, acik, ay, u, taban = .74 }) {
-  const [uf, ug, us, sg, yz] = (acik ? ACIK : KOYU)[gok], b = H * taban, s = W / 402; let g = x.createLinearGradient(0, 0, 0, H);
+function ciz(x, W, H, { gok, acik, ay, u, taban = .74, deniz }) {
+  const [uf, ug, us, sg, yz] = (acik ? ACIK : deniz ? DENIZ : KOYU)[gok], b = H * taban, s = W / 402; let g = x.createLinearGradient(0, 0, 0, H);
   for (const [p, r, q] of [[0, us, 0], [.28 * taban, us, sg * .62], [.62 * taban, us, sg], [1, us, 0]]) g.addColorStop(p, ren(r, q)); x.fillStyle = g; x.fillRect(0, 0, W, H);
   // ufuk ışığı yapının arkasında en güçlü, yanlara ve aşağı doğru söner
   x.save(); x.translate(W / 2, b); x.scale(1, .44); g = x.createRadialGradient(0, 0, 0, 0, 0, W * .72); for (const [p, q] of [[0, 1], [.3, .74], [.6, .32], [.82, .09], [1, 0]]) g.addColorStop(p, ren(uf, ug * q)); x.fillStyle = g; x.fillRect(-W / 2, -b / .44, W, H / .44); x.restore();

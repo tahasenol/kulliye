@@ -1,7 +1,7 @@
 // Yapılar: her parça ayrı bir taş ya da levha. Parçalar yükseklik sırasıyla dizilir, inşaat bu sırayı izler.
 import * as THREE from 'three';
 import { YAPILAR as AD } from './veri.js';
-export const TAS = 0, KURSUN = 1, ALTIN = 2, KOYU = 3, MERMER = 4;
+export const TAS = 0, KURSUN = 1, ALTIN = 2, KOYU = 3, MERMER = 4, KAFES = 5, PEMBE = 6; // KAFES: altın parmaklıklı pencere, PEMBE: sıvalı duvar
 const TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export class Yapi {
@@ -28,11 +28,13 @@ export class Yapi {
     for (let i = 0; i < n; i++) { const a = a0 + (i + kay) / n * (a1 - a0) + g / Math.max(ra, .2), b = a0 + (i + 1 + kay) / n * (a1 - a0) - g / Math.max(ra, .2), P = (r, t, y) => V(cx + Math.max(.001, r) * Math.cos(t), y, cz + Math.max(.001, r) * Math.sin(t)), yy = y1 - .01; this.alti([P(ra, a, y0), P(ra, b, y0), P(ra - e, b, y0), P(ra - e, a, y0), P(rb, a, yy), P(rb, b, yy), P(rb - e, b, yy), P(rb - e, a, yy)], tur, y0, duz); }
   }
   silindir(cx, cz, r, y0, y1, n, h, tur = TAS, e = .35) { const N = Math.max(1, Math.round((y1 - y0) / h)), H = (y1 - y0) / N; for (let i = 0; i < N; i++) this.halka(cx, cz, r, r, y0 + i * H, y0 + (i + 1) * H, n, tur, Math.min(e, r * .9), i % 2 ? .5 : 0); this.c.push(['sil', cx, cz, r, y0, y1]); }
-  kubbe(cx, cz, r, y0, n, m, tur = KURSUN, a0 = 0, a1 = TAU, alem = true) {
-    const B = .94; for (let j = 0; j < m; j++) { const f = j / m * Math.PI / 2, q = (j + 1) / m * Math.PI / 2; const duz = v => V((v.x - cx) / r, (v.y - y0) / (r * B * B), (v.z - cz) / r).normalize(), P = (R, t, F) => V(cx + Math.max(.004, R * Math.cos(F)) * Math.cos(t), y0 + R * B * Math.sin(F), cz + Math.max(.004, R * Math.cos(F)) * Math.sin(t)); const K = Math.max(6, Math.round(n * (j > m * .7 ? .5 : 1)));
+  kubbe(cx, cz, r, y0, n, m, tur = KURSUN, a0 = 0, a1 = TAU, alem = true, B = .94) {
+    for (let j = 0; j < m; j++) { const f = j / m * Math.PI / 2, q = (j + 1) / m * Math.PI / 2; const duz = v => V((v.x - cx) / r, (v.y - y0) / (r * B * B), (v.z - cz) / r).normalize(), P = (R, t, F) => V(cx + Math.max(.004, R * Math.cos(F)) * Math.cos(t), y0 + R * B * Math.sin(F), cz + Math.max(.004, R * Math.cos(F)) * Math.sin(t)); const K = Math.max(6, Math.round(n * (j > m * .7 ? .5 : 1)));
       for (let i = 0; i < K; i++) { const a = a0 + i / K * (a1 - a0) + .003, b = a0 + (i + 1) / K * (a1 - a0) - .003, k = r * .93; this.alti([P(r, a, f), P(r, b, f), P(k, b, f), P(k, a, f), P(r, a, q - .006), P(r, b, q - .006), P(k, b, q - .006), P(k, a, q - .006)], tur, y0 + r * B * Math.sin(f), duz); } }
-    this.c.push(['kub', cx, cz, r, y0, a0, a1]); if (alem) this.alem(cx, cz, y0 + r * B, Math.min(1, .25 + r * .16));
+    this.c.push(['kub', cx, cz, r, y0, a0, a1, B]); if (alem) this.alem(cx, cz, y0 + r * B, Math.min(1, .25 + r * .16));
   }
+  /* dönel gövde: [yarıçap, yükseklik] çiftleri alttan üste; alem, külah ve şerefe gibi kıvrımlı parçalar için */
+  donel(cx, cz, l, n, tur, e = .3) { for (let i = 1; i < l.length; i++) this.halka(cx, cz, l[i - 1][0], l[i][0], l[i - 1][1], l[i][1], n, l[i][2] ?? tur, Math.min(e, Math.max(l[i - 1][0], l[i][0]) * .9)); }
   alem(cx, cz, y, s) { this.halka(cx, cz, .05 * s, .16 * s, y - .03, y + .2 * s, 8, ALTIN, .2); this.halka(cx, cz, .16 * s, .04 * s, y + .2 * s, y + .42 * s, 8, ALTIN, .2); this.halka(cx, cz, .035 * s, .035 * s, y + .42 * s, y + 1.25 * s, 6, ALTIN, .1); }
   /* minare: kaide, gövde, şerefeler, petek, külah */
   minare(cx, cz, H, r, ser = [.68], n = 12, h = .7) {
@@ -42,7 +44,7 @@ export class Yapi {
   }
   /* kemerli açıklık: mermer söve, koyu iç; yon 0 ön, 1 sağ, 2 arka, 3 sol */
   kemer(x, y, z, w, h, yon, tur = KOYU, soveli = true) {
-    const d = [[0, 1], [1, 0], [0, -1], [-1, 0]][yon], s = [d[1], -d[0]], ciz = (W, Hh, o, t, alt) => { const N = w > 1.2 ? 20 : 10, l = [[-W / 2, alt], [W / 2, alt]]; for (let i = 0; i <= N; i++) { const a = Math.PI * i / N; l.push([W / 2 * Math.cos(a), Hh - W / 2 + W / 2 * Math.sin(a) * 1.12]); } const P = ([a, b], q) => V(x + s[0] * a + d[0] * q, y + b, z + s[1] * a + d[1] * q), n = V(d[0], 0, d[1]), m = [0, Hh * .45], f = []; for (let i = 0; i < l.length; i++) { const A = l[i], B = l[(i + 1) % l.length]; f.push({ v: [P(m, o), P(A, o), P(B, o), P(B, o)], n: [n, n, n, n], k: 0, u: t === KOYU && [m, A, B, B].map(([a, b]) => [a, b, -W, Hh]) }); const nn = P(B, o).sub(P(A, o)).cross(n).normalize(); f.push({ v: [P(A, 0), P(B, 0), P(B, o), P(A, o)], n: [nn, nn, nn, nn], k: 0 }); } return f; };
+    const d = [[0, 1], [1, 0], [0, -1], [-1, 0]][yon], s = [d[1], -d[0]], ciz = (W, Hh, o, t, alt) => { const N = w > 1.2 ? 20 : 10, l = [[-W / 2, alt], [W / 2, alt]]; for (let i = 0; i <= N; i++) { const a = Math.PI * i / N; l.push([W / 2 * Math.cos(a), Hh - W / 2 + W / 2 * Math.sin(a) * 1.12]); } const P = ([a, b], q) => V(x + s[0] * a + d[0] * q, y + b, z + s[1] * a + d[1] * q), n = V(d[0], 0, d[1]), m = [0, Hh * .45], f = []; for (let i = 0; i < l.length; i++) { const A = l[i], B = l[(i + 1) % l.length]; f.push({ v: [P(m, o), P(A, o), P(B, o), P(B, o)], n: [n, n, n, n], k: 0, u: (t === KOYU || t === KAFES) && [m, A, B, B].map(([a, b]) => [a, b, -W, Hh]) }); const nn = P(B, o).sub(P(A, o)).cross(n).normalize(); f.push({ v: [P(A, 0), P(B, 0), P(B, o), P(A, o)], n: [nn, nn, nn, nn], k: 0 }); } return f; };
     if (soveli) this.parca(ciz(w * 1.36, h + w * .18, .07, MERMER, -.02), MERMER, y + h * .9, Math.atan2(z, x)); this.parca(ciz(w, h, .085, tur, 0), tur, y + h * .9 + .001, Math.atan2(z, x));
   }
   pencereler(cx, cz, w, d, y, say, en, boy, yonler = [0, 1, 2, 3]) { for (const q of yonler) for (let i = 0; i < say; i++) { const L = q % 2 ? d : w, t = ((i + .5) / say - .5) * L * .92; this.kemer(cx + (q === 1 ? w / 2 : q === 3 ? -w / 2 : t), y, cz + (q === 0 ? d / 2 : q === 2 ? -d / 2 : t), en, boy, q); } }
@@ -72,7 +74,7 @@ export class Yapi {
     for (const [t, cx, cz, ...q] of this.c) { if (t === 'kutu') { const [w, h, y0, y1] = q; if (y1 - y0 < .5) continue; const K = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [cx + a * w / 2, cz + b * h / 2]); K.forEach((a, i) => { const b = K[(i + 1) % 4]; d([a[0], y1, a[1]], [b[0], y1, b[1]]); d([a[0], y0, a[1]], [a[0], y1, a[1]]); }); }
       if (t === 'sil') { const [r, y0, y1] = q; if (r < .25) continue; cem(cx, cz, r, y1); for (const a of [0, 1, 2, 3]) { const x = cx + r * Math.cos(a * TAU / 4 + .78), z = cz + r * Math.sin(a * TAU / 4 + .78); d([x, y0, z], [x, y1, z]); } }
       if (t === 'kon') { const [r, y0, y1] = q; cem(cx, cz, r, y0); for (const a of [0, 1, 2, 3]) d([cx + r * Math.cos(a * TAU / 4 + .78), y0, cz + r * Math.sin(a * TAU / 4 + .78)], [cx, y1, cz]); }
-      if (t === 'kub') { const [r, y0, a0, a1] = q; cem(cx, cz, r, y0, a0, a1); cem(cx, cz, r * .7, y0 + r * .94 * .714, a0, a1); const M = a1 - a0 > 4 ? 8 : 5; for (let i = 0; i < M; i++) { const a = a0 + (a1 - a0) * i / (a1 - a0 > 4 ? M : M - 1); for (let j = 0; j < 10; j++) { const P = f => [cx + r * Math.cos(f) * Math.cos(a), y0 + r * .94 * Math.sin(f), cz + r * Math.cos(f) * Math.sin(a)]; d(P(j / 10 * Math.PI / 2), P((j + 1) / 10 * Math.PI / 2)); } } } }
+      if (t === 'kub') { const [r, y0, a0, a1, B] = q; cem(cx, cz, r, y0, a0, a1); cem(cx, cz, r * .7, y0 + r * B * .714, a0, a1); const M = a1 - a0 > 4 ? 8 : 5; for (let i = 0; i < M; i++) { const a = a0 + (a1 - a0) * i / (a1 - a0 > 4 ? M : M - 1); for (let j = 0; j < 10; j++) { const P = f => [cx + r * Math.cos(f) * Math.cos(a), y0 + r * B * Math.sin(f), cz + r * Math.cos(f) * Math.sin(a)]; d(P(j / 10 * Math.PI / 2), P((j + 1) / 10 * Math.PI / 2)); } } } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(l), 3)); return g; }
 }
 

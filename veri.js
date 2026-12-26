@@ -13,6 +13,8 @@ export const TEMA = {
   cini: { ad: 'Çinili', v: '#45c4ba', bg: '#000000', r: ['#e6e1d3', '#168f8a', '#e0aa38', '#0d1430', '#f3efe4'], b: '#ff6f4a', stil: 3, zemin: '#11161c', a: { v: '#0b6f6a', bg: '#eaf4f2', zemin: '#c3dad7' } },
   pafta: { ad: 'Pafta', v: '#ff9a62', bg: '#000000', r: ['#e6dcc4', '#6d93a8', '#e3a93a', '#0a0a0c', '#f5efe0'], b: '#ff8748', stil: 2, zemin: '#000', duz: true, a: { v: '#ad4413', bg: '#f6f3ec' } },
   mavi: { ad: 'Bebek mavisi', v: '#a9d8f7', bg: '#0a1826', r: ['#e2e9ee', '#7db4dc', '#dcb655', '#0e1620', '#f6f9fb'], b: '#4fb0f2', stil: 0, zemin: '#152b40', a: { v: '#1b5f94', bg: '#d6eafa', zemin: '#a9cde8' } },
+  // su: yapı Boğaz kıyısında rıhtıma oturur, selatin camiinin yerini Ortaköy Camii alır
+  ortakoy: { ad: 'Ortaköy', v: '#f4b79a', bg: '#07131f', r: ['#efe6d6', '#8ba0ad', '#dcae4a', '#0d141b', '#faf5ea'], b: '#ff8f6b', stil: 0, zemin: '#123247', rihtim: '#9c9a96', su: true, a: { v: '#a5431f', bg: '#e3edf3', zemin: '#a8c6d6' } },
   lila: { ad: 'Lila', v: '#d3b9f5', bg: '#1a1228', r: ['#eae2ee', '#967abf', '#ddb258', '#140e1c', '#f8f4fa'], b: '#b583f5', stil: 0, zemin: '#2c1f42', a: { v: '#6b3fa6', bg: '#ece2f9', zemin: '#cbb6e6' } },
 };
 // Temanın koyu ya da açık hâli
