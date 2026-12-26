@@ -107,7 +107,7 @@ function muhurCiz(n) { const m = hero().m, a = n + D.tema + D.acik; if (a === m.
 function bugunCiz(sahne = true) {
   const { b, t, v } = simdiki(), w = vakit(b), g = D.kayit[b] || {}, r = seri(), { i, q, P, tur } = insaat();
   $('yer').textContent = D.ilce && D.ilce.ad !== D.sehir ? D.ilce.ad : D.sehir; $('tarih').textContent = [yaz(b, innerWidth < 390 ? { day: 'numeric', month: 'short', weekday: 'short' } : { day: 'numeric', month: 'long', weekday: 'long' }), hicri(b).replace(/ \d+$/, ''), D.muaf[b] && 'muaf', D.nobet[b] && 'nöbet'].filter(Boolean).join(' · ');
-  if (!sayiyor && kur === null) { $('sayi').textContent = r.n; muhurCiz(r.n); } $('yapi').textContent = YAPILAR[i][0] + (tur ? `, ${tur + 1}. tur` : ''); $('tug').hidden = !q || !ren || azH(); $('kalan').textContent = q === P ? 'Tamamlandı' : `${P - q} vakit sonra biter`; $('sahne').setAttribute('aria-label', `${YAPILAR[i][0]} inşaatı, ${P} vaktin ${q} tanesi kondu`);
+  if (!sayiyor && kur === null) { $('sayi').textContent = r.n; muhurCiz(r.n); } $('yapi').textContent = YAPILAR[i][0] + (tur ? `, ${tur + 1}. tur` : ''); tugCiz(q); $('kalan').textContent = q === P ? 'Tamamlandı' : `${P - q} vakit sonra biter`; $('sahne').setAttribute('aria-label', `${YAPILAR[i][0]} inşaatı, ${P} vaktin ${q} tanesi kondu`);
   $('asm').innerHTML = YAPILAR.map((y, j) => `<i style="flex:${Math.sqrt(y[1])}"><u style="width:${j < i ? 100 : j === i ? q / P * 100 : 0}%"></u></i>`).join('');
   const ad = v && (cumaMi(b, v[0]) ? 'Cumanın' : v[2]), d = v && g[v[0]];
   koy($('koc'), `<div><span class="alt">${v ? ad + ' çıkmasına' : cumaMi(b, 'o') ? 'Cumaya' : 'Öğleye'}</span><strong></strong></div>` + (!v ? '' : !d && cumaMi(b, v[0]) ? '<div class="iki"><button class="go bos" id="ogle" aria-label="Öğle namazını kıldım">Öğle</button><button class="go" id="kildim">Cuma kıldım</button></div>' : d === 'v' && !D.nitelik && !cumaMi(b, v[0]) && taze?.k === b && taze.v === v[0] && t < taze.t + CEM ? '<div class="iki"><button class="go bos" id="cemaat">Cemaatle</button><button class="go on" id="kildim">Kılındı</button></div>' : `<button class="go ${d ? 'on' : ''}" id="kildim">${d ? 'Kılındı' : 'Kıldım'}</button>`)); $('koc').querySelector('strong').textContent = sure((v ? bitis(b, v[0]) : w.o) - t);
@@ -177,9 +177,10 @@ function yenidenKur(son) {
 /* Çekmeyi öğreten açılış: günün ilk açılışında yapı kendiliğinden kurulur; kişi hareketi iki kez yapana kadar sayfa her açılışta bir kez kendi iner, taşlar kımıldar.
    n: kaç kez çekti ya da dokundu, g: son kurulan gün. Namaz kayıtlarından ayrı durur */
 const CK = { n: 0, g: '', ...(() => { try { return JSON.parse(localStorage.getItem('kulliye-cek')); } catch { return null; } })() }, ckYaz = () => { try { localStorage.setItem('kulliye-cek', JSON.stringify(CK)); } catch {} }, azH = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
-let gosterildi = false, gosterZam; const cekSay = () => { CK.n++; ckYaz(); clearTimeout(gosterZam); $('tug').classList.toggle('sakin', CK.n > 1); };
+const TUG = [$('tug'), $('tug2')], tugCiz = q => { for (const x of TUG) x.hidden = !q || !ren || azH(); }, sakinle = () => { for (const x of TUG) x.classList.toggle('sakin', CK.n > 1); };
+let gosterildi = false, gosterZam; const cekSay = () => { CK.n++; ckYaz(); clearTimeout(gosterZam); sakinle(); };
 function acilis() {
-  const son = () => { clearTimeout(gosterZam); if (CK.n < 2 && !gosterildi) gosterZam = setTimeout(cekGoster, 1500); }, say = () => { sayac(); clearTimeout(gosterZam); gosterZam = setTimeout(son, 2200); }; $('tug').classList.toggle('sakin', CK.n > 1);
+  const son = () => { clearTimeout(gosterZam); if (CK.n < 2 && !gosterildi) gosterZam = setTimeout(cekGoster, 1500); }, say = () => { sayac(); clearTimeout(gosterZam); gosterZam = setTimeout(son, 2200); }; sakinle();
   if (azH() || CK.g === bugun() || !insaat().q || sekme !== 'bugun' || kur !== null || dus) return say();
   const ben = ++kurNo; kur = 0; sayiyor++; muhurB.bekle(); muhurB.hazirla(); sahneCiz(); // motor gelene kadar siluet bekler; gecikirse yapı olduğu gibi görünür, kurulum sonraki açılışa kalır
   Promise.race([sahneGeldi.then(() => !!ren), new Promise(r => setTimeout(r, 1500))]).then(v => { if (ben !== kurNo) return; if (v) { CK.g = bugun(); ckYaz(); return yenidenKur(son); } kurDur(); bugunCiz(false); say(); });
@@ -197,7 +198,7 @@ const cekHal = hazir => ({
   },
 });
 const cekB = cek($('s-bugun'), cekHal(() => !dus && $('temalar').hidden)), cekS = cek($('s-seri'), cekHal(() => !!ren)), cekiliyor = () => cekB() || cekS();
-$('tug').onclick = () => { if (dus || cekiliyor()) return; ses('tok', { dokunus: true }); cekSay(); yenidenKur(); };
+for (const x of TUG) x.onclick = () => { if (dus || cekiliyor()) return; ses('tok', { dokunus: true }); cekSay(); yenidenKur(); };
 new ResizeObserver(() => { if (D.sehir && sekme === 'bugun' && !dus) sahneCiz(); }).observe($('sahne'));
 /* Seri'deki mühür parmakla çevrilir, dokununca yapıyla birlikte yeniden örülür */
 muhurS.tut(() => { if (kur !== null) return; if (azH() || !ren) return; cekSay(); yenidenKur(); }, () => kur === null); $('muhur').onclick = () => git('seri');
@@ -303,7 +304,7 @@ const kucukler = new Map(); let seriBas = true; // sekmeye girince şerit sırad
 function kucuk(c, j, konan) { if (!ren) return; const z = sus(j)?.o, a = [D.tema, D.acik, j, konan, z].join(), e = kucukler.get(a); if (e) { c.width = e.width; c.height = e.height; c.getContext('2d').drawImage(e, 0, 0); } else { ciz(c, R, { i: j, konan, sus: z }); kucukler.set(a, c); } }
 /* Seri'nin üstü: sayı, süren yapı ve mühür */
 function heroCiz(sahne = true) {
-  const r = seri(), mk = kademe(r.n); if (!sayiyor && kur === null) { $('no2').textContent = r.n; muhurCiz(r.n); } $('enUzun').textContent = `En uzun ${enUzun()} gün`; $('muhurAd').textContent = mk + 1 < KADEME.length ? `${KADEME[mk + 1][0]}. günde ${KADEME[mk + 1][1].toLocaleLowerCase('tr')}` : KADEME[mk][1]; if (sahne) sahneCiz();
+  const r = seri(), mk = kademe(r.n), h = String(r.n).length; $('ustS').dataset.h = h; $('ustS').style.setProperty('--h', h); tugCiz(insaat().q); if (!sayiyor && kur === null) { $('no2').textContent = r.n; muhurCiz(r.n); } $('enUzun').textContent = `En uzun ${enUzun()} gün`; $('muhurAd').textContent = mk + 1 < KADEME.length ? `${KADEME[mk + 1][0]}. günde ${KADEME[mk + 1][1].toLocaleLowerCase('tr')}` : KADEME[mk][1]; if (sahne) sahneCiz();
 }
 const doluK = j => { const I = insaat(); return j === I.i ? I.q : I.tur || j < I.i ? YAPILAR[j][1] * 5 : 0; };
 /* Yapılar bölümündeki büyük sahne; şeritten seçilen yapı orada taş taş kurulur */
@@ -599,7 +600,7 @@ addEventListener('change', e => { if (e.target.tagName === 'SELECT') ses('sekme'
 
 /* ---------- gezinme ---------- */
 function ekran() { if (!D.sehir) return; document.querySelector('main').classList.toggle('uzun', seri().n > 999); document.querySelectorAll('main>section').forEach(s => s.hidden = s.id !== 's-' + sekme); isaretle(nav.querySelector(`[data-s=${sekme}]`)); ({ bugun: bugunCiz, seri: seriCiz, hedef: hedefCiz, ayar: ayarCiz, tesbih: () => tes.ciz(R) })[sekme](); }
-function git(s, geri) { if (GERI && !geri && s !== sekme) { if (sekme === 'bugun') history.pushState({ s }, ''); else if (s === 'bugun') return history.back(); else history.replaceState({ s }, ''); } const a = SEK.indexOf(sekme), b = SEK.indexOf(s); if (a === b) return scrollTo({ top: 0, behavior: 'smooth' }); document.documentElement.style.setProperty('--yonu', (b > a ? 14 : -14) + 'px'); sekme = s; if (s !== 'bugun') onizle = null; seriBas = true; silSor = false; secili = null; ay = ''; ttMenu(false); if (s === 'tesbih') tes.gir(); ekran(); scrollTo(0, 0); }
+function git(s, geri) { if (GERI && !geri && s !== sekme) { if (sekme === 'bugun') history.pushState({ s }, ''); else if (s === 'bugun') return history.back(); else history.replaceState({ s }, ''); } const a = SEK.indexOf(sekme), b = SEK.indexOf(s); if (a === b) return scrollTo({ top: 0, behavior: 'smooth' }); document.documentElement.style.setProperty('--yonu', (b > a ? 14 : -14) + 'px'); kurDur(); sayiyor = 0; sekme = s; if (s !== 'bugun') onizle = null; seriBas = true; silSor = false; secili = null; ay = ''; ttMenu(false); if (s === 'tesbih') tes.gir(); ekran(); scrollTo(0, 0); }
 const GERI = /android/i.test(navigator.userAgent) && !cerceve; addEventListener('popstate', e => { if (GERI && D.sehir) git(e.state?.s || 'bugun', true); }); // Android'in geri tuşu önce Bugün'e döner
 const SEK = ['bugun', 'seri', 'hedef', 'ayar', 'tesbih'], nav = document.querySelector('nav div');
 const isaretle = b => { nav.querySelectorAll('button').forEach(x => x === b ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); camYer?.(); };
