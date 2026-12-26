@@ -9,7 +9,7 @@ Namaz takibi. Kılınan her vakit üç boyutlu bir yapıya taş ekler: çeşme, 
 
 Dosyalar: `app.js` ekranlar ve kayıt, `cek.js` aşağı çekme hareketi, `vakit.js` vakitler, `yapi.js` yapıların taşları, `sahne.js` çizim, `mahya.js` minareler arasındaki ışıklı yazı, `bahce.js` nafilelerle büyüyen avlu, `gok.js` gökyüzü ve ay, `muhur.js` seri ve başarım mühürleri, `muhurcan.js` mührün taş taş kurulması ve dönmesi, `sayfala.js` takvimi parmakla kaydırma, `ozet.js` haftalık özetin çini ve halka çizimleri, `pano.js` yıl panosu, `takvimtema.js` Seri takviminin temaları, `tesbihat.js` tesbihat ekranı ve sayımı, `tesbih.js` üç boyutlu tespihler, `takvim.js` hicri takvim, dinî günler, kerahat ve kıble hesabı, `kible.js` kıble penceresi, `tur.js` ilk kurulumdan sonraki tanıtım turu, `kodyedek.js` kurtarma kodlu çevrimiçi yedek, `kurulum.js` ana ekrana ekleme adımları (telefonu ve tarayıcıyı tanır), `ramazan.js` Ramazan modu, `icgoru.js` kişisel içgörüler, `veri.js` şehirler, altı tema ve arayüz renkleri, `ses.js` dokunma ve taş sesleri (dosya kullanmaz, hesaplanır).
 
-Kullanılan kitaplıklar: three.js (MIT), adhan (MIT), Inter Tight ve IBM Plex Mono (OFL).
+Kullanılan kitaplıklar: three.js (MIT), adhan (MIT), Inter Tight ve IBM Plex Mono (OFL). Lisans metinleri `three/` ve `yazi/` klasörlerindedir. Külliye'nin kendisi açık kaynak değildir, tüm hakları saklıdır (`LICENSE`).
 
 `three/three.js`, three.js'in yalnız kullanılan parçalarından derlenir. Yeni bir parça gerekirse `three/giris.js` listesine eklenir ve `three@0.188.0` ile `esbuild` kurulu bir klasörde yeniden üretilir: `npx esbuild giris.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.js`.
 
