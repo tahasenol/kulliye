@@ -129,7 +129,7 @@ const canliOlur = () => !!ren && canliOlabilir() && !!D.sehir && !document.hidde
 function canliDon(z) {
   canliIs = 0; const bos = z - dokunus; if (!canliOlur() || bos > UYKU + 7e3) { canliOnce = 0; return; } canliIs = requestAnimationFrame(canliDon); const g = canliOnce ? z - canliOnce : 16; canliOnce = z; canliOrt += (Math.min(g, 200) - canliOrt) * .06; canliN++;
   const dt = Math.min(.05, g / 1000); canliHiz += ((bos > UYKU ? 0 : 1) - canliHiz) * (1 - Math.exp(-dt * 1.2)); canliT += dt * canliHiz; if (karli()) { K.karDin(bos > UYKU); K.karAdim(dt); }
-  if (cizildi) { cizildi = false; return; } if (kur !== null || dus || (canliOrt > 25 && canliN % 2) || (bos > 1200 && (!karli() || K.karSakin()) && z - canliCiz < 29)) return; canliCiz = z; // yetişemeyen telefonda iki karede bir çizilir
+  if (cizildi) { cizildi = false; return; } if (kur !== null || dus || (canliOrt > 25 && canliN % 2) || (bos > 1200 && (!karli() || K.karSakin()) && z - canliCiz < 26)) return; canliCiz = z; // yetişemeyen telefonda iki karede bir çizilir
   if ((karli() && Math.abs(K.ortuNe() - ortuSon) > .012) || !kare(canliT, hero().c)) sahneCiz(); cizildi = false;
 }
 /* Tespih ekranı uygulama boştayken hazırlanır, ilk açılışında takılmasın */
