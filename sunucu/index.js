@@ -7,9 +7,11 @@ import { anahtarUret, gonder } from './webpush.js';
 
 const KOKEN = ['https://tahasenol.github.io'], AD = { s: ['Sabah', 'Sabahın'], o: ['Öğle', 'Öğlenin'], c: ['Cuma', 'Cumanın'], i: ['İkindi', 'İkindinin'], a: ['Akşam', 'Akşamın'], y: ['Yatsı', 'Yatsının'], h: ['Sahur', 'Sahurun'] };
 const PUSH = /^https:\/\/([\w-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
-const GEC = 15 * 6e4, KOD = 10 * 6e4, UZUN = 90 * 864e5, YEDEK = 425 * 864e5;
+const GEC = 15 * 6e4, KOD = 10 * 6e4, UZUN = 90 * 864e5, KOTA = 10, YEDEK = 425 * 864e5;
 
 export class Abone extends DurableObject {
+  /* sınır: aynı bağlantıdan dakikada KOTA eşleştirme denemesi. Yalnız bellekte sayılır, adres saklanmaz */
+  sinir() { const t = Date.now(); if (!(this.sinirSon > t)) { this.sinirSon = t + 6e4; this.sinirN = 0; } return ++this.sinirN <= KOTA; }
   async anahtar() { let a = await this.ctx.storage.get('vapid'); if (!a) { a = await anahtarUret(); await this.ctx.storage.put('vapid', a); } return a; }
   async yaz(d) {
     const e = await this.ctx.storage.get('d'); if (!e && !d.sub) return false; const y = { sub: d.sub || e.sub, olay: d.olay || e.olay, kil: d.kil, dene: e?.dene }; await this.ctx.storage.put('d', y); await this.kur(y); return true;
@@ -17,7 +19,7 @@ export class Abone extends DurableObject {
   async sil() { await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); }
   /* deneme: birkaç saniye sonra bir bildirim, kişi telefonu kilitleyip sesi duyabilsin */
   async deneme() { const d = await this.ctx.storage.get('d'); if (!d) return false; if (!(d.dene > Date.now())) { d.dene = Date.now() + 6000; await this.ctx.storage.put('d', d); await this.kur(d); } return true; }
-  async kur(d) { const s = Math.min(d.dene || Infinity, d.olay[0]?.t ?? Infinity); if (s < Infinity) await this.ctx.storage.setAlarm(Math.max(Date.now() + 500, s)); else await this.ctx.storage.deleteAlarm(); }
+  async kur(d) { await this.ctx.storage.setAlarm(Math.max(Date.now() + 500, Math.min(d.dene || Infinity, d.olay[0]?.t ?? Date.now() + UZUN))); } // hatırlatması biten kayıt doksan gün eşitlenmezse silinir
   /* eşleştirme kodu: widget kendi kimliğini bırakır, uygulama kodla bir kez alır */
   async kodKoy(id) { const e = await this.ctx.storage.get('kod'); if (e && e.id !== id && e.son > Date.now()) return false; await this.ctx.storage.put('kod', { id, son: Date.now() + KOD }); await this.ctx.storage.setAlarm(Date.now() + KOD); return true; }
   async kodAl() { const e = await this.ctx.storage.get('kod'); if (!e || e.son < Date.now()) return null; await this.sil(); return e.id; }
@@ -29,7 +31,7 @@ export class Abone extends DurableObject {
   async yYaz({ n, c, g }) { const e = await this.ctx.storage.get('y'); if (e && e.c !== c && e.n !== n) return 0; const y = { n: (e?.n || 0) + 1, c, g, t: Date.now() }; await this.ctx.storage.put('y', y); await this.ctx.storage.setAlarm(Date.now() + YEDEK); return y.n; }
   async yOku() { const e = await this.ctx.storage.get('y'); return e ? { n: e.n, t: e.t, g: e.g } : null; }
   async alarm() {
-    const d = await this.ctx.storage.get('d'); if (!d) return this.ctx.storage.deleteAll(); const t = Date.now(), gelen = d.olay.filter(o => o.t <= t), dene = d.dene <= t; if (!gelen.length && !dene) return this.kur(d); if (dene) delete d.dene; d.olay = d.olay.filter(o => o.t > t);
+    const d = await this.ctx.storage.get('d'); if (!d || !d.olay.length && !d.dene) return this.ctx.storage.deleteAll(); const t = Date.now(), gelen = d.olay.filter(o => o.t <= t), dene = d.dene <= t; if (!gelen.length && !dene) return this.kur(d); if (dene) delete d.dene; d.olay = d.olay.filter(o => o.t > t);
     let m = null; for (const o of gelen) if (t - o.t < GEC && !d.kil.includes(o.k + o.v[0].replace('c', 'o'))) m = o.v === 'h' ? { b: `İmsaka ${o.dk} dakika`, y: `Sahur vakti. İmsak ${o.s}.`, e: 'vakit' } : o.dk ? { b: `${AD[o.v][1]} çıkmasına ${o.dk === 60 ? '1 saat' : o.dk + ' dakika'}`, y: 'Kıldıysan işaretle, taşı yerine konsun.', e: 'vakit' } : { b: `${AD[o.v][0]} vakti girdi`, y: o.s, e: 'vakit' };
     if (dene) m ??= { b: 'Deneme bildirimi', y: 'Vakitlerde de böyle haber verir.', e: 'deneme' }; if (!m && !d.olay.length) m = { b: 'Hatırlatmalar bitti', y: 'Yeni vakitler için uygulamayı bir kez aç.', e: 'vakit' };
     if (m) { const r = await gonder(d.sub, m, await this.env.ABONE.get(this.env.ABONE.idFromName('vapid')).anahtar(), 1800); if (r.status === 404 || r.status === 410) return this.sil(); if (r.status >= 500 || r.status === 429) throw Error('push ' + r.status); if (!r.ok) console.log('push', r.status, (await r.text()).slice(0, 200)); }
@@ -53,7 +55,7 @@ function ozet(d) {
 async function widget(req, yol, nesne, yanit) {
   const m = req.method, govde = async () => { const q = await req.text(); if (q.length > 2e4) return null; try { return JSON.parse(q); } catch { return null; } }, json = g => yanit(200, JSON.stringify(g));
   const kod = yol.match(/^\/k\/(\d{6})$/)?.[1], w = yol.match(/^\/w\/([0-9a-f]{32})(\/i)?$/);
-  if (kod) { const n = nesne('k:' + kod); if (m === 'PUT') { const d = await govde(); if (!/^[0-9a-f]{32}$/.test(d?.id)) return yanit(400); return yanit(await n.kodKoy(d.id) ? 204 : 409); } if (m === 'POST') { const id = await n.kodAl(); return id ? json({ id }) : yanit(404); } return yanit(405); }
+  if (kod) { const n = nesne('k:' + kod); if (m === 'PUT') { const d = await govde(); if (!/^[0-9a-f]{32}$/.test(d?.id)) return yanit(400); return yanit(await n.kodKoy(d.id) ? 204 : 409); } if (m === 'POST') { const ip = req.headers.get('CF-Connecting-IP') || '', ag = ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip; if (!await nesne('r:' + ag).sinir()) return yanit(429); const id = await n.kodAl(); return id ? json({ id }) : yanit(404); } return yanit(405); }
   if (!w) return yanit(404); const n = nesne('w:' + w[1]);
   if (w[2]) { if (m !== 'PUT') return yanit(405); const d = await govde(); if (!ISARET.test(d?.x) || ![0, 1].includes(d.t)) return yanit(400); return yanit(await n.wIsle(d) ? 204 : 404); }
   if (m === 'GET') return json(await n.wOku()); if (m === 'DELETE') { await n.sil(); return yanit(204); } if (m !== 'PUT') return yanit(405);

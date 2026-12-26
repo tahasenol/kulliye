@@ -23,7 +23,7 @@ export const sonGun = () => Object.keys(T).sort().at(-1) || '';
 
 const al = async u => { const r = await fetch(API + u, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw Error(r.status); return r.json(); };
 const baslik = s => s.toLocaleLowerCase('tr').replace(/(^|[\s-])\p{L}/gu, c => c.toLocaleUpperCase('tr'));
-export async function ilceler(sehir) { const l = await al('ilceler/' + SEHIRLER.find(x => x.ad === sehir).no); return l.map(x => ({ ad: baslik(x.IlceAdi), no: String(x.IlceID) })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
+export async function ilceler(sehir) { const l = await al('ilceler/' + SEHIRLER.find(x => x.ad === sehir).no); return l.map(x => ({ ad: baslik(String(x.IlceAdi)), no: String(x.IlceID) })).filter(x => /^\d+$/.test(x.no)).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
 export const merkez = (sehir, l) => { const d = s => s.toLocaleLowerCase('tr').replace('â', 'a'); return l.find(x => d(x.ad) === d(sehir)) || l.find(x => /merkez/i.test(x.ad)) || l.find(x => ({ Hatay: 'Antakya', Kocaeli: 'İzmit', Sakarya: 'Adapazarı' })[sehir] === x.ad) || l[0]; };
 export async function indir() {
   const y = yer, l = await al('vakitler/' + y.ilce.no), g = {}; const re = /^\d\d:\d\d$/;
