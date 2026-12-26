@@ -36,7 +36,7 @@ export function uret(ad, sr) {
   for (let i = 0; i < n; i++) o[i] *= duz / tepe; return o;
 }
 
-export const VAKIT_SESI = { ney: 'Ney', kudum: 'Kudüm', taslar: 'Taş', yok: 'Kapalı' };
+export const VAKIT_SESI = { taslar: 'Taş', ney: 'Ney', kudum: 'Kudüm', yok: 'Kapalı' };
 let x = null, acik = true, cikis = null; const depo = {};
 export const sesAcik = a => { acik = a; };
 /* Ses çıkışı açık mı: tarayıcı ilk dokunuştan önce ve arka plandan dönünce izin vermez */
