@@ -3,7 +3,8 @@
 Namaz takibi. Kılınan her vakit üç boyutlu bir yapıya taş ekler: çeşme, mescit, cami, selatin camii, külliye.
 
 - Mağazasız kurulur: siteyi telefonda aç, paylaş ya da menü tuşundan "Ana Ekrana Ekle".
-- Ortaköy temasında yapı Boğaz kıyısında bir rıhtıma oturur; arkada köprü ve karşı kıyı, önde yapının yansıdığı deniz vardır. Kışın bütün temalarda kar yağar (Ayarlar'dan her zaman ya da hiç), taşların üstünde birikir, parmağa ve aşağı çekişe tepki verir. Bir dakika dokunulmazsa ikisi de durur.
+- Ortaköy temasında yapı Boğaz kıyısında bir rıhtıma oturur; arkada köprü ve karşı kıyı, önde yapının yansıdığı deniz vardır. Kışın bütün temalarda kar yağar (Ayarlar'dan her zaman ya da hiç), taşların üstünde birikir, parmağa ve aşağı çekişe tepki verir. Yarım dakika dokunulmazsa ikisi de durur.
+- Önceden düzenli kılan kişi başladığı günü yazar; takvim o günden dolar, seri ve yapı oradan sürer. Vaktinde ve cemaatle kılmayı ölçen mühürler yine uygulamadaki günlerden kazanılır.
 - Kayıtlar yalnızca kullanan kişinin telefonunda durur. Ayarlar'dan yedek alınır.
 - Vakitler Diyanet takviminden (ezanvakti.emushaf.net) gelir; bağlantı yoksa cihazda hesaplanır.
 - `main` dalına gönderilen her değişiklik kendiliğinden yayımlanır.

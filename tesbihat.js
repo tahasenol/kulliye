@@ -60,7 +60,7 @@ export function tesbihat({ ayar, sakla, bitti, genel }) {
   /* Biten tesbihat on dakika, yarım kalan üç saat sonra baştan başlar */
   const tazele = () => { const g = Date.now() - S.z; if (n && (g > 3 * SAAT || n >= 99 && g > SAAT / 6)) { iz = []; sifirla(); } }; document.addEventListener('visibilitychange', () => { if (!document.hidden && acik()) { tazele(); kare(); } });
   return {
-    bastan() { iz = []; sifirla(); }, gir: tazele,
+    bastan() { iz = []; sifirla(); }, gir: tazele, isit(r) { R ||= r; return yukle().then(() => !acik() && G?.isit(ayar().tur, ayar().model)); },
     ciz(r) { R = r; const z = renkler(r); A.style.setProperty('--tgok', r.acik ? '#fff9' : r.bg === '#000000' ? '#16202e' : z['--cell']); isaretle(); sesYaz(); taneHazirla(); yaz(); if (G) G.renk(r.acik ? '#9c968a' : '#3a3a40'); yukle().then(() => { if (!G) return; A.classList.add('hazir'); kare(); requestAnimationFrame(() => requestAnimationFrame(ornekler)); }); },
   };
 }
