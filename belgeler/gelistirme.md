@@ -68,3 +68,7 @@ Ayarlar, Yedek bölümünden açılır ve 16 harfli bir kurtarma kodu verir. Kay
 `widget/widget.js`, Claude uygulamasının ana ekran ve kilit ekranı widget'ıdır. Uygulamaya altı haneli kodla bir kez bağlanır (Ayarlar, Widget); `bag.js` özeti sunucuya koyar, widget'taki işaretleri geri alır. Sunucuda bağlı widget için seri, toplam vakit, tema, son iki günün işaretleri ve bir aylık vakitler durur; doksan gün kullanılmazsa silinir.
 
 `kareler/` widget'ın yapı resimleridir. Yapılar ya da temalar değişince yeniden üretilir: `node widget/kareler.cjs <boş klasör>`, sonra `python3 widget/kareler.py <aynı klasör>`.
+
+## Sınama
+
+`node test/sinama.mjs` uygulamayı gerçek tarayıcıda uydurma kayıtlarla açar: sekme çakışması, yedekten dönüş ve takvimsiz saat uyarısı denetlenir. Kayıt biçimine ya da hesaba dokunan her değişiklikten sonra çalıştır.
