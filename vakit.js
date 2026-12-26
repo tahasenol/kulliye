@@ -7,12 +7,16 @@ export const saat = t => tr(t).toISOString().slice(11, 16), haftaGunu = k => (ne
 export const yaz = (k, o) => new Date(k + 'T00:00Z').toLocaleDateString('tr-TR', { timeZone: 'UTC', ...o });
 
 const oku = (k, y) => { try { return JSON.parse(localStorage.getItem(k)) ?? y; } catch { return y; } };
-let yer = { sehir: 'İstanbul', ilce: null }, T = {}, onb = {};
-export function yerSec(y) { yer = y; onb = {}; const s = oku('kulliye-vakit', {}); T = s.yer === y.sehir + '/' + (y.ilce?.no || '') ? s.gunler : {}; }
+let yer = { sehir: 'İstanbul', ilce: null }, T = {}, onb = {}, ev = null, Tev = {};
+const takvimi = (s, i) => ['kulliye-vakit', 'kulliye-vakit-ev'].map(k => oku(k, {})).find(q => q.yer === s + '/' + (i?.no || ''))?.gunler || {};
+/* gecici: { s, i: asıl şehir ve ilçe, bas, son: geçici yerde kalınan ilk ve son gün }. O günlerin dışındaki vakitler hep asıl yerindir; hatırlatma ve widget da buna göre gider */
+export function yerSec(y) { yer = y; onb = {}; T = takvimi(y.sehir, y.ilce); ev = y.gecici || null; Tev = ev ? takvimi(ev.s, ev.i) : {}; }
+// Başka yere geçmeden önce asıl yerin takvimi ayrıca saklanır, dönüşte internet gerekmez
+export const evSakla = () => { try { localStorage.setItem('kulliye-vakit-ev', localStorage.getItem('kulliye-vakit') || '{}'); } catch {} };
 export function vakit(k) {
   if (onb[k]) return onb[k];
-  const d = T[k]; if (d) { const [s, gunes, o, i, a, y] = d.v.map(q => Date.parse(`${k}T${q}:00+03:00`)); return onb[k] = { s, gunes, o, i, a, y }; }
-  const s = SEHIRLER.find(x => x.ad === yer.sehir), [y, a, g] = k.split('-').map(Number), p = new adhan.PrayerTimes(new adhan.Coordinates(s.e, s.b), new Date(y, a - 1, g), adhan.CalculationMethod.Turkey());
+  const E = ev && (k < ev.bas || k > ev.son), d = (E ? Tev : T)[k]; if (d) { const [s, gunes, o, i, a, y] = d.v.map(q => Date.parse(`${k}T${q}:00+03:00`)); return onb[k] = { s, gunes, o, i, a, y }; }
+  const s = SEHIRLER.find(x => x.ad === (E ? ev.s : yer.sehir)), [y, a, g] = k.split('-').map(Number), p = new adhan.PrayerTimes(new adhan.Coordinates(s.e, s.b), new Date(y, a - 1, g), adhan.CalculationMethod.Turkey());
   return onb[k] = { s: +p.fajr, gunes: +p.sunrise, o: +p.dhuhr, i: +p.asr, a: +p.maghrib, y: +p.isha };
 }
 export const bitis = (k, v) => ({ s: () => vakit(k).gunes, o: () => vakit(k).i, i: () => vakit(k).a, a: () => vakit(k).y, y: () => vakit(kaydir(k, 1)).s })[v]();

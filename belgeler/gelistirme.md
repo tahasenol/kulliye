@@ -71,4 +71,4 @@ Ayarlar, Yedek bölümünden açılır ve 16 harfli bir kurtarma kodu verir. Kay
 
 ## Sınama
 
-`node test/sinama.mjs` uygulamayı gerçek tarayıcıda uydurma kayıtlarla açar: sekme çakışması, yedekten dönüş ve takvimsiz saat uyarısı denetlenir. Kayıt biçimine ya da hesaba dokunan her değişiklikten sonra çalıştır.
+`node test/sinama.mjs` uygulamayı gerçek tarayıcıda uydurma kayıtlarla açar: sekme çakışması, yedekten dönüş, geçici şehir ve takvimsiz saat uyarısı denetlenir. Kayıt biçimine ya da hesaba dokunan her değişiklikten sonra çalıştır.
