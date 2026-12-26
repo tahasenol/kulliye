@@ -4,7 +4,7 @@ import { YAPILAR as AD } from './veri.js';
 export const TAS = 0, KURSUN = 1, ALTIN = 2, KOYU = 3, MERMER = 4;
 const TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-class Yapi {
+export class Yapi {
   constructor() { this.p = []; this.c = []; }
   /* yüz: dörtgen köşeleri; kenar uzaklığı derz gölgesi için saklanır */
   parca(yuzler, tur, y, aci) { this.p.push({ yuzler, tur, y, aci }); }
