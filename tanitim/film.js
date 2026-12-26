@@ -27,7 +27,7 @@ window.SENARYO = {
   seri: { baz: an0('19:34'), depo: depo(kayitlar({ bugun: 'soiay' })) },
   hedef: { baz: an0('19:34'), depo: depo(kayitlar({ bugun: 'soiay', ek: 6 })) },
   hatir: { baz: an0('19:34'), depo: depo(kayitlar({ bugun: 'soiay' }), true) },
-  ...Object.fromEntries([['tas'], ['tas', 1], ['cini'], ['pafta', 1], ['mavi', 1], ['yesil'], ['lila', 1]].map(([k, a]) => ['t_' + k + (a ? '_a' : ''), { baz: an0('14:20'), dpr: 2, depo: depo(kayitlar({ bugun: 'so', tema: k, acik: !!a, ek: 390 })) }])),
+  ...Object.fromEntries([['tas'], ['tas', 1], ['cini'], ['pafta', 1], ['mavi', 1], ['lila', 1]].map(([k, a]) => ['t_' + k + (a ? '_a' : ''), { baz: an0('14:20'), dpr: 2, depo: depo(kayitlar({ bugun: 'so', tema: k, acik: !!a, ek: 390 })) }])),
   toren: { baz: an0('19:34'), dpr: 3, depo: depo(kayitlar({ bugun: 'soiay', ek: 1825 - 5 * 60 + 2 })) },
 };
 const SES = []; window.SES = SES; const ses = (t, ad, g = 1) => SES.push({ t, ad, g });
@@ -131,9 +131,9 @@ sahne('hatir', 66, 75.35, async k => {
     K.poz(kf(t, [[0, { fx: 213, fy: 449, x: 540, y: 1130, s: 1.5, rx: 6, ry: 0 }], [1, { fx: 213, fy: 449, x: 540, y: 1130, s: 1.64, rx: 0, ry: 0 }, 'o'], [4.2, { fx: 213, fy: 449, x: 540, y: 1130, s: 1.72, rx: 0, ry: 0 }, 's'], [5.1, { fx: 213, fy: 449, x: -560, y: 1130, s: 1.5, rx: 0, ry: 45 }, 'i']])); T.poz(kf(t, [[4.2, { fx: 213, fy: 449, x: 1700, y: 1130, s: 1.5, ry: -45 }], [5.4, { fx: 213, fy: 449, x: 540, y: 1130, s: 1.62, ry: 0 }, 'o'], [9.3, { fx: 213, fy: 449, x: 540, y: 1130, s: 1.66, ry: 0 }, 's']])); };
 });
 
-/* 8. Görünüm ve temalar: üst köşedeki düğme açık görünümü daire olarak yayar, sonra altı tema sırayla öne gelir */
+/* 8. Görünüm ve temalar: üst köşedeki düğme açık görünümü daire olarak yayar, sonra beş tema sırayla öne gelir */
 sahne('tema', 75, 87.05, async k => {
-  const bg = arka(k), K = new Tel(k, 't_tas'), AD = [['tas_a', 'Taş', '#e2cfa6'], ['cini', 'Çinili', '#45c4ba'], ['pafta_a', 'Pafta', '#ff9a62'], ['mavi_a', 'Bebek mavisi', '#a9d8f7'], ['yesil', 'Koyu yeşil', '#86d6ab'], ['lila_a', 'Lila', '#d3b9f5']], TL = AD.map(([s]) => new Tel(k, 't_' + s)), a = yazi(k, .4, 4.2, ['Koyu ya da açık,', 'tek dokunuş']), b = yazi(k, 4.9, 12.5, ['Altı tema']);
+  const bg = arka(k), K = new Tel(k, 't_tas'), AD = [['tas_a', 'Taş', '#e2cfa6'], ['cini', 'Çinili', '#45c4ba'], ['pafta_a', 'Pafta', '#ff9a62'], ['mavi_a', 'Bebek mavisi', '#a9d8f7'], ['lila_a', 'Lila', '#d3b9f5']], TL = AD.map(([s]) => new Tel(k, 't_' + s)), a = yazi(k, .4, 4.2, ['Koyu ya da açık,', 'tek dokunuş']), b = yazi(k, 4.9, 12.5, ['Beş tema']);
   const ad = AD.map(([, s, r]) => el(`<div style="position:absolute;width:700px;top:1640px;text-align:center;font-size:72px;font-weight:650;letter-spacing:-.02em;color:${r}">${s}</div>`, k)); await Promise.all([K, ...TL].map(q => q.hazir())); const A = TL[0], D = 2.0, AC = 4.3, AD0 = 5.3, AR = .98, N = TL.length; K.dokun(D, '#modBtn', () => {}); ses(75.35, 'savrul', .35); ses(75 + D, 'acik', 1); ses(75 + D + .05, 'savrul', .3); ses(75 + AC, 'savrul', .5); for (let i = 0; i < N - 1; i++) { ses(75 + AD0 + i * AR + .12, 'savrul', .32); ses(75 + AD0 + i * AR + .62, 'sekme', .9); }
   const m = K.d.querySelector('#modBtn').getBoundingClientRect(), mx = 12 + m.left + m.width / 2, my = 12 + m.top + m.height / 2; K.e.style.zIndex = 18; TL.forEach(q => q.s.endsWith('_a') && q.e.querySelector('.go').remove());
   return t => { gir(K, t); A.dx = K.dx; bg.a.style.opacity = ss(0, .35, t); bg(t + 75); a(t); b(t); const yon = .62 + (t - 3) * .1, u = E.io(kis((t - AC) / 1.2)); let f = 0; for (let i = 0; i < N - 1; i++) f += E.io(kis((t - AD0 - i * AR) / .8));

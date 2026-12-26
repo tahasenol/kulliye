@@ -1,4 +1,4 @@
-// Dokunma ve taş sesleri: dosya yok, hepsi burada hesaplanır. Yalnız ilk dokunuştan sonra çalar.
+// Dokunma ve taş sesleri burada hesaplanır; yalnız tespih taneleri gerçek kayıttır (ses/tane.wav). Yalnız ilk dokunuştan sonra çalar.
 const T2 = Math.PI * 2;
 // Her ses: [süre, düzey, (t, gürültü) => örnek]. g(kesim) aynı gürültünün süzülmüş hâlidir
 const vur = (t, f, d, k = 0, h = 60) => Math.sin(T2 * (f * t + k * (1 - Math.exp(-t * h)))) * Math.exp(-t * d);
@@ -52,16 +52,26 @@ const uyan = () => {
   } catch { x = null; }
 };
 /* ara: aynı sesin iki çalışı arasındaki en kısa süre, sn. Erken gelen vuruş tam aralığına yerleşir, böylece kare atlansa da tıkırtı düzgün gider */
-function cal(ad, { g = 1, h = 1, ara = 0 }) {
+function cal(ad, { g = 1, h = 1, ara = 0, kes = 0 }) {
   try {
     const t = x.currentTime; let z = t; if (ara) { const s = (son[ad] ?? -9) + ara; if (s > t + .02) return; z = Math.max(t, s); son[ad] = z; }
-    let b = depo[ad]; if (!b) { const d = ornek(ad); b = depo[ad] = x.createBuffer(1, d.length, HZ); b.copyToChannel(d, 0); } const k = x.createBufferSource(), v = x.createGain(); k.buffer = b; k.playbackRate.value = h * (.98 + Math.random() * .04); v.gain.value = g; k.connect(v).connect(cikis); k.start(z);
+    let b = depo[ad]; if (!b) { const d = ornek(ad); b = depo[ad] = x.createBuffer(1, d.length, HZ); b.copyToChannel(d, 0); } const k = x.createBufferSource(), v = x.createGain(); k.buffer = b; k.playbackRate.value = h * (.98 + Math.random() * .04); v.gain.value = g; let u = k.connect(v); if (kes) { const f = x.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = kes; f.Q.value = .5; u = v.connect(f); } u.connect(cikis); k.start(z);
   } catch {}
 }
 /* g: şiddet, h: perde. dokunus: parmağın kendi sesi, uyuyan ses çıkışını da açar. Çıkış uyanana kadar sesler birikmez, yalnız son dokunuşunki bekler */
 export function ses(ad, { dokunus = false, ...o } = {}) {
   if (dokunus && x?.state !== 'running') uyan(); if (!acik || !x || document.hidden) return;
   if (x.state === 'running') cal(ad, o); else if (dokunus) bekleyen = { ad, o, t: performance.now() };
+}
+/* Tespih taneleri: gerçek tespih ve boncuk kayıtlarından ayıklanmış vuruşlar. k: kayıt, dörder vuruş (0 tespih, 1 ahşap, 2 ipte tane);
+   h: perde, tane büyüdükçe iner; kes: tizin kırpıldığı yer, Hz; g: düzey */
+const TANE = { tas: { k: 1, h: .72, kes: 9000, g: .95 }, oltu: { k: 0, h: .5, kes: 5200, g: 1.15 }, kehribar: { k: 0, h: .62, kes: 8500, g: .95 }, akik: { k: 0, h: .86, kes: 15000, g: 1.05 }, zeytin: { k: 1, h: .52, kes: 5600, g: 1.1 }, sedef: { k: 2, h: .74, kes: 12000, g: .95 } }, BOY = 5760;
+let taneIste = null, sonC = 0;
+export const taneHazirla = () => taneIste ??= fetch('ses/tane.wav').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => { const d = Float32Array.from(new Int16Array(b, 44), q => q / 32768); for (let i = 0; i * BOY < d.length; i++) orn['tane' + i] = d.slice(i * BOY, (i + 1) * BOY); }).catch(() => { taneIste = null; });
+/* Art arda aynı vuruş çalmaz. Kayıt inmediyse hesaplanan tıkırtı çalar */
+export function taneSesi(model, { g = 1, ...o } = {}) {
+  sonC = (sonC + 1 + Math.floor(Math.random() * 3)) % 4; const t = TANE[model] || TANE.tas, ad = 'tane' + (t.k * 4 + sonC); if (!orn[ad]) { taneHazirla(); return ses('tik', { g: g * 1.8, ...o }); }
+  ses(ad, { g: g * t.g, h: t.h, kes: t.kes, ...o });
 }
 /* Ekrana ilk dokunuş, nereye olursa olsun, çıkışı hazırlar. Kısa sesler önceden hesaplanır ki ilk çalışta kare atlamasın */
 if (typeof document !== 'undefined') {
