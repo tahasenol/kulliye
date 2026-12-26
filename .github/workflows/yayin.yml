@@ -14,6 +14,7 @@ jobs:
       - run: |
           mkdir _s && cp -r *.html *.js *.css *.webmanifest three yazi simge ses kareler _s/ && rm _s/ses/tane.py
           sed -i "s/__SURUM__/${GITHUB_SHA::12}/" _s/sw.js
+          node csp.mjs _s/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: {path: _s}

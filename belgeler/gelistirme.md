@@ -1,0 +1,65 @@
+# Külliye: geliştirme notları
+
+`main` dalına gönderilen her değişiklik kendiliğinden yayımlanır.
+
+## Dosyalar
+
+- `app.js`: ekranlar ve kayıt
+- `cek.js`: aşağı çekme hareketi
+- `vakit.js`: vakitler
+- `yapi.js`: yapıların taşları
+- `camiler.js`: Ortaköy Camii'nin taşları (Ortaköy temasında selatin camiinin yerini alır)
+- `bogaz.js`: o temadaki deniz, karşı kıyı, köprü ve rıhtım
+- `kar.js`: yağan kar ve taşların üstündeki örtü
+- `sahne.js`: çizim
+- `mahya.js`: minareler arasındaki ışıklı yazı
+- `bahce.js`: nafilelerle büyüyen avlu
+- `gok.js`: gökyüzü ve ay
+- `muhur.js`: seri ve başarım mühürleri
+- `muhurcan.js`: mührün taş taş kurulması ve dönmesi
+- `sayfala.js`: takvimi parmakla kaydırma
+- `ozet.js`: haftalık özetin çini ve halka çizimleri
+- `pano.js`: yıl panosu
+- `takvimtema.js`: Seri takviminin temaları
+- `tesbihat.js`: tesbihat ekranı ve sayımı
+- `tesbih.js`: üç boyutlu tespihler
+- `takvim.js`: hicri takvim, dinî günler, kerahat ve kıble hesabı
+- `kible.js`: kıble penceresi
+- `tur.js`: ilk kurulumdan sonraki tanıtım turu (cam kart, hedefi gösteren oklar)
+- `serit.js`: Bugün'de vakitlerin altında akan satır
+- `kodyedek.js`: kurtarma kodlu çevrimiçi yedek
+- `kurulum.js`: ana ekrana ekleme adımları (telefonu ve tarayıcıyı tanır)
+- `ramazan.js`: Ramazan modu
+- `icgoru.js`: kişisel içgörüler
+- `veri.js`: şehirler, altı tema ve arayüz renkleri
+- `ses.js`: dokunma, taş ve tespih tanesi sesleri (tespih tanesi gerçek kayıttır, `ses/tane.wav`; ötekiler hesaplanır)
+
+## Notlar
+
+`three/three.js`, three.js'in yalnız kullanılan parçalarından derlenir. Yeni bir parça gerekirse `three/giris.js` listesine eklenir ve `three@0.188.0` ile `esbuild` kurulu bir klasörde yeniden üretilir: `npx esbuild giris.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.js`.
+
+Bugün ve Seri ekranında aşağı çekip bırakınca (Bugün'de üstteki kubbe simgesine dokununca da) yapı ve sağ üstteki mühür baştan kurulur, mühür kendi çevresinde döner; günün ilk açılışında kendiliğinden kurulur. Kişi bunu iki kez yapana kadar sayfa her açılışta bir kez kendi iner ve hareketi gösterir (`kulliye-cek`).
+
+İlk açılışta, üç boyutlu motor inene kadar yapının silueti `simge/karsilama-0.avif` görünür, sonra yapı taş taş kurulur; üç boyutlu çizimi açamayan tarayıcıda bitmiş hâli `simge/karsilama.avif` görünür. Yapıların görünüşü değişirse `tanitim/karsilama.cjs` ile yeniden üretilir.
+
+iPhone'da ana ekrandan açılan uygulamada `100svh` durum çubuğu kadar kısa döner; gerçek yükseklik ölçülüp `--boy` değişkenine yazılır, tam boy ekranlar onu kullanır.
+
+Yeni bir `.js` dosyası eklenince `sw.js` içindeki listeye ve `index.html` önyüklemelerine de yazılır, yoksa çevrimdışı açılmaz.
+
+Yayın sırasında `csp.mjs`, `index.html` içindeki güvenlik kuralına (CSP) satır içi betiklerin özetini yazar; sayfa yalnız kendi dosyalarını çalıştırır ve yalnız kuralda yazılı adreslere bağlanır. Uygulama yeni bir adrese bağlanacaksa kuraldaki `connect-src` listesine eklenir.
+
+README görselleri `node tanitim/ekran.cjs` ile yenilenir (Playwright gerekir).
+
+## Çevrimiçi yedek
+
+Ayarlar, Yedek bölümünden açılır ve 16 harfli bir kurtarma kodu verir. Kayıtlar telefonda bu koddan türeyen anahtarla şifrelenir (PBKDF2, AES-GCM), değiştikçe en sık saatte bir aynı sunucuya gider. Kod sunucuya gönderilmez, bu yüzden yedeği sunucunun sahibi de açamaz ve kaybolan kodun yerine yenisi verilemez. Kod başka telefonda kullanılınca yedek o telefona geçer, eskisi yazmayı bırakır. On dört ay yazılmayan yedek silinir.
+
+## Hatırlatma sunucusu
+
+`sunucu/` klasörü ücretsiz bir Cloudflare Worker'dır. Bir kişinin kurması yeterlidir, uygulamayı kullanan herkese o sunucu hizmet eder. Cloudflare panelinde Workers bölümünden bu depo bağlanır, kök klasör `sunucu` seçilir. Çıkan adres `hatir.js` içindeki `SUNUCU` değerine yazılır. Bildirim anahtarını sunucu kendisi üretir ve saklar. Ayarlar'daki Deneme bildirimi birkaç saniye sonra bu sunucudan gerçek bir bildirim yollar. Bildirimin sesini telefon belirler; uygulama açıkken vakit girince `ses.js` içindeki taş, ney ya da kudüm sesi çalar.
+
+## Widget
+
+`widget/widget.js`, Claude uygulamasının ana ekran ve kilit ekranı widget'ıdır. Uygulamaya altı haneli kodla bir kez bağlanır (Ayarlar, Widget); `bag.js` özeti sunucuya koyar, widget'taki işaretleri geri alır. Sunucuda bağlı widget için seri, toplam vakit, tema, son iki günün işaretleri ve bir aylık vakitler durur; doksan gün kullanılmazsa silinir.
+
+`kareler/` widget'ın yapı resimleridir. Yapılar ya da temalar değişince yeniden üretilir: `node widget/kareler.cjs <boş klasör>`, sonra `python3 widget/kareler.py <aynı klasör>`.

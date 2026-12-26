@@ -1,37 +1,45 @@
 # Külliye
 
-Namaz takibi. Kılınan her vakit üç boyutlu bir yapıya taş ekler: çeşme, mescit, cami, selatin camii, külliye.
+Kıldığın her vaktin üç boyutlu bir yapıya taş eklediği namaz takibi: bir haftada çeşme, bir yılda külliye yükselir. Ücretsiz, reklamsız, hesapsız.
 
-- Mağazasız kurulur: siteyi telefonda aç, paylaş ya da menü tuşundan "Ana Ekrana Ekle".
-- Ortaköy temasında yapı Boğaz kıyısında bir rıhtıma oturur; arkada köprü ve karşı kıyı, önde yapının yansıdığı deniz vardır. Kışın bütün temalarda kar yağar (Ayarlar'dan her zaman ya da hiç), taşların üstünde birikir, parmağa ve aşağı çekişe tepki verir. Bir dakika dokunulmazsa ikisi de durur.
-- Kayıtlar yalnızca kullanan kişinin telefonunda durur. Ayarlar'dan yedek alınır.
-- Vakitler Diyanet takviminden (ezanvakti.emushaf.net) gelir; bağlantı yoksa cihazda hesaplanır.
-- `main` dalına gönderilen her değişiklik kendiliğinden yayımlanır.
+**[Uygulamayı aç](https://tahasenol.github.io/kulliye/)**
 
-Dosyalar: `app.js` ekranlar ve kayıt, `cek.js` aşağı çekme hareketi, `vakit.js` vakitler, `yapi.js` yapıların taşları, `camiler.js` Ortaköy Camii'nin taşları (Ortaköy temasında selatin camiinin yerini alır), `bogaz.js` o temadaki deniz, karşı kıyı, köprü ve rıhtım, `kar.js` yağan kar ve taşların üstündeki örtü, `sahne.js` çizim, `mahya.js` minareler arasındaki ışıklı yazı, `bahce.js` nafilelerle büyüyen avlu, `gok.js` gökyüzü ve ay, `muhur.js` seri ve başarım mühürleri, `muhurcan.js` mührün taş taş kurulması ve dönmesi, `sayfala.js` takvimi parmakla kaydırma, `ozet.js` haftalık özetin çini ve halka çizimleri, `pano.js` yıl panosu, `takvimtema.js` Seri takviminin temaları, `tesbihat.js` tesbihat ekranı ve sayımı, `tesbih.js` üç boyutlu tespihler, `takvim.js` hicri takvim, dinî günler, kerahat ve kıble hesabı, `kible.js` kıble penceresi, `tur.js` ilk kurulumdan sonraki tanıtım turu (cam kart, hedefi gösteren oklar), `serit.js` Bugün'de vakitlerin altında akan satır, `kodyedek.js` kurtarma kodlu çevrimiçi yedek, `kurulum.js` ana ekrana ekleme adımları (telefonu ve tarayıcıyı tanır), `ramazan.js` Ramazan modu, `icgoru.js` kişisel içgörüler, `veri.js` şehirler, altı tema ve arayüz renkleri, `ses.js` dokunma, taş ve tespih tanesi sesleri (tespih tanesi gerçek kayıttır, `ses/tane.wav`; ötekiler hesaplanır).
+<p align="center">
+  <img src="tanitim/ekran-1.jpg" width="24%" alt="Bugün ekranı: seri, yükselen cami ve vakitler">
+  <img src="tanitim/ekran-3.jpg" width="24%" alt="Ortaköy teması: Boğaz kıyısında cami">
+  <img src="tanitim/ekran-2.jpg" width="24%" alt="Seri ekranı: çini desenli takvim">
+  <img src="tanitim/ekran-4.jpg" width="24%" alt="Tesbihat ekranı: üç boyutlu tespih">
+</p>
+
+## Neler yapar
+
+- **Yükselen yapı:** çeşme, mescit, cami, selatin camii ve külliye taş taş kurulur; altı tema vardır.
+- **Vakitler:** Diyanet takviminden gelir, bağlantı yoksa cihazda hesaplanır. Kıble, hicri takvim ve dinî günler de içindedir.
+- **Seri ve hedefler:** takvim, haftalık hedefler, kaza borcu, mühürler ve yıl panosu.
+- **Tesbihat:** parmakla çekilen üç boyutlu tespihler.
+- **Hatırlatma:** isteğe bağlı bildirimler ve Claude uygulaması için ana ekran widget'ı.
+
+## Gizlilik
+
+Kayıtlar telefonda durur; hesap ve izleme yoktur. Vakit takvimi, seçtiğin ilçeye göre ezanvakti.emushaf.net adresinden indirilir. Sunucuya yalnız açtığın özelliğin verisi gider:
+
+- **Bildirim:** bildirim adresi, gelecek hatırlatma saatleri ve son günlerin işaretleri.
+- **Çevrimiçi yedek:** telefonda şifrelenmiş kopya. Kurtarma kodu sunucuya gitmediği için yedeği sunucunun sahibi de açamaz.
+- **Widget:** seri, toplam vakit, tema, son iki günün işaretleri ve bir aylık vakitler. Doksan gün kullanılmazsa silinir.
+
+## Telefona kurma
+
+- **iPhone:** siteyi Safari'de aç, Paylaş → Ana Ekrana Ekle.
+- **Android:** siteyi Chrome'da aç, menü → Ana ekrana ekle.
+
+## Geliştirme
+
+Dosyaların görevleri, hatırlatma sunucusu, çevrimiçi yedek ve widget kurulumu [geliştirme notlarında](belgeler/gelistirme.md) anlatılır.
+
+## Lisans
 
 Kullanılan kitaplıklar: three.js (MIT), adhan (MIT), Inter Tight ve IBM Plex Mono (OFL). Tespih sesleri Freesound'daki kamu malı (CC0) 347928, 614852 ve 807390 numaralı kayıtlardan ayıklandı (`ses/tane.py`). Lisans metinleri `three/` ve `yazi/` klasörlerindedir. Külliye'nin kendisi açık kaynak değildir, tüm hakları saklıdır (`LICENSE`).
 
-`three/three.js`, three.js'in yalnız kullanılan parçalarından derlenir. Yeni bir parça gerekirse `three/giris.js` listesine eklenir ve `three@0.188.0` ile `esbuild` kurulu bir klasörde yeniden üretilir: `npx esbuild giris.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.js`.
+---
 
-Bugün ve Seri ekranında aşağı çekip bırakınca (Bugün'de üstteki kubbe simgesine dokununca da) yapı ve sağ üstteki mühür baştan kurulur, mühür kendi çevresinde döner; günün ilk açılışında kendiliğinden kurulur. Kişi bunu iki kez yapana kadar sayfa her açılışta bir kez kendi iner ve hareketi gösterir (`kulliye-cek`).
-
-İlk açılışta, üç boyutlu motor inene kadar yapının silueti `simge/karsilama-0.avif` görünür, sonra yapı taş taş kurulur; üç boyutlu çizimi açamayan tarayıcıda bitmiş hâli `simge/karsilama.avif` görünür. Yapıların görünüşü değişirse `tanitim/karsilama.cjs` ile yeniden üretilir.
-
-iPhone'da ana ekrandan açılan uygulamada `100svh` durum çubuğu kadar kısa döner; gerçek yükseklik ölçülüp `--boy` değişkenine yazılır, tam boy ekranlar onu kullanır.
-
-Yeni bir `.js` dosyası eklenince `sw.js` içindeki listeye ve `index.html` önyüklemelerine de yazılır, yoksa çevrimdışı açılmaz.
-
-## Çevrimiçi yedek
-
-Ayarlar, Yedek bölümünden açılır ve 16 harfli bir kurtarma kodu verir. Kayıtlar telefonda bu koddan türeyen anahtarla şifrelenir (PBKDF2, AES-GCM), değiştikçe en sık saatte bir aynı sunucuya gider. Kod sunucuya gönderilmez, bu yüzden yedeği sunucunun sahibi de açamaz ve kaybolan kodun yerine yenisi verilemez. Kod başka telefonda kullanılınca yedek o telefona geçer, eskisi yazmayı bırakır. On dört ay yazılmayan yedek silinir.
-
-## Hatırlatma sunucusu
-
-`sunucu/` klasörü ücretsiz bir Cloudflare Worker'dır. Bir kişinin kurması yeterlidir, uygulamayı kullanan herkese o sunucu hizmet eder. Cloudflare panelinde Workers bölümünden bu depo bağlanır, kök klasör `sunucu` seçilir. Çıkan adres `hatir.js` içindeki `SUNUCU` değerine yazılır. Bildirim anahtarını sunucu kendisi üretir ve saklar. Ayarlar'daki Deneme bildirimi birkaç saniye sonra bu sunucudan gerçek bir bildirim yollar. Bildirimin sesini telefon belirler; uygulama açıkken vakit girince `ses.js` içindeki taş, ney ya da kudüm sesi çalar.
-
-## Widget
-
-`widget/widget.js`, Claude uygulamasının ana ekran ve kilit ekranı widget'ıdır. Uygulamaya altı haneli kodla bir kez bağlanır (Ayarlar, Widget); `bag.js` özeti sunucuya koyar, widget'taki işaretleri geri alır. Sunucuda bağlı widget için seri, toplam vakit, tema, son iki günün işaretleri ve bir aylık vakitler durur; doksan gün kullanılmazsa silinir.
-
-`kareler/` widget'ın yapı resimleridir. Yapılar ya da temalar değişince yeniden üretilir: `node widget/kareler.cjs <boş klasör>`, sonra `python3 widget/kareler.py <aynı klasör>`.
+**In English:** Külliye is a free, installable prayer tracker in Turkish. Every prayer you log adds a stone to a 3D building that grows from a fountain to a full mosque complex. Works offline; records stay on the device. Built with three.js and plain JavaScript.
