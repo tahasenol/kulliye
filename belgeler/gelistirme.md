@@ -6,7 +6,9 @@
 
 - `app.js`: ekranlar ve kayıt
 - `cek.js`: aşağı çekme hareketi
-- `vakit.js`: vakitler
+- `vakit.js`: vakitler, saat dilimi
+- `yersec.js`: Türkiye dışında ülke, bölge ve şehir seçimi
+- `dunya.js`: ülke listesi, saat dilimleri, pusula sapması; yerin koordinatını güneş saatlerinden bulur
 - `yapi.js`: yapıların taşları
 - `camiler.js`: Ortaköy Camii'nin taşları (Ortaköy temasında selatin camiinin yerini alır)
 - `bogaz.js`: Ortaköy temasının ufku (köprüler, tepeler, hisar, saray), renkleri ve rıhtımı
@@ -63,6 +65,12 @@ Yayın sırasında `csp.mjs`, `index.html` içindeki güvenlik kuralına (CSP) s
 README görselleri `node tanitim/ekran.cjs` ile yenilenir (Playwright gerekir).
 
 Mağaza görselleri `tanitim/magaza/` altındadır (on kare 1320×2868, ayrıca afiş, paylaşım, kare ve hikâye). Sırayla `ekran.cjs` telefon ekranlarını, `cek.cjs` kareleri çeker, `birlestir.py` tek görsel, PDF ve ZIP hazırlar.
+
+## Türkiye dışı
+
+Ülke listesi `dunya.js` içindedir (Diyanet ülke numarası, ISO kodu, ad); bölge, şehir ve takvim yalnız seçilince iner. Yer kayıtta `ilce.d` altında durur: `{ u, ua, s, e, b, z, m }` (ülke no ve adı, bölge no, enlem, boylam, IANA saat dilimi, pusula sapması). Diyanet koordinat vermez; `yerBul` onu takvimdeki doğuş ve batış saatlerinden çıkarır. Saat dilimi, ülkenin dilimlerinden takvimdeki saat farkına uyanların en yakınıdır, telefonunki uyuyorsa odur; her indirişte yeniden denetlenir. `vakit()` hep an (ms) verir, `saat()` onu seçili yerin saatiyle yazar. Türkiye'de `d` yoktur, saat sabit UTC+3'tür. Widget yalnız Türkiye saatini bilir, yurt dışında eşitlenmez.
+
+`dunya.js` verisi: `zone.tab` (saat dilimleri), WMM 2025 (sapma, onar derecelik ızgara; 2030'da yenilenmeli).
 
 ## Tespihin gerilmesi ve kopması
 

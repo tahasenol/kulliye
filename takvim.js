@@ -1,5 +1,4 @@
 // Hicri takvim, dinî günler, kerahat vakitleri ve kıble. Diyanet takvimi indirildiyse onun hicri günü, yoksa Ümmülkura hesabı kullanılır.
-import { SEHIRLER } from './veri.js';
 import { vakit, kaydir, hicri, haftaGunu, DK } from './vakit.js';
 export const AYLAR = ['Muharrem', 'Safer', 'Rebiülevvel', 'Rebiülahir', 'Cemaziyelevvel', 'Cemaziyelahir', 'Recep', 'Şaban', 'Ramazan', 'Şevval', 'Zilkade', 'Zilhicce'];
 const duz = s => s.toLocaleLowerCase('tr').replace(/[âàá]/g, 'a').replace(/[îı]/g, 'i').replace(/[ûü]/g, 'u').replace(/[^a-zşçğö]/g, ''), AD = AYLAR.map(duz);
@@ -24,7 +23,6 @@ export const kerahat = k => { const w = vakit(k); return [{ ad: 'Güneş doğark
 
 /* ---------- kıble ---------- */
 const R = Math.PI / 180, KABE = [21.4225, 39.8262], mod = a => ((a % 360) + 360) % 360;
-export const yerOf = ad => { const s = SEHIRLER.find(x => x.ad === ad); return [s.e, s.b]; };
 export const kibleAci = ([e, b]) => mod(Math.atan2(Math.sin((KABE[1] - b) * R), Math.cos(e * R) * Math.tan(KABE[0] * R) - Math.sin(e * R) * Math.cos((KABE[1] - b) * R)) / R);
 export const uzaklik = ([e, b]) => Math.round(6371 * Math.acos(Math.sin(e * R) * Math.sin(KABE[0] * R) + Math.cos(e * R) * Math.cos(KABE[0] * R) * Math.cos((KABE[1] - b) * R)));
 /* Güneşin yönü (kuzeyden saat yönünde) ve yüksekliği, derece */

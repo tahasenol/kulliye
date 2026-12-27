@@ -2,7 +2,7 @@
 import { kibleAci, uzaklik, gunesYeri, kibleSaati, fark } from './takvim.js';
 import { saat } from './vakit.js';
 import { ses } from './ses.js';
-const SAPMA = 6; // Türkiye'de manyetik kuzey gerçek kuzeyin yaklaşık 6 derece doğusundadır
+let SAPMA = 6; // manyetik kuzey Türkiye'de gerçek kuzeyin yaklaşık 6 derece doğusundadır; başka ülkede yerle birlikte gelir
 const $ = id => document.getElementById(id), YON = ['kuzeyde', 'kuzeydoğuda', 'doğuda', 'güneydoğuda', 'güneyde', 'güneybatıda', 'batıda', 'kuzeybatıda'], N = (r, a) => { const q = a * Math.PI / 180; return `${(100 + r * Math.sin(q)).toFixed(2)} ${(100 - r * Math.cos(q)).toFixed(2)}`; };
 let yer = null, gun = '', bas = null, hedef = null, raf = 0, tam = false, dinle = null, sayac = 0;
 function kadran() {
@@ -23,7 +23,7 @@ async function pusula(bildir) {
   try { if (typeof DeviceOrientationEvent?.requestPermission === 'function' && await DeviceOrientationEvent.requestPermission() !== 'granted') return bildir('Pusula izni verilmedi'); } catch { return bildir('Pusula açılamadı'); }
   dinle = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation'; addEventListener(dinle, gelen); clearTimeout(sayac); sayac = setTimeout(() => { if (bas === null && $('kibleD').open) bildir('Bu cihazda pusula bulunamadı, güneşe göre bulabilirsin'); }, 2500);
 }
-export function kibleAc(nokta, gunu, ad, bildir) {
-  yer = nokta; gun = gunu; birak(); $('kiblePus').hidden = !('DeviceOrientationEvent' in window); kadran(); yazi(); const s = kibleSaati(gun, yer); $('kibleS').textContent = `${ad} için, Kâbe ${uzaklik(yer).toLocaleString('tr-TR')} km uzakta.` + (s ? ` Kıble saati ${saat(s)}: o an yüzünü güneşe dönen kıbleye döner.` : '');
+export function kibleAc(nokta, gunu, ad, bildir, sapma = 6) {
+  yer = nokta; SAPMA = sapma; gun = gunu; birak(); $('kiblePus').hidden = !('DeviceOrientationEvent' in window); kadran(); yazi(); const s = kibleSaati(gun, yer); $('kibleS').textContent = `${ad} için, Kâbe ${uzaklik(yer).toLocaleString('tr-TR')} km uzakta.` + (s ? ` Kıble saati ${saat(s)}: o an yüzünü güneşe dönen kıbleye döner.` : '');
   $('kiblePus').onclick = () => pusula(bildir); $('kibleD').onclose = birak; $('kibleD').showModal();
 }
