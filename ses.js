@@ -23,6 +23,10 @@ const TARIF = {
   tas: [.17, .4, (t, g) => vur(t, 224, 34, .5) + .42 * vur(t, 451, 52) + .14 * vur(t, 718, 85) + .55 * g(1300) * Math.exp(-t * 210)],
   muhur: [.4, .7, (t, g) => vur(t, 118, 15, 1.6, 40) + .6 * vur(t, 262, 22) + .35 * vur(t, 498, 34) + 1.5 * g(1700) * Math.exp(-t * 95)],
   tamam: [.62, .72, (t, g) => [0, .11, .24].reduce((s, q, i) => t < q ? s : s + (.7 + i * .2) * (vur(t - q, [196, 220, 131][i], [30, 28, 13][i], 1) + .5 * vur(t - q, [392, 440, 262][i], [46, 44, 22][i])) + g(1300) * Math.exp(-(t - q) * 150), 0)],
+  // tespihin ipi: lif gerilirken kopan tek lif, gicir gerilen ipin gıcırtısı, kop kopuş
+  lif: [.05, .3, (t, g) => 1.7 * g(6800) * Math.exp(-t * 260) + .35 * vur(t, 1350, 170)],
+  gicir: [.13, .26, (t, g) => { const f = t * (150 + 260 * t), q = f - Math.floor(f); return (g(3400) - g(900)) * Math.exp(-q * 7) * Math.sin(Math.PI * t / .13) * 2.2 + .16 * Math.sin(T2 * 310 * t) * Math.exp(-q * 5) * Math.sin(Math.PI * t / .13); }],
+  kop: [.42, .85, (t, g) => 2.6 * g(5200) * Math.exp(-t * 150) + 1.1 * g(1500) * Math.exp(-t * 46) + .62 * vur(t, 196, 15, 2.2, 70) + .34 * vur(t, 412, 24, 3, 90) + .5 * vur(t, 88, 20, 1)],
   gum: [1.6, 1, (t, g) => vur(t, 58, 3.6, 3.4, 20) + .75 * vur(t, 116, 5.5, 1.6, 30) + .4 * vur(t, 233, 10) + 1.7 * g(700) * Math.exp(-t * 26) + .7 * g(260) * Math.exp(-t * 5)],
 };
 export const ADLAR = Object.keys(TARIF);
@@ -65,7 +69,7 @@ export function ses(ad, { dokunus = false, ...o } = {}) {
 }
 /* Tespih taneleri: gerçek tespih ve boncuk kayıtlarından ayıklanmış vuruşlar. k: kayıt, dörder vuruş (0 tespih, 1 ahşap, 2 ipte tane);
    h: perde, tane büyüdükçe iner; kes: tizin kırpıldığı yer, Hz; g: düzey */
-const TANE = { tas: { k: 1, h: .72, kes: 9000, g: .95 }, oltu: { k: 0, h: .5, kes: 5200, g: 1.15 }, kehribar: { k: 0, h: .62, kes: 8500, g: .95 }, akik: { k: 0, h: .86, kes: 15000, g: 1.05 }, zeytin: { k: 1, h: .52, kes: 5600, g: 1.1 }, sedef: { k: 2, h: .74, kes: 12000, g: .95 } }, BOY = 5760;
+const TANE = { tas: { k: 1, h: .72, kes: 9000, g: .95 }, oltu: { k: 0, h: .5, kes: 5200, g: 1.15 }, kehribar: { k: 0, h: .62, kes: 8500, g: .95 }, akik: { k: 0, h: .86, kes: 15000, g: 1.05 }, zeytin: { k: 1, h: .52, kes: 5600, g: 1.1 }, katalin: { k: 0, h: .82, kes: 12500, g: 1 } }, BOY = 5760;
 let taneIste = null, sonC = 0;
 export const taneHazirla = () => taneIste ??= fetch('ses/tane.wav').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => { const d = Float32Array.from(new Int16Array(b, 44), q => q / 32768); for (let i = 0; i * BOY < d.length; i++) orn['tane' + i] = d.slice(i * BOY, (i + 1) * BOY); }).catch(() => { taneIste = null; });
 /* Art arda aynı vuruş çalmaz. Kayıt inmediyse hesaplanan tıkırtı çalar */
@@ -78,5 +82,5 @@ if (typeof document !== 'undefined') {
   let sonU = 0; const dokun = () => { const t = performance.now(); if (x?.state === 'running' && t - sonU < 3000) return; sonU = t; x?.state === 'running' ? yokla() : uyan(); };
   for (const n of ['touchend', 'pointerup', 'click', 'keydown']) document.addEventListener(n, dokun, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { if (!x) return; if (document.hidden) { clearTimeout(bakis); x.suspend().catch(() => {}); } else if (acik) uyan(); });
-  const l = ['tik', 'tas', 'tok', 'muhur', 'sekme', 'geri', 'acik', 'kapali', 'tamam', 'gum'], f = () => { const a = l.shift(); if (!a) return; ornek(a); setTimeout(f, 30); }; f();
+  const l = ['tik', 'tas', 'tok', 'muhur', 'sekme', 'geri', 'acik', 'kapali', 'tamam', 'gum', 'lif', 'gicir', 'kop'], f = () => { const a = l.shift(); if (!a) return; ornek(a); setTimeout(f, 30); }; f();
 }

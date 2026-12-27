@@ -26,7 +26,8 @@
 - `pano.js`: yıl panosu
 - `takvimtema.js`: Seri takviminin temaları
 - `tesbihat.js`: tesbihat ekranı ve sayımı
-- `tesbih.js`: üç boyutlu tespihler
+- `tesbih.js`: üç boyutlu tespihler, ipin gerilmesi
+- `kopma.js`: ip kopunca tanelerin ve ipin hareketi
 - `takvim.js`: hicri takvim, dinî günler, kerahat ve kıble hesabı
 - `kible.js`: kıble penceresi
 - `tur.js`: ilk kurulumdan sonraki tanıtım turu (cam kart, hedefi gösteren oklar)
@@ -59,6 +60,10 @@ Yayın sırasında `csp.mjs`, `index.html` içindeki güvenlik kuralına (CSP) s
 README görselleri `node tanitim/ekran.cjs` ile yenilenir (Playwright gerekir).
 
 Mağaza görselleri `tanitim/magaza/` altındadır (on kare 1320×2868, ayrıca afiş, paylaşım, kare ve hikâye). Sırayla `ekran.cjs` telefon ekranlarını, `cek.cjs` kareleri çeker, `birlestir.py` tek görsel, PDF ve ZIP hazırlar.
+
+## Tespihin gerilmesi ve kopması
+
+Yana çekilen ip uzar (`tesbihat.js`, `hedefGer` ve `ger`): tanelerin arası açılır, ip incelir. Gerginlik yarıyı geçince ip yıpranmaya başlar; sonuna kadar çekilip yaklaşık bir saniye tutulunca ya da art arda sert çekilince kopar, bırakınca toparlanır. Taneler ekranın içinde dağılır, parmakla itilir, dokununca yeniden dizilir. Sayı değişmez. Hareketi azalt ayarı açıksa ip gerilmez ve kopmaz.
 
 ## Temalar
 
