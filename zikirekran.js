@@ -20,9 +20,9 @@ let n = 0, ser = 0, z = 0; try { const o = JSON.parse(localStorage.getItem(YER))
 const yazS = () => { z = Date.now(); try { localStorage.setItem(YER, JSON.stringify({ n, ser, z })); } catch {} };
 let Z = null, R = null, iste = null, iz = [], ist = 0, sonA = 0, yip = 0, gic = 0, adT = 0, kes = 3, ort = 16, vurA = 0; const P = new Map();
 
-/* ---------- sayaç satırı: kaç kere dağıldı, düştü ---------- */
-function satir(yeni) { const [k, t] = D()[D().ac ? 'dusur' : 'dagit'], s = soz(D().ac ? 'dusur' : 'dagit', k, t ? Math.floor((Date.now() - t) / 864e5) : 0), e = $('saka'); e.hidden = !s; if (s) { e.firstChild.textContent = s[0]; e.lastChild.textContent = s[1]; } if (yeni && s && !azH.matches) e.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' }); }
-const artir = t => { D()[t] = [D()[t][0] + 1, Date.now()]; sakla(); satir(true); };
+/* ---------- sayaç bildirimi: yalnız dağılınca ya da düşünce çıkar, altı saniye sonra çekilir ---------- */
+let sakaT = 0; const sakaKapat = () => { clearTimeout(sakaT); $('saka').classList.remove('ac'); };
+const artir = t => { const [k, z] = D()[t], e = $('saka'), s = soz(t, k + 1, z ? Math.floor((Date.now() - z) / 864e5) : 0); D()[t] = [k + 1, Date.now()]; sakla(); e.firstChild.textContent = s[0]; e.lastChild.textContent = s[1]; e.classList.add('ac'); clearTimeout(sakaT); sakaT = setTimeout(sakaKapat, 6000); };
 
 /* ---------- sayım ---------- */
 const blok = () => n ? Math.min(2, Math.floor((n - 1) / 33)) : 0, tamam = () => D().mod === 'tesbihat' && n >= 99;
@@ -59,33 +59,44 @@ A.onpointerup = A.onpointercancel = e => {
 };
 const tusla = () => { if (!Z) return; if (Z.H.hal) { if (Z.kaldir()) cal('acik', { g: .7 }); return kare(); } Z.bas('say'); say(); Z.birak(); }; A.onkeydown = e => { if ([' ', 'Enter'].includes(e.key)) { e.preventDefault(); if (!e.repeat) tusla(); } }; A.onclick = e => { if (e.detail === 0) tusla(); };
 function adim(t) {
-  ist = 0; if (!acik()) return; const ara = t - sonA, sn = Math.min(.05, ara / 1000 || .016); sonA = t; if (ara < 200) { ort += (ara - ort) * .1; if (ort > 23) kes = 2; } const H = Z.H;
+  ist = 0; if (!acik() || !go) return; const ara = t - sonA, sn = Math.min(.05, ara / 1000 || .016); sonA = t; if (ara < 200) { ort += (ara - ort) * .1; if (ort > 23) kes = 2; } const H = Z.H;
   /* kayış gerilir, gıcırdar; sonuna kadar çekilip tutulunca delikten kurtulur */
   if (H.tut && H.ger > .35 && t > gic) { gic = t + 300 - 180 * Math.min(1, H.ger) + Math.random() * 60; cal('gicir', { g: .15 + .4 * H.ger, h: .55 + .4 * H.ger }); titret(4); }
   if (H.tut && H.ger > .85) { yip += sn; H.wz += (Math.random() - .5) * 1.6; if (yip > .42) { yip = 0; for (const p of P.values()) p.bitti = true; Z.dusur(Math.sign(H.tut.dx)); cal('cit', { g: 1.1 }); titret([20, 20, 45]); artir('dusur'); yaz(); } } else yip = Math.max(0, yip - sn);
   const sur = Z.ilerle(sn, { vur(h) { if (t - vurA < 45) return; vurA = t; cal('plas', { g: Math.min(1, .12 + h / 6), h: .85 + Math.random() * .3 }); titret(Math.min(20, 3 + h * 3)); if (h > 2.6) { Z.goster(Math.floor(Math.random() * 99999), 3); setTimeout(() => { yaz(); kare(); }, 90); } }, oturdu() { cal('cit', { g: .8, h: 1.15 }); titret(18); yaz(); } });
   if (azH.matches && !H.hal) Object.assign(H, { x: 0, y: 0, vx: 0, vy: 0, vz: 0, ax: 0, ay: 0, az: 0, wx: 0, wy: 0, wz: 0 });
-  $('zikKop').hidden = H.hal !== 'dus'; $('s-tesbih').classList.toggle('dustu', H.hal === 'dus'); Z.ciz($('zikTuval'), D().tip, D().renk[D().tip], sur ? kes : 3); if (sur) kare();
+  $('zikKop').hidden = H.hal !== 'dus'; $('s-tesbih').classList.toggle('dustu', H.hal === 'dus'); Z.ciz($('zikTuval'), ...go, sur ? kes : 3); if (sur) kare();
 }
 
 /* ---------- ekran ve seçimler ---------- */
 $('tesTur').insertAdjacentHTML('beforeend', '<button data-k="zik">Zikirmatik</button>'); const tesTur = $('tesTur').onclick, don = () => { if (Z && !azH.matches) { Z.H.wy += 6; Z.H.wx -= 1.5; } };
 $('zikModel').innerHTML = Object.entries(ZIK).map(([k, t]) => `<button role="radio" data-k="${k}"><canvas></canvas>${t.ad}</button>`).join('');
-$('tesTur').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k || k === 'zik' && D().ac) return; D().ac = k === 'zik'; if (D().ac) { sakla(); cal('sekme', { dokunus: true }); } else { yer(); tesTur(e); } kur(); };
+$('tesTur').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k || k === 'zik' && D().ac) return; sakaKapat(); D().ac = k === 'zik'; if (D().ac) { sakla(); cal('sekme', { dokunus: true }); } else { yer(); tesTur(e); } kur(); };
 const yer = () => { const q = D().ac; for (const i of ['zikAlan', 'zikAltT', 'zikModel', 'zikTema']) $(i).hidden = !q; for (const i of ['tesAlan', 'tesAltT', 'tesModel']) $(i).hidden = q; };
 /* İp ve Halka'da altı tespih, Zikirmatik'te üç model; modelin üç yüzü alanın sağ üstünde */
 function kur() {
-  const q = D().ac, s = $('s-tesbih').classList; yer(); (q ? $('zikAltT') : $('tesAltT')).prepend($('tesSes')); if (!q) { s.remove('dustu'); if (Z) Z.H.hal = Z.H.D = null; } tes.ciz(R, !q); s.toggle('halkaE', !q && ayar().tur === 'halka'); satir();
-  if (q) { for (const b of $('tesTur').children) b.setAttribute('aria-pressed', b.dataset.k === 'zik'); $('zikAlan').style.setProperty('--tgok', $('tesAlan').style.getPropertyValue('--tgok')); secim(); modYaz(); yaz(); yukle().then(() => { if (!acik()) return; Z.zemin(R.acik); yaz(); ornekler(); kare(); A.classList.add('hazir'); }).catch(() => {}); }
+  const q = D().ac, s = $('s-tesbih').classList; yer(); (q ? $('zikAltT') : $('tesAltT')).prepend($('tesSes')); if (!q) { s.remove('dustu'); if (Z) Z.H.hal = Z.H.D = null; } tes.ciz(R, !q); s.toggle('halkaE', !q && ayar().tur === 'halka');
+  if (q) { for (const b of $('tesTur').children) b.setAttribute('aria-pressed', b.dataset.k === 'zik'); $('zikAlan').style.setProperty('--tgok', $('tesAlan').style.getPropertyValue('--tgok')); secim(); modYaz(); yaz(); yukle().then(() => { if (!acik()) return; Z.zemin(R.acik); return goster(); }).catch(() => {}); }
+  else { clearTimeout(onT); onT = setTimeout(() => { if (!$('s-tesbih').hidden && !document.hidden) onden(); }, 2500); }
+}
+/* Seçilen model hazır olunca sahneye çıkar; o ana kadar eskisi durur. go: sahnedeki [model, yüz] */
+let go = null, gosNo = 0, onT = 0; const onden = () => yukle().then(() => Z.isit(D().tip, D().renk[D().tip])).catch(() => {});
+function goster(dondur) {
+  const t = D().tip, r = D().renk[t], s = ++gosNo; return Z.isit(t, r).then(() => {
+    if (s !== gosNo || !acik()) return; if (go && go[0] !== t) { Z.H.hal = Z.H.D = null; Z.H.isikH = isikAc = t === 'gece' ? 1 : 0; } go = [t, r]; if (dondur) don(); yaz(); kare(); A.classList.add('hazir'); ornekler();
+  });
 }
 function secim() {
   for (const b of $('zikModel').children) b.setAttribute('aria-checked', b.dataset.k === D().tip);
-  $('zikTema').innerHTML = Object.entries(ZIK[D().tip].tema).map(([k, [ad, r]]) => `<button role="radio" data-k="${k}" aria-label="${ad}" aria-checked="${k === D().renk[D().tip]}"><i style="background-color:${r}"></i></button>`).join(''); ornekler();
+  $('zikTema').innerHTML = Object.entries(ZIK[D().tip].tema).map(([k, [ad, r]]) => `<button role="radio" data-k="${k}" aria-label="${ad}" aria-checked="${k === D().renk[D().tip]}"><i style="background-color:${r}"></i></button>`).join('');
 }
-/* Küçük örnekler ana çizimden sonra, birer birer; yalnız değişen yeniden çizilir */
-let ornT = 0; function ornekler() { clearTimeout(ornT); if (!Z) return; const b = [...$('zikModel').children].find(b => b.firstChild.dataset.t !== D().renk[b.dataset.k]); if (b) ornT = setTimeout(() => { if (!acik()) return; if (!P.size) { b.firstChild.dataset.t = D().renk[b.dataset.k]; Z.ornek(b.firstChild, b.dataset.k, D().renk[b.dataset.k]); kare(); } ornekler(); }, 120); }
-$('zikModel').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k || k === D().tip) return; D().tip = k; sakla(); cal('sekme', { dokunus: true }); isikAc = k === 'gece' ? 1 : 0; if (Z) { Z.H.hal = Z.H.D = null; Z.H.isikH = isikAc; } don(); secim(); yaz(); kare(); };
-$('zikTema').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k) return; D().renk[D().tip] = k; sakla(); cal('sekme', { dokunus: true }); don(); secim(); kare(); };
+/* Küçük örnekler ana çizimden sonra, parmak durmuşken, birer birer; yalnız değişen yeniden çizilir */
+let ornT = 0; function ornekler() {
+  clearTimeout(ornT); if (!Z) return; const b = [...$('zikModel').children].find(b => b.firstChild.dataset.t !== D().renk[b.dataset.k]); if (!b) return; const k = b.dataset.k, r = D().renk[k];
+  ornT = setTimeout(async () => { if (!acik()) return; await Z.isit(k, r); if (!acik()) return; if (!P.size && !ist && D().renk[k] === r) { Z.ornek(b.firstChild, k, r); b.firstChild.dataset.t = r; kare(); } ornekler(); }, 160);
+}
+$('zikModel').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k || k === D().tip) return; D().tip = k; sakla(); cal('sekme', { dokunus: true }); secim(); if (Z) goster(true); };
+$('zikTema').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k) return; D().renk[D().tip] = k; sakla(); cal('sekme', { dokunus: true }); secim(); if (Z) goster(true); };
 const yukle = () => iste ??= Promise.all([import('./zikirmatik.js'), import('./tesbih.js'), document.fonts.load('700 40px "Inter Tight"', 'KÜLLİYEŞ').catch(() => {})]).then(([m, t]) => {
   Z = m; Z.H.isikH = isikAc = D().tip === 'gece' ? 1 : 0; if (!t.ren) { $('zikYok').hidden = $('zikSayi').hidden = false; return; } // üç boyut yoksa sayı yazıyla görünür, sayaç çalışır
   t.ren.domElement.addEventListener('webglcontextrestored', () => { for (const b of $('zikModel').children) delete b.firstChild.dataset.t; kare(); ornekler(); }); new ResizeObserver(kare).observe(A);
@@ -95,7 +106,7 @@ const tazele = () => { const g = Date.now() - z; if (n && (g > 3 * SAAT || n >= 
 document.addEventListener('visibilitychange', () => { sonA = 0; if (document.hidden) { P.clear(); if (Z) { Z.birak(); Z.tut(null); } } else if (acik()) { tazele(); yaz(); kare(); } });
 return {
   bastan() { tes.bastan(); iz = []; n = 0; yazS(); if (D().ac && D().mod !== 'tesbihat') { D().mod = 'tesbihat'; sakla(); } },
-  gir() { tes.gir(); tazele(); }, isit: r => D().ac ? yukle().catch(() => {}) : tes.isit(r),
+  gir() { tes.gir(); tazele(); sakaKapat(); }, isit: r => D().ac ? onden() : tes.isit(r),
   ciz(r) { R = r; kur(); },
 };
 }

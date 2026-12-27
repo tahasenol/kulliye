@@ -70,7 +70,7 @@ Yana çekilen ip uzar (`tesbihat.js`, `hedefGer` ve `ger`): tanelerin arası aç
 
 ## Zikirmatik
 
-Üç model (Usta işi, Çarşı işi, Gece) ve her birinin üç yüzü `zikirekran.js` içindeki `ZIK` listesindedir; biçimleri `zikirmatik.js`, `TIP`. Tespihin çizicisini, ışığını ve malzemelerini kullanır, ayrı bir WebGL bağlamı açmaz. Seçimler ve dağıtma/düşürme sayıları kayıtta `tes.zik` altındadır, yedeğe girer; sayılan zikir `kulliye-zikir` anahtarında telefonda kalır. Yana sonuna kadar çekilip tutulunca kayıştan kurtulup düşer, dokununca takılır, sayı değişmez. Sayaç cümleleri ipe ve kayışa şaka yapar; zikre ve kişiye değil.
+Üç model (Usta işi, Çarşı işi, Gece) ve her birinin üç yüzü `zikirekran.js` içindeki `ZIK` listesindedir; biçimleri `zikirmatik.js`, `TIP`. Tespihin çizicisini, ışığını ve malzemelerini kullanır, ayrı bir WebGL bağlamı açmaz. Seçimler ve dağıtma/düşürme sayıları kayıtta `tes.zik` altındadır, yedeğe girer; sayılan zikir `kulliye-zikir` anahtarında telefonda kalır. Yana sonuna kadar çekilip tutulunca kayıştan kurtulup düşer, dokununca takılır, sayı değişmez. Sayaç cümlesi yalnız dağılınca ya da düşünce sol altta altı saniye görünür; sayı kayıtta sürer. Cümleler ipe ve kayışa şaka yapar; zikre ve kişiye değil.
 
 ## Temalar
 
