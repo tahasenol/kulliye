@@ -5,7 +5,7 @@ import { KAR_G } from './kar.js';
 const KOYU = { sabah: ['#6d6480', '#353a54', '#8f7480', '#152a40', '#ffd0b4', '#454d6b', .45], gunduz: ['#587b97', '#33586d', '#5b8ea9', '#123a53', '#e2f2fb', '#a9c0d0', 0], ikindi: ['#6f7a90', '#3d4c63', '#a08f80', '#17324b', '#ffe0a4', '#a9adb6', 0], aksam: ['#5d4766', '#2b2a48', '#a4695f', '#18233c', '#ffbe85', '#39355a', .75], gece: ['#1f2d50', '#111d39', '#2a3f6d', '#0b182e', '#cfd9ff', '#3a4b78', 1] };
 const ACIK = { sabah: ['#c3b9cc', '#9a9fbb', '#edc9c0', '#9fbfd2', '#fff4ea', '#7f86a3', .1], gunduz: ['#b3cbdb', '#86a9bc', '#c4dde9', '#7fb0c6', '#ffffff', '#6f8ea3', 0], ikindi: ['#cdc6bd', '#a3a9a6', '#ecdcbc', '#94b7c2', '#fffaea', '#8b9296', 0], aksam: ['#c7a3b1', '#93809f', '#f2bd9c', '#8fa3bf', '#ffe8d2', '#75698c', .3], gece: ['#8794bd', '#6573a3', '#a9b5da', '#6f86b4', '#f4f6ff', '#56659a', .85] };
 const TUR = 6.4; // manzaranın çevre uzunluğu, sahne eni cinsinden: yapı bir tur dönünce kıyı da bir tur geçer
-const U = { yansi: { value: null }, boy: { value: new THREE.Vector2() }, birim: { value: 1 }, ufuk: { value: .5 }, t: { value: 0 }, kay: { value: 0 }, ters: { value: new THREE.Matrix4() }, su: { value: 0 }, olc: { value: 1 }, kar: { value: 0 }, lamba: { value: 0 }, acik: { value: 0 }, ...Object.fromEntries(['uzak', 'yakin', 'su1', 'su2', 'pirilti', 'kopru'].map(k => [k, { value: new THREE.Color() }])) };
+export const U = { yansi: { value: null }, boy: { value: new THREE.Vector2() }, birim: { value: 1 }, ufuk: { value: .5 }, t: { value: 0 }, kay: { value: 0 }, ters: { value: new THREE.Matrix4() }, su: { value: 0 }, olc: { value: 1 }, kar: { value: 0 }, lamba: { value: 0 }, acik: { value: 0 }, ...Object.fromEntries(['uzak', 'yakin', 'su1', 'su2', 'pirilti', 'kopru'].map(k => [k, { value: new THREE.Color() }])) };
 const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `
 uniform sampler2D yansi;uniform vec2 boy;uniform float birim,ufuk,t,kay,su,olc,kar,lamba,acik;uniform mat4 ters;uniform vec3 uzak,yakin,su1,su2,pirilti,kopru;
 const float TUR=${TUR.toFixed(1)};
@@ -63,8 +63,8 @@ const P3 = l => { const g = new THREE.BufferGeometry(); g.setAttribute('position
 export const tamEkran = m => { const x = new THREE.Mesh(P3([-1, -1, 0, 3, -1, 0, -1, 3, 0]), m); x.frustumCulled = false; return x; };
 export const kiyi = tamEkran(mat); kiyi.renderOrder = 0;
 /* o: { W, Y: tuval, gok, acik, t: suyun saati, yon, kam, su: suyun yüksekliği, R: yapının yarıçapı, ufuk: kıyı çizgisi 0-1, yansi, kar } */
-export function kiyiKur({ W, Y, gok, acik, yon, kam, su, R, ufuk, yansi, kar }) {
-  const p = (acik ? ACIK : KOYU)[gok]; ['uzak', 'yakin', 'su1', 'su2', 'pirilti', 'kopru'].forEach((k, i) => U[k].value.set(p[i]).convertLinearToSRGB()); U.lamba.value = p[6]; U.acik.value = +acik; U.kar.value = kar; U.boy.value.set(W, Y); U.birim.value = Math.min(W, Y * 1.15); U.ufuk.value = ufuk; U.kay.value = (yon - .62) / Math.PI / 2 * TUR; U.ters.value.multiplyMatrices(kam.matrixWorld, kam.projectionMatrixInverse); U.su.value = su; U.olc.value = R / 14; U.yansi.value = yansi;
+export function kiyiKur({ W, Y, gok, acik, yon, kam, su, R, ufuk, yansi, kar, renk }) {
+  const p = renk || (acik ? ACIK : KOYU)[gok]; kiyi.material = mat; ['uzak', 'yakin', 'su1', 'su2', 'pirilti', 'kopru'].forEach((k, i) => U[k].value.set(p[i]).convertLinearToSRGB()); U.lamba.value = p[6]; U.acik.value = +acik; U.kar.value = kar; U.boy.value.set(W, Y); U.birim.value = Math.min(W, Y * 1.15); U.ufuk.value = ufuk; U.kay.value = (yon - .62) / Math.PI / 2 * TUR; U.ters.value.multiplyMatrices(kam.matrixWorld, kam.projectionMatrixInverse); U.su.value = su; U.olc.value = R / 14; U.yansi.value = yansi;
 }
 export const suSaat = t => { U.t.value = t; };
 

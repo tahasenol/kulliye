@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Külliye: diyar temaları</title>
+<meta name="claude:search" content="Külliye namaz takip uygulaması için dokuz yeni tema önerisi. Her temanın üç boyutlu camisi taş taş kurulur, parmakla çevrilir; vakit, görünüm, kar ve inşaat aşaması değiştirilir. Beğenilen temalar işaretlenip liste olarak kopyalanır. Uygulamadaki eski altı tema da karşılaştırmak için durur.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0a1413;--ink:#f5f5f7;--v:#a9cfae;--mute:#a9b0ae;--cell:#1b2423;--line:#2b3433;--sec:#364140;--vy:#000}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Inter Tight',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--v);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:0 auto}
+.sah{position:relative;height:min(64svh,600px);min-height:380px;touch-action:pan-y;cursor:grab;background:var(--bg)}
+.sah:active{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sah img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ust{position:absolute;left:20px;right:16px;top:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:650;letter-spacing:-.02em}
+.ust p{margin:5px 0 0;color:var(--mute);font-size:15px}
+#kalp{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:22px;background:var(--cell);border:1px solid var(--line);font-weight:600;white-space:nowrap}
+#kalp[aria-pressed=true]{background:var(--v);color:var(--vy);border-color:var(--v)}
+.alt{padding:14px 16px 40px;display:grid;gap:18px;align-content:start}
+.sat{display:flex;gap:4px;background:var(--cell);border-radius:14px;padding:4px}
+.sat button{flex:1;min-height:40px;border-radius:10px;font-size:14px;font-weight:550;color:var(--mute);white-space:nowrap}
+.sat button[aria-pressed=true]{background:var(--sec);color:var(--ink)}
+.ins{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+#kur{min-height:44px;padding:0 18px;border-radius:22px;background:var(--v);color:var(--vy);font-weight:650}
+input[type=range]{width:100%;height:44px;accent-color:var(--v);margin:0}
+#say{grid-column:1/-1;margin:-8px 0 0;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+#not{margin:0;color:var(--mute);max-width:62ch}
+h2{margin:0 0 10px;font-size:17px;font-weight:650}
+.kart{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.kart button{position:relative;border-radius:14px;overflow:hidden;background:var(--cell);border:2px solid transparent;text-align:left;font-size:14px;font-weight:600;line-height:1.2}
+.kart button[aria-pressed=true]{border-color:var(--v)}
+.kart img{display:block;width:100%;aspect-ratio:5/6;object-fit:cover}
+.kart span{display:block;padding:8px 9px 10px}
+.kart i{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:13px;background:var(--v);color:var(--vy);display:none;place-items:center;font-style:normal}
+.kart .sev i{display:grid}
+.kart svg{width:14px;height:14px}
+.sec{display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:16px}
+.sec p{margin:0;flex:1 1 220px;color:var(--mute)}
+#kop{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--cell);font-weight:600}
+#kop:disabled{opacity:.45;cursor:default}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:100vh}.sah{position:sticky;top:0;height:100vh;max-height:none}.alt{padding:20px 24px 40px 12px}h1{font-size:44px}.ust{top:28px;left:28px}}
+</style></head><body>
+<main>
+<section class="sah" id="sah" aria-label="Yapı, parmakla çevrilir"><canvas id="c"></canvas><div class="ust"><div><h1 id="ad">Karadeniz</h1><p id="yp">Ahşap Cami</p></div><button id="kalp" aria-pressed="false">Beğen</button></div></section>
+<section class="alt">
+ <div class="ins"><button id="kur">İnşa et</button><input id="kay" type="range" min="0" max="500" value="500" aria-label="Kılınan vakit"><p id="say"></p></div>
+ <div class="sat" id="asama" aria-label="Aşama"></div>
+ <div class="sat" id="vakit" aria-label="Vakit"></div>
+ <div class="sat" id="hal"><button data-h="acik" aria-pressed="false">Açık görünüm</button><button data-h="kar" aria-pressed="false">Kar</button><button data-h="don" aria-pressed="false">Kendi dönsün</button></div>
+ <p id="not"></p>
+ <div><h2>Yeni diyar temaları</h2><div class="kart" id="yeni"></div></div>
+ <div class="sec"><p id="sec">Beğendiklerini işaretle, listeyi kopyalayıp bana gönder.</p><button id="kop" disabled>Listeyi kopyala</button></div>
+ <div><h2>Şu an uygulamada olanlar</h2><div class="kart" id="eski"></div></div>
+</section></main>
+<script>
+// Depoda tanitim/ altında, yayımlanan incelemede kökte durur
+const DEPO = location.pathname.includes('/tanitim/'), KOK = new URL(DEPO ? '../' : './', document.baseURI).href;
+for (const [d, u] of [['latin', 'U+0-FF,U+131,U+2000-206F'], ['latin-ext', 'U+100-130,U+132-2AF']]) { const f = new FontFace('Inter Tight', `url(${KOK}yazi/inter-tight-${d}-wght-normal.woff2)`, { weight: '100 900', unicodeRange: u }); document.fonts.add(f); f.load().catch(() => {}); }
+{ const s = document.createElement('script'); s.type = 'importmap'; s.textContent = JSON.stringify({ imports: { three: KOK + 'three/three.js' } }); document.head.append(s); }
+</script>
+<script type="module">
+const $ = i => document.getElementById(i), { TEMA, YAPILAR, gorunum, renkler } = await import(KOK + 'veri.js'), { ADAY } = await import(KOK + 'adaylar.js'), { gokCiz } = await import(KOK + 'gok.js'), { gokRengi } = await import(KOK + 'manzara.js');
+const RES = k => KOK + (DEPO ? 'tanitim/' : '') + 'adaylar/' + k + '.jpg', ESKI = Object.keys(TEMA), sayi = n => n.toLocaleString('tr-TR'); Object.assign(TEMA, ADAY);
+const NOT = {
+  karadeniz: 'Geçme kütük duvarlar, çepeçevre sofa ve arduvaz çatı. Yapı, bulut denizinin üstünde ladinli bir yamaca oturur; önünden dere ve taş köprü geçer.',
+  hazar: 'Abşeron kireç taşı, üç gözlü sivri revak, çini kuşak ve dilimli firuze kubbe. Arkada karlı Kafkaslar, önde yapının yansıdığı deniz.',
+  semerkant: 'Çini kaplı taçkapı, içinde altın mukarnas, yüksek kasnakta dilimli kubbe ve baklava örgülü köşe kuleleri. Ufukta öteki kubbeler ve karlı dağlar.',
+  harput: 'İç avlulu taş ulu cami, basamaklı taçkapı nişi ve tuğla örgülü minare. Minare, Harput Ulu Camii’ndeki gibi gerçekten eğridir. Ufukta kale durur.',
+  endulus: 'İki katlı kırmızı beyaz kemerler, sütun ormanı, kiremit sahınlar ve dört köşe minare. Avluda portakal ağaçları, karşıda Roma köprüsü.',
+  medine: 'Beyaz mermer revaklar, yeşil kubbe, kademeli minareler ve açılmış gölgelikler. Hurmalıklar ve arkada dağlar. Mescid-i Nebevî’nin kopyası değil, ondan esinlenen bir yorumdur.',
+  kapadokya: 'Tüf taşından oyma revak, basık kubbe ve yöreye özgü dört sütunlu köşk minare. Çevresinde peribacaları, gökte balonlar.',
+  japon: 'Brüt beton, ahşap kafes perde, sade kubbe ve ışık yarıklı kule. Tırmıklanmış çakıl, gölet, akçaağaç ve sisli bambu korusu.',
+  halic: 'Yapı uygulamadaki selatin camiidir; yeni olan çevresi, sürekli asılı duran mahyası ve Haliç’in karşı yakasındaki siluetler.',
+};
+const VAK = [['sabah', 'Sabah'], ['gunduz', 'Öğle'], ['ikindi', 'İkindi'], ['aksam', 'Akşam'], ['gece', 'Yatsı']], KISA = ['Çeşme', 'Mescit', 'Cami', 'Selatin', 'Külliye'];
+let S = { t: 'karadeniz', i: 3, gok: 'gunduz', acik: false, kar: false, don: false, sev: [] }; try { const e = JSON.parse(localStorage.getItem('kulliye-aday')); if (e && TEMA[e.t]) S = { ...S, ...e, i: 3 }; } catch {}
+const sakla = () => { try { localStorage.setItem('kulliye-aday', JSON.stringify(S)); } catch {} };
+const TIK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.6 4.6L19 7.5"/></svg>';
+const kart = k => `<button data-t="${k}" aria-pressed="false"><img src="${RES(k)}" alt="" loading="lazy"><span>${TEMA[k].ad}</span><i>${TIK}</i></button>`;
+$('yeni').innerHTML = Object.keys(ADAY).map(kart).join(''); $('eski').innerHTML = ESKI.map(kart).join('');
+$('asama').innerHTML = KISA.map((a, i) => `<button data-i="${i}">${a}</button>`).join(''); $('vakit').innerHTML = VAK.map(([k, a]) => `<button data-g="${k}">${a}</button>`).join('');
+let konan = 500, yon = .62, kurulum = null, kirli = true, m = null, saat = 0, hiz = 0; const c = $('c'), sakin = matchMedia('(prefers-reduced-motion:reduce)').matches, P = () => YAPILAR[S.i][1] * 5;
+const yapiAdi = () => S.i === 3 ? TEMA[S.t].yapiAdi || (S.t === 'ortakoy' ? 'Ortaköy Camii' : 'Selatin camii') : YAPILAR[S.i][0];
+function yaz() {
+  const T = gorunum(S.t, S.acik), R = renkler(T); for (const [k, v] of Object.entries(R)) document.documentElement.style.setProperty(k, v); document.documentElement.style.colorScheme = S.acik ? 'light' : 'dark';
+  $('ad').textContent = T.ad; $('yp').textContent = yapiAdi(); $('not').textContent = NOT[S.t] || 'Uygulamadaki hâli, karşılaştırma için.'; $('say').textContent = `${sayi(Math.round(konan))} / ${sayi(P())} vakit`; $('kay').max = P(); $('kay').value = konan;
+  const b = S.sev.includes(S.t); $('kalp').setAttribute('aria-pressed', b); $('kalp').textContent = b ? 'Beğendim' : 'Beğen';
+  for (const q of document.querySelectorAll('[data-t]')) { q.setAttribute('aria-pressed', q.dataset.t === S.t); q.classList.toggle('sev', S.sev.includes(q.dataset.t)); } for (const q of document.querySelectorAll('[data-i]')) q.setAttribute('aria-pressed', +q.dataset.i === S.i); for (const q of document.querySelectorAll('[data-g]')) q.setAttribute('aria-pressed', q.dataset.g === S.gok); for (const q of document.querySelectorAll('[data-h]')) q.setAttribute('aria-pressed', !!S[q.dataset.h]);
+  $('kop').disabled = !S.sev.length; $('sec').textContent = S.sev.length ? 'Seçtiklerin: ' + S.sev.map(k => TEMA[k].ad).join(', ') : 'Beğendiklerini işaretle, listeyi kopyalayıp bana gönder.'; kirli = true;
+}
+function ciz() {
+  const T = gorunum(S.t, S.acik), gen = c.clientWidth > 700, G = T.eser && gokRengi(T.eser);
+  m.ciz(c, T, { i: S.i, konan, yon, gok: S.gok, manzara: !!T.su, ust: gen ? 90 : 62, alt: gen ? 30 : 0, enD: gen ? 2 : 3, kurulum, kar: S.kar ? m.kar.ortuNe() : 0, tane: S.kar, t: saat, arka: (x, w, h, tb) => gokCiz(x, w, h, { gok: S.gok, acik: S.acik, ay: 9, u: S.gok === 'gece' ? .4 : null, deniz: G || !!T.su, ...(tb ? { taban: Math.min(.8, tb + .02) } : {}) }) });
+}
+const kur = () => { kurulum = sakin ? null : 0; if (konan < 1) konan = P(); yaz(); }, tema = t => { S.t = t; sakla(); konan = P(); kur(); };
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.t) { tema(d.t); if (innerWidth < 900) scrollTo({ top: 0, behavior: sakin ? 'auto' : 'smooth' }); } else if (d.i) { S.i = +d.i; konan = P(); kur(); } else if (d.g) { S.gok = d.g; sakla(); yaz(); } else if (d.h) { S[d.h] = !S[d.h]; if (d.h === 'kar') m?.kar.karAc(S.kar, .85); sakla(); yaz(); } else if (b.id === 'kur') { konan = P(); kur(); } else if (b.id === 'kalp') { S.sev = S.sev.includes(S.t) ? S.sev.filter(k => k !== S.t) : [...S.sev, S.t]; sakla(); yaz(); }
+  else if (b.id === 'kop') { const y = 'Beğendiğim temalar: ' + S.sev.map(k => TEMA[k].ad).join(', '); navigator.clipboard.writeText(y).then(() => { b.textContent = 'Kopyalandı'; setTimeout(() => { b.textContent = 'Listeyi kopyala'; }, 1600); }, () => { $('sec').textContent = y; }); } });
+$('kay').oninput = e => { konan = +e.target.value; kurulum = null; yaz(); };
+{ let x = null, h = 0; const s = $('sah'); s.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; x = e.clientX; h = 0; s.setPointerCapture(e.pointerId); }); s.addEventListener('pointermove', e => { if (x === null) return; const d = e.clientX - x; x = e.clientX; h = d; yon -= d * .0085; kirli = true; }); const bit = () => { x = null; if (Math.abs(h) > 2) hiz = -h * .0085; }; s.addEventListener('pointerup', bit); s.addEventListener('pointercancel', () => { x = null; }); s.tabIndex = 0; s.onkeydown = e => { const k = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (k) { yon += k * .12; kirli = true; e.preventDefault(); } }; }
+new ResizeObserver(() => { kirli = true; }).observe($('sah')); yaz();
+const yedek = () => { const g = document.createElement('img'), koy = () => { g.src = RES(S.t); g.alt = TEMA[S.t].ad; }; koy(); c.replaceWith(g); document.addEventListener('click', koy); $('not').after(Object.assign(document.createElement('p'), { textContent: 'Bu tarayıcı üç boyutlu çizimi açamadı, resimler gösteriliyor.' })); };
+try { m = await import(KOK + 'sahne.js'); if (!m.ren) throw 0; } catch (e) { console.error(e); m = null; yedek(); }
+if (m) {
+  if (S.kar) m.kar.karAc(true, .85); m.geriGelince(() => { kirli = true; }); kur(); let son = 0;
+  requestAnimationFrame(function f(t) {
+    requestAnimationFrame(f); const dt = Math.min(.05, (t - son) / 1000 || 0); if (document.hidden) return; const hareket = kurulum !== null || Math.abs(hiz) > .0004 || S.don || kirli; if (!hareket && t - son < 32) return; son = t; if (scrollY > innerHeight) return;
+    if (!sakin) saat += dt; if (kurulum !== null) { kurulum += dt / 3.4; if (kurulum >= 1) kurulum = null; kirli = true; } if (Math.abs(hiz) > .0004) { yon += hiz; hiz *= .94; kirli = true; } if (S.don) { yon += dt * .28; kirli = true; } if (S.kar) { m.kar.karAdim(dt); if (m.kar.ortuNe() < .995) kirli = true; }
+    if (kirli) { kirli = false; ciz(); } else if (TEMA[S.t].su || S.kar) m.kare(saat, c);
+  });
+}
+</script></body></html>

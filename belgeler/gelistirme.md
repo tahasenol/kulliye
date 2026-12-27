@@ -10,6 +10,10 @@
 - `yapi.js`: yapıların taşları
 - `camiler.js`: Ortaköy Camii'nin taşları (Ortaköy temasında selatin camiinin yerini alır)
 - `bogaz.js`: o temadaki deniz, karşı kıyı, köprü ve rıhtım
+- `adaylar.js`: önerilen diyar temaları (Karadeniz, Hazar, Semerkant, Harput, Endülüs, Medine, Kapadokya, Japon bahçesi, Haliç); henüz tema listesinde değildir
+- `eserler.js`: o temalarda selatin camiinin yerini alan yapılar
+- `manzara.js`: diyarların ufku, vakte göre renkleri ve yapının önündeki su, ova ya da bulut
+- `cevre.js`: yapının oturduğu set, döşemesi, ağaçları ve fenerleri
 - `kar.js`: yağan kar ve taşların üstündeki örtü
 - `sahne.js`: çizim
 - `mahya.js`: minareler arasındaki ışıklı yazı
@@ -54,6 +58,10 @@ Yeni bir `.js` dosyası eklenince `sw.js` içindeki listeye ve `index.html` öny
 Yayın sırasında `csp.mjs`, `index.html` içindeki güvenlik kuralına (CSP) satır içi betiklerin özetini yazar; sayfa yalnız kendi dosyalarını çalıştırır ve yalnız kuralda yazılı adreslere bağlanır. Uygulama yeni bir adrese bağlanacaksa kuraldaki `connect-src` listesine eklenir.
 
 README görselleri `node tanitim/ekran.cjs` ile yenilenir (Playwright gerekir).
+
+## Diyar temaları (öneri)
+
+Temalar `tanitim/adaylar.html` ile denenir: depo kökünde `python3 -m http.server 8130`, sonra `localhost:8130/tanitim/adaylar.html`. Beğenilen tema `adaylar.js` içinden `veri.js`'teki `TEMA` listesine taşınır; `app.js`'te yapının adı (`yapiAdi`) ve gökyüzü renkleri (`gokRengi`) bağlanır, Ortaköy'e özgü ad ve üçüncü tepe kuralları gözden geçirilir. Kaldırılan temayı kullanan kayıtlar için bir karşılık seçilmelidir.
 
 ## Çevrimiçi yedek
 
