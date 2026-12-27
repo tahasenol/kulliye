@@ -23,7 +23,7 @@ export const TEMA = {
 for (const k of ['karadeniz', 'harput', 'medine', 'japon', 'halic']) TEMA[k].eser = k;
 // Kaldırılan temaların kayıtlarda karşılığı: Taş'ın taşı Haliç'te sürer
 const ESKI = { tas: 'halic', lila: 'halic', mavi: 'ortakoy', pafta: 'cini' };
-export const temaAl = k => Object.hasOwn(TEMA, k) ? k : ESKI[k] || 'halic';
+export const temaAl = k => Object.hasOwn(TEMA, k) ? k : Object.hasOwn(ESKI, k) ? ESKI[k] : 'halic';
 // Temanın koyu ya da açık hâli
 export const gorunum = (k, acik) => ({ ...TEMA[k], ...(acik ? TEMA[k].a : {}), acik: !!acik });
 const kar = (a, b, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - p) + parseInt(b.slice(i, i + 2), 16) * p).toString(16).padStart(2, '0')).join('');

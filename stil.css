@@ -147,3 +147,6 @@ dialog{border:1px solid var(--kenar);background:var(--pen);color:var(--ink);bord
 @media(max-height:640px){.kit{padding:10px 14px}.kit b{font-size:19px}.tepBas h1{font-size:28px}}@media(prefers-reduced-motion:reduce){#tepeD section,#tepeD[open]{transition:none;animation:none}}
 /* Geçici yer */
 #gecKutu{margin:14px 0}#gecKutu[hidden]{display:none}#gecKutu h3{font-size:15px;font-weight:600;margin:0 0 10px}#gecSec{grid-template-columns:repeat(5,minmax(0,1fr))}#gecSec button{padding:0;font-size:14px}#gecNot{margin:10px 0 12px}
+@media(max-height:480px){#tesIpucu{display:none}}
+#temalar{max-height:calc(var(--boy,100svh) - 190px);overflow:auto;overscroll-behavior:contain}
+@media(max-width:380px){#ozetUst span{max-width:104px}}

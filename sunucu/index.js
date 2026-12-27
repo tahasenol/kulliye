@@ -34,6 +34,7 @@ export class Abone extends DurableObject {
     const d = await this.ctx.storage.get('d'); if (!d || !d.olay.length && !d.dene) return this.ctx.storage.deleteAll(); const t = Date.now(), gelen = d.olay.filter(o => o.t <= t), dene = d.dene <= t; if (!gelen.length && !dene) return this.kur(d); if (dene) delete d.dene; d.olay = d.olay.filter(o => o.t > t);
     let m = null; for (const o of gelen) if (t - o.t < GEC && !d.kil.includes(o.k + o.v[0].replace('c', 'o'))) m = o.v === 'h' ? { b: `İmsaka ${o.dk} dakika`, y: `Sahur vakti. İmsak ${o.s}.`, e: 'vakit' } : o.dk ? { b: `${AD[o.v][1]} çıkmasına ${o.dk === 60 ? '1 saat' : o.dk + ' dakika'}`, y: 'Kıldıysan işaretle, taşı yerine konsun.', e: 'vakit' } : { b: `${AD[o.v][0]} vakti girdi`, y: o.s, e: 'vakit' };
     if (dene) m ??= { b: 'Deneme bildirimi', y: 'Vakitlerde de böyle haber verir.', e: 'deneme' }; if (!m && !d.olay.length) m = { b: 'Hatırlatmalar bitti', y: 'Yeni vakitler için uygulamayı bir kez aç.', e: 'vakit' };
+    else if (m && gelen.length && !d.olay.length) m.y += ' Bu son hatırlatmaydı, sürmesi için uygulamayı bir kez aç.';
     if (m) { const r = await gonder(d.sub, m, await this.env.ABONE.get(this.env.ABONE.idFromName('vapid')).anahtar(), 1800); if (r.status === 404 || r.status === 410) return this.sil(); if (r.status >= 500 || r.status === 429) throw Error('push ' + r.status); if (!r.ok) console.log('push', r.status, (await r.text()).slice(0, 200)); }
     await this.ctx.storage.put('d', d); await this.kur(d);
   }
