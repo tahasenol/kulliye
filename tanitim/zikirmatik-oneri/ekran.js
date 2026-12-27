@@ -5,7 +5,7 @@ import { ses, sesAcik } from './ses.js';
 import { oku, artir, soz } from './sayac.js';
 const $ = i => document.getElementById(i), azH = matchMedia('(prefers-reduced-motion:reduce)'), R = gorunum('halic', false), ZIKIR = ['Sübhanallah', 'Elhamdülillah', 'Allahu ekber'];
 for (const [a, b] of Object.entries(renkler(R))) $('tel').style.setProperty(a, b);
-const D = { tip: 'usta', ekran: 'zik', mod: 'tesbihat', renk: { carsi: 'cini', gece: 'lacivert' }, tes: { tur: 'ip', model: 'tas', sessiz: false } }, titret = q => navigator.vibrate?.(q), cal = (ad, o) => { if (!D.tes.sessiz) ses(ad, o); };
+const D = { tip: 'usta', ekran: 'zik', mod: 'tesbihat', renk: { usta: 'tas', carsi: 'cini', gece: 'lacivert' }, tes: { tur: 'ip', model: 'tas', sessiz: false } }, titret = q => navigator.vibrate?.(q), cal = (ad, o) => { if (!D.tes.sessiz) ses(ad, o); };
 const tes = tesbihat({ ayar: () => D.tes, sakla() {}, bitti() {}, genel: a => { if (a) sesAcik(true); return true; } });
 let Z = null, n = 12, ser = 146, iz = [], ist = 0, sonA = 0, yip = 0, gic = 0, adT = 0, yan = 0, kes = 3, ort = 16, vurA = 0; const P = new Map();
 
@@ -54,21 +54,27 @@ function adim(t) {
   if (H.tut && H.ger > .35 && t > gic) { gic = t + 300 - 180 * Math.min(1, H.ger) + Math.random() * 60; cal('gicir', { g: .15 + .4 * H.ger, h: .55 + .4 * H.ger }); titret(4); }
   if (H.tut && H.ger > .85) { yip += sn; H.wz += (Math.random() - .5) * 1.6; if (yip > .42) { yip = 0; for (const p of P.values()) p.bitti = true; Z.dusur(Math.sign(H.tut.dx)); cal('cit', { g: 1.1 }); titret([20, 20, 45]); artir('dusur'); onizle = null; satir(true); yaz(); } } else yip = Math.max(0, yip - sn);
   const sur = Z.ilerle(sn, { vur(h) { if (t - vurA < 45) return; vurA = t; cal('plas', { g: Math.min(1, .12 + h / 6), h: .85 + Math.random() * .3 }); titret(Math.min(20, 3 + h * 3)); if (h > 2.6) { Z.goster(Math.floor(Math.random() * 99999), 3); setTimeout(() => { yaz(); kare(); }, 90); } }, oturdu() { cal('cit', { g: .8, h: 1.15 }); titret(18); yaz(); } });
-  $('zikKop').hidden = H.hal !== 'dus'; Z.ciz($('zikTuval'), D.tip, D.tip === 'usta' ? D.tes.model : D.renk[D.tip], sur ? kes : 3); if (sur) kare();
+  $('zikKop').hidden = H.hal !== 'dus'; $('tel').classList.toggle('dustu', H.hal === 'dus'); Z.ciz($('zikTuval'), D.tip, D.renk[D.tip], sur ? kes : 3); if (sur) kare();
 }
 
 /* ---------- ekran ve seçimler ---------- */
-$('tesTur').insertAdjacentHTML('beforeend', '<button data-k="zik">Zikirmatik</button>'); const tesTur = $('tesTur').onclick, tesModel = $('tesModel').onclick;
+$('tesTur').insertAdjacentHTML('beforeend', '<button data-k="zik">Zikirmatik</button>'); const tesTur = $('tesTur').onclick, don = () => { if (Z && !azH.matches) { Z.H.wy += 6; Z.H.wx -= 1.5; } };
 $('tesTur').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k) return; onizle = null; if (k === 'zik') { D.ekran = 'zik'; cal('sekme', { dokunus: true }); } else { D.ekran = 'tes'; $('tesAlan').hidden = $('tesAltT').hidden = false; tesTur(e); } kur(); };
-$('tesModel').onclick = e => { tesModel(e); if (D.ekran === 'zik') { if (Z && !azH.matches) { Z.H.wy += 5; Z.H.wx -= 1.5; } kur(); } };
+/* İp ve Halka'da altı tespih, Zikirmatik'te üç model; modelin üç yüzü alanın sağ üstünde */
 function kur() {
-  const z = D.ekran === 'zik', renkli = z && D.tip !== 'usta'; $('zikAlan').hidden = $('zikAltT').hidden = !z; $('tesAlan').hidden = $('tesAltT').hidden = z; (z ? $('zikAltT') : $('tesAltT')).prepend($('tesSes')); $('tesModel').hidden = renkli; $('zikRenk').hidden = !renkli;
-  for (const b of $('tesTur').children) b.setAttribute('aria-pressed', z ? b.dataset.k === 'zik' : b.dataset.k === D.tes.tur); for (const b of $('tipler').children) b.setAttribute('aria-pressed', z && b.dataset.k === D.tip); $('tel').classList.toggle('halkaE', !z && D.tes.tur === 'halka');
-  if (renkli && Z) renkCiz(); modYaz(); satir(); yaz(); kare(); if (!z) tes.ciz(R);
+  const z = D.ekran === 'zik'; if (!z) $('tel').classList.remove('dustu'); for (const i of ['zikAlan', 'zikAltT', 'zikModel', 'zikTema']) $(i).hidden = !z; for (const i of ['tesAlan', 'tesAltT', 'tesModel']) $(i).hidden = z; (z ? $('zikAltT') : $('tesAltT')).prepend($('tesSes'));
+  for (const b of $('tesTur').children) b.setAttribute('aria-pressed', z ? b.dataset.k === 'zik' : b.dataset.k === D.tes.tur); $('tel').classList.toggle('halkaE', !z && D.tes.tur === 'halka');
+  if (z && Z) secim(); modYaz(); satir(); yaz(); kare(); if (!z) tes.ciz(R);
 }
-function renkCiz() { const l = Object.entries(Z.RENK); if (!$('zikRenk').children.length) { $('zikRenk').innerHTML = l.map(([k, [a]]) => `<button role="radio" data-m="${k}"><canvas></canvas>${a}</button>`).join(''); $('zikRenk').onclick = e => { const m = e.target.closest('button')?.dataset.m; if (!m) return; D.renk[D.tip] = m; cal('sekme', { dokunus: true }); if (!azH.matches) { Z.H.wy += 5; Z.H.wx -= 1.5; } renkCiz(); kare(); }; } for (const b of $('zikRenk').children) { b.setAttribute('aria-checked', b.dataset.m === D.renk[D.tip]); const c = b.firstChild; if (c.dataset.t !== D.tip) { c.dataset.t = D.tip; Z.ornek(c, D.tip, b.dataset.m); } } }
-$('tipler').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k) return; D.tip = k; D.ekran = 'zik'; onizle = null; cal('sekme', { dokunus: true }); isikAc = k === 'gece' ? 1 : 0; if (Z) { if (Z.H.hal) { Z.H.hal = Z.H.D = null; } Z.H.isikH = isikAc; if (!azH.matches) { Z.H.wy += 7; Z.H.vz += .8; } } kur(); };
+function secim() {
+  if (!$('zikModel').children.length) $('zikModel').innerHTML = Object.entries(Z.TIP).map(([k, t]) => `<button role="radio" data-k="${k}"><canvas></canvas>${t.ad}</button>`).join(''); for (const b of $('zikModel').children) b.setAttribute('aria-checked', b.dataset.k === D.tip);
+  $('zikTema').innerHTML = Object.entries(Z.TIP[D.tip].tema).map(([k, [ad, r]]) => `<button role="radio" data-k="${k}" aria-label="${ad}" aria-checked="${k === D.renk[D.tip]}"><i style="background-color:${r}"></i></button>`).join(''); ornekler();
+}
+/* Küçük örnekler ana çizimden sonra, birer birer; yalnız değişen yeniden çizilir */
+let ornT = 0; function ornekler() { clearTimeout(ornT); const b = [...$('zikModel').children].find(b => b.firstChild.dataset.t !== D.renk[b.dataset.k]); if (b) ornT = setTimeout(() => { if (D.ekran !== 'zik') return; if (!P.size) { b.firstChild.dataset.t = D.renk[b.dataset.k]; Z.ornek(b.firstChild, b.dataset.k, D.renk[b.dataset.k]); kare(); } ornekler(); }, 120); }
+$('zikModel').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k || k === D.tip) return; D.tip = k; onizle = null; cal('sekme', { dokunus: true }); isikAc = k === 'gece' ? 1 : 0; Z.H.hal = Z.H.D = null; Z.H.isikH = isikAc; don(); kur(); };
+$('zikTema').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k) return; D.renk[D.tip] = k; cal('sekme', { dokunus: true }); don(); secim(); kare(); };
 $('dene').onclick = e => { const b = e.target.closest('button'); if (!b) return; onizle = b.dataset.n.split(',').map(Number); satir(true); if (innerWidth < 900) $('tel').scrollIntoView({ behavior: azH.matches ? 'auto' : 'smooth' }); };
-kur(); tes.ciz(R);
+kur();
 Promise.all([import('./zikirmatik.js'), document.fonts.load('700 40px "Inter Tight"', 'KÜLLİYEŞ')]).then(([m]) => { if (!window.WebGLRenderingContext) throw 0; Z = m; new ResizeObserver(kare).observe(A); kur(); A.classList.add('hazir'); window.__Z = m; }).catch(e => { console.error(e); $('zikYok').hidden = false; });
 document.addEventListener('visibilitychange', () => { sonA = 0; kare(); });
