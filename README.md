@@ -16,7 +16,7 @@ Kıldığın her vaktin üç boyutlu bir yapıya taş eklediği namaz takibi: bi
 - **Yükselen yapı:** çeşme, mescit, cami, selatin camii ve külliye taş taş kurulur; yedi tema vardır.
 - **Vakitler:** Diyanet takviminden gelir, bağlantı yoksa cihazda hesaplanır. Amerika başta, Diyanet’in takvim verdiği bütün ülkelerden şehir seçilebilir. Kıble, hicri takvim ve dinî günler de içindedir.
 - **Seri ve hedefler:** takvim, haftalık hedefler, kaza borcu, mühürler ve yıl panosu.
-- **Kaldığın yerden:** önceden düzenli kılan kişi başladığı günü yazar; takvim, seri ve yapı oradan sürer.
+- **Yıllardır kılana:** yapı ve seri yine ilk taştan başlar, kaç yıldır kıldığı ilk tepenin kitabesinde yazar. İsteyen başladığı günü seçip takvimi, seriyi ve yapıyı oradan sürdürür.
 - **Tesbihat:** parmakla çekilen üç boyutlu tespihler ve basılan zikirmatikler.
 - **Hatırlatma:** isteğe bağlı bildirimler ve Claude uygulaması için ana ekran widget'ı.
 

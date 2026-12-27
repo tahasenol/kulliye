@@ -48,7 +48,9 @@
 
 Ortaköy temasında yapı Boğaz kıyısında bir rıhtıma oturur; arkada köprü ve karşı kıyı, önde yapının yansıdığı deniz vardır. Kışın bütün temalarda kar yağar (Ayarlar'dan her zaman ya da hiç), taşların üstünde birikir, parmağa ve aşağı çekişe tepki verir. Yarım dakika dokunulmazsa ikisi de durur.
 
-Önceden düzenli kılan kişi başladığı günü yazar; takvim o günden dolar, seri ve yapı oradan sürer. Vaktinde ve cemaatle kılmayı ölçen mühürler yine uygulamadaki günlerden kazanılır.
+Karşılamada “Beş vakti düzenli kılıyorum” diyen kişi de çeşmenin ilk taşından başlar. Kaç yıldır kıldığını yazarsa başladığı yıl `ilkYil` alanında durur; bu yalnız ilk tepenin kitabesinde görünür, seriyi, takvimi ve yapıyı değiştirmez. Haftalık hedefleri yüksek açılır ve “Geciktirmeden vakit” hedefi eklenir (`hedef.erken`; bu alanı olmayan eski kayıtlarda satır çıkmaz).
+
+İsteyen takvimi geçmişten doldurur (en erken 2000): takvim başladığı günden dolar, seri ve yapı oradan sürer. Vaktinde ve cemaatle kılmayı ölçen mühürler yine uygulamadaki günlerden kazanılır.
 
 `three/three.js`, three.js'in yalnız kullanılan parçalarından derlenir. Yeni bir parça gerekirse `three/giris.js` listesine eklenir ve `three@0.188.0` ile `esbuild` kurulu bir klasörde yeniden üretilir: `npx esbuild giris.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.js`.
 
