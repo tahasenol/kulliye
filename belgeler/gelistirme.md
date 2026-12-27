@@ -58,6 +58,8 @@ Yayın sırasında `csp.mjs`, `index.html` içindeki güvenlik kuralına (CSP) s
 
 README görselleri `node tanitim/ekran.cjs` ile yenilenir (Playwright gerekir).
 
+Mağaza görselleri `tanitim/magaza/` altındadır (on kare 1320×2868, ayrıca afiş, paylaşım, kare ve hikâye). Sırayla `ekran.cjs` telefon ekranlarını, `cek.cjs` kareleri çeker, `birlestir.py` tek görsel, PDF ve ZIP hazırlar.
+
 ## Temalar
 
 Çinili, Ortaköy, Karadeniz, Harput, Medine, Japon bahçesi ve Haliç. Hepsi `veri.js`'teki `TEMA` listesindedir ve gökyüzüyle birlikte vakte uyar (`gok.js`, `DIYAR`). Çinili dışındakilerin manzarası yapı döndükçe çepeçevre döner. Kaldırılan temaların kayıtları `temaAl` ile karşılığına geçer: taş ve lila Haliç'e, bebek mavisi Ortaköy'e, pafta Çinili'ye.

@@ -1,0 +1,8 @@
+// NODE_PATH=$(npm root -g) node tanitim/magaza/cek.cjs <ekran klasörü> <çıktı klasörü> [kare,kare] ; D=1 deneme çözünürlüğü
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), KOK = path.resolve(__dirname, '../..'), [EK, CIK, TEK] = process.argv.slice(2);
+const TIP = { html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2', png: 'image/png', avif: 'image/avif' };
+const s = http.createServer((q, r) => { const y = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = y.startsWith('/ek/') ? path.join(EK, path.basename(y)) : path.join(KOK, y); if (!fs.existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { 'content-type': TIP[f.split('.').pop()] || 'application/octet-stream' }).end(fs.readFileSync(f)); }).listen(0, async () => {
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-lcd-text', '--force-color-profile=srgb'] }), L = (TEK || '1,2,3,4,5,6,7,8,9,10,afis,paylas,kare,hikaye').split(',');
+  while (L.length) await Promise.all(L.splice(0, 3).map(async n => { const p = await b.newPage({ viewport: { width: 1300, height: 2000 }, deviceScaleFactor: +n ? +process.env.D || 3 : 1 }); p.on('pageerror', e => console.log(n, e.message)); await p.goto(`http://localhost:${s.address().port}/tanitim/magaza/magaza.html`); await p.waitForFunction(() => window.hazir, null, { timeout: 60000 }); await p.evaluate(n => kur(n), n); await (await p.$('#kare')).screenshot({ path: path.join(CIK, `${n}.png`) }); await p.close(); }));
+  await b.close(); s.close();
+});
