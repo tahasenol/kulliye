@@ -4,8 +4,8 @@ import { renkler } from './veri.js';
 const $ = i => document.getElementById(i), sin = (x, m) => Math.max(-m, Math.min(m, x)), azH = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const TUR = { ip: 'İp', halka: 'Halka' }, MODEL = { tas: 'Taş', oltu: 'Oltu', kehribar: 'Kehribar', akik: 'Akik', zeytin: 'Zeytin', katalin: 'Katalin' };
 const ZIKIR = ['Sübhanallah', 'Elhamdülillah', 'Allahu ekber'], PER = { ip: 104, halka: 74 }, ALISMA = 8, SAAT = 36e5, LIF = [.1, .24, .38, .52, .64, .76, .87, .95]; // PER: bir tane için parmağın ineceği yol; LIF: ip yıprandıkça tek tek kopan lifler
-/* ayar(): { tur, model, sessiz } nesnesi; sakla(): ayarı yazar; bitti(): doksan dokuz dolunca; genel(a): uygulamanın bütün seslerini okur, a true ise açar */
-export function tesbihat({ ayar, sakla, bitti, genel }) {
+/* ayar(): { tur, model, sessiz } nesnesi; sakla(): ayarı yazar; bitti(): doksan dokuz dolunca; dagildi(): ip kopunca; genel(a): uygulamanın bütün seslerini okur, a true ise açar */
+export function tesbihat({ ayar, sakla, bitti, genel, dagildi }) {
   const ses = (ad, o) => { if (!ayar().sessiz) calS(ad, o); };
   /* Sayı namaz kayıtlarından ayrı durur: n sayılan, z son çekiş, c bugüne kadarki çekiş (öneri alışınca kalkar) */
   const S = { n: 0, z: 0, c: 0 }; try { const o = JSON.parse(localStorage.getItem('kulliye-tesbih')); for (const k in S) if (Number.isFinite(o?.[k]) && o[k] > 0) S[k] = Math.floor(o[k]); S.n = Math.min(99, S.n); } catch {}
@@ -44,7 +44,7 @@ export function tesbihat({ ayar, sakla, bitti, genel }) {
   }
   const vurus = (g, h) => { const t = performance.now(); if (ayar().sessiz || t - vurA < 26) return; vurA = t; taneSesi(ayar().model, { g }); };
   function kopar() {
-    const r = A.getBoundingClientRect(), { tur, model } = ayar(); G.kopar(tur, p, model, F, r.width, r.height); ses('kop', { g: 1.1 }); navigator.vibrate?.([30, 20, 60]); tut = null; yer = null; lif = titre = doruk = 0; Object.assign(F, { bx: 0, bv: 0, carp: 0, cv: 0, sx: 0, sv: 0, dv: 0, ger: 0, gv: 0, yip: 0, ki: null }); vurA = performance.now(); yazKop(); kare();
+    const r = A.getBoundingClientRect(), { tur, model } = ayar(); G.kopar(tur, p, model, F, r.width, r.height); ses('kop', { g: 1.1 }); navigator.vibrate?.([30, 20, 60]); tut = null; yer = null; lif = titre = doruk = 0; Object.assign(F, { bx: 0, bv: 0, carp: 0, cv: 0, sx: 0, sv: 0, dv: 0, ger: 0, gv: 0, yip: 0, ki: null }); vurA = performance.now(); yazKop(); dagildi?.(); kare();
   }
   const diz = () => { if (G.KOP.hal !== 'dagil' || G.KOP.K.t < .6 || G.KOP.K.hizli) return; ses('acik', { dokunus: true, g: .7 }); G.topla(); yazKop(); kare(); };
   function kopAdim(sn) {
@@ -88,12 +88,12 @@ export function tesbihat({ ayar, sakla, bitti, genel }) {
   const sesYaz = () => { const k = ayar().sessiz || !genel(), b = $('tesSes'); b.classList.toggle('kapali', k); b.setAttribute('aria-label', k ? 'Tespih sesini aç' : 'Tespihi sessize al'); };
   $('tesSes').onclick = () => { const ac = ayar().sessiz || !genel(); ayar().sessiz = !ac; if (ac) genel(true); sakla(); sesYaz(); if (ac) taneSesi(ayar().model, { dokunus: true }); };
   /* Üstteki örnek taneler bir kez, sırayla çizilir; hareketi bölmesin diye parmak kalkınca */
-  function ornekler() { const l = [...$('tesModel').querySelectorAll('canvas')].filter(c => !c.dataset.cizildi); (function f() { if (!l.length || !acik()) return; if (tut || kos) return setTimeout(f, 200); const c = l.shift(); G.ciz(c, 'tek', 0, c.parentNode.dataset.m); c.dataset.cizildi = 1; setTimeout(f, 30); })(); }
+  function ornekler() { const l = [...$('tesModel').querySelectorAll('canvas')].filter(c => !c.dataset.cizildi); (function f() { if (!l.length || !acik() || !l[0].clientWidth) return; if (tut || kos) return setTimeout(f, 200); const c = l.shift(); G.ciz(c, 'tek', 0, c.parentNode.dataset.m); c.dataset.cizildi = 1; setTimeout(f, 30); })(); }
   const yukle = () => iste ??= import('./tesbih.js').then(m => { if (!m.ren) throw 0; G = m; m.renk(R.acik ? '#9c968a' : '#3a3a40'); m.ren.domElement.addEventListener('webglcontextrestored', () => { for (const c of $('tesModel').querySelectorAll('canvas')) delete c.dataset.cizildi; kare(); ornekler(); }); new ResizeObserver(kare).observe(A); }).catch(() => { $('tesYok').hidden = false; });
   /* Biten tesbihat on dakika, yarım kalan üç saat sonra baştan başlar */
   const tazele = () => { const g = Date.now() - S.z; if (n && (g > 3 * SAAT || n >= 99 && g > SAAT / 6)) { iz = []; sifirla(); } }; document.addEventListener('visibilitychange', () => { if (!document.hidden && acik()) { tazele(); kare(); } });
   return {
     bastan() { iz = []; sifirla(); }, gir: tazele, isit(r) { R ||= r; return yukle().then(() => !acik() && G?.isit(ayar().tur, ayar().model)); },
-    ciz(r) { R = r; const z = renkler(r); A.style.setProperty('--tgok', r.acik ? '#fff9' : r.bg === '#000000' ? '#16202e' : z['--cell']); isaretle(); sesYaz(); taneHazirla(); yaz(); if (G) G.renk(r.acik ? '#9c968a' : '#3a3a40'); yukle().then(() => { if (!G) return; A.classList.add('hazir'); kare(); requestAnimationFrame(() => requestAnimationFrame(ornekler)); }); },
+    ciz(r, gorun = true) { R = r; const z = renkler(r); A.style.setProperty('--tgok', r.acik ? '#fff9' : r.bg === '#000000' ? '#16202e' : z['--cell']); isaretle(); sesYaz(); taneHazirla(); yaz(); if (!gorun) return; if (G) G.renk(r.acik ? '#9c968a' : '#3a3a40'); yukle().then(() => { if (!G) return; A.classList.add('hazir'); kare(); requestAnimationFrame(() => requestAnimationFrame(ornekler)); }); },
   };
 }

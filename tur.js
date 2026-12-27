@@ -10,7 +10,7 @@ const ADIM = [
   { s: 'bugun', a: ['#vakitSat'], b: '#kibleBtn', ad: 'Vakitler ve kıble', y: 'Bu satır kendi akar, parmağınla iki yana da çekersin. Dokununca bütün vakitler, kerahat ve dinî günler açılır. Pusula simgesi kıbleyi gösterir.', im: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17M15.500 8.500l-2 5-5 2 2-5z' },
   { s: 'seri', a: ['.tbas', '#takvim'], b: nav('seri'), ad: 'Serin ve takvimin', y: 'Bir güne dokunup geçmişi düzeltebilirsin. Ay ve Yıl’ın yanındaki düğme takvimin temasını değiştirir.' },
   { s: 'hedef', a: ['#hSec'], b: nav('hedef'), ad: 'Hedefler, kaza, mühürler', y: 'Haftalık hedefini ayarla, kendi hedefini yaz, kaza borcunu takip et. Kazandığın mühürler de burada.' },
-  { s: 'tesbih', a: ['#tesModel', '#tesAlan'], b: nav('tesbih'), cek: true, alt: true, ad: 'Namaz sonrası tesbihat', y: 'Tespihi aşağı kaydırarak çek. Görünümünü ve modelini yukarıdan seçersin.' },
+  { s: 'tesbih', a: ['#tesModel:not([hidden]),#zikModel:not([hidden])', '#tesAlan:not([hidden]),#zikAlan:not([hidden])'], b: nav('tesbih'), cek: true, alt: true, ad: 'Namaz sonrası tesbihat', y: 'Tespihi aşağı kaydırarak çek ya da zikirmatiğe bas. Görünümünü ve modelini yukarıdan seçersin.' },
   { s: 'ayar', a: ['#yedekKutu'], b: nav('ayar'), ad: 'Yedeğini aç', y: 'Kayıtların bu telefonda durur. Yedeği açıp kodunu saklarsan uygulama silinse de hepsi geri gelir.' }
 ];
 const BOS = [0, 0, 0, 0], az = () => matchMedia('(prefers-reduced-motion:reduce)').matches, kis = (x, a, b) => Math.max(a, Math.min(b, x)), OK = 58, yv = x => Math.round(x * 10) / 10;

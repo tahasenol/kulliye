@@ -10,6 +10,11 @@ const ney = l => (t, g) => {
   }, 0);
 };
 const TARIF = {
+  // zikirmatik: bas, kalk tuşun inişi ve kalkışı; cit kayışın delikten kurtulması; plas gövdenin yere vurması
+  bas: [.05, .5, (t, g) => 1.5 * g(5200) * Math.exp(-t * 620) + .5 * vur(t, 2350, 190) + .55 * vur(t, 1180, 150) + .5 * vur(t, 330, 95)],
+  kalk: [.04, .24, (t, g) => 1.1 * g(6400) * Math.exp(-t * 760) + .5 * vur(t, 2900, 260) + .3 * vur(t, 1500, 210)],
+  cit: [.16, .7, (t, g) => 2.2 * g(4200) * Math.exp(-t * 240) + .7 * vur(t, 520, 42, 1.4, 90) + .4 * vur(t, 1240, 80)],
+  plas: [.1, .62, (t, g) => 1.2 * g(3000) * Math.exp(-t * 330) + .7 * vur(t, 610, 62) + .5 * vur(t, 1370, 88) + .3 * vur(t, 2240, 120)],
   // vakit girince, uygulama açıkken
   ney: [3.3, .42, ney([[0, .95, 293.7], [.72, .75, 322.6], [1.25, .8, 349.2], [1.82, 1.45, 293.7]])],
   kudum: [1.9, .5, (t, g) => [[0, 0], [.5, 1], [.75, 1], [1, 0], [1.02, 1]].reduce((s, [b, k]) => t < b ? s : s + (k ? .5 * vur(t - b, 262, 17, .5) + .22 * vur(t - b, 430, 26) + .5 * g(1500) * Math.exp(-(t - b) * 120) : vur(t - b, 148, 7.5, .8) + .4 * vur(t - b, 236, 11) + .5 * g(700) * Math.exp(-(t - b) * 70)), 0)],
@@ -82,5 +87,5 @@ if (typeof document !== 'undefined') {
   let sonU = 0; const dokun = () => { const t = performance.now(); if (x?.state === 'running' && t - sonU < 3000) return; sonU = t; x?.state === 'running' ? yokla() : uyan(); };
   for (const n of ['touchend', 'pointerup', 'click', 'keydown']) document.addEventListener(n, dokun, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { if (!x) return; if (document.hidden) { clearTimeout(bakis); x.suspend().catch(() => {}); } else if (acik) uyan(); });
-  const l = ['tik', 'tas', 'tok', 'muhur', 'sekme', 'geri', 'acik', 'kapali', 'tamam', 'gum', 'lif', 'gicir', 'kop'], f = () => { const a = l.shift(); if (!a) return; ornek(a); setTimeout(f, 30); }; f();
+  const l = ['tik', 'tas', 'tok', 'muhur', 'sekme', 'geri', 'acik', 'kapali', 'tamam', 'gum', 'lif', 'gicir', 'kop', 'bas', 'kalk', 'cit', 'plas'], f = () => { const a = l.shift(); if (!a) return; ornek(a); setTimeout(f, 30); }; f();
 }

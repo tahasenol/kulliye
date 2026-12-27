@@ -26,6 +26,9 @@
 - `pano.js`: yıl panosu
 - `takvimtema.js`: Seri takviminin temaları
 - `tesbihat.js`: tesbihat ekranı ve sayımı
+- `zikirekran.js`: aynı ekranda zikirmatiğin sayımı, dokunuşları ve model seçimi; ekranı `app.js` buradan açar
+- `zikirmatik.js`: üç boyutlu zikirmatik (gövde, tuş, ekran, kayış, düşme)
+- `sayac.js`: kaç kere dağıttın, düşürdün cümleleri
 - `tesbih.js`: üç boyutlu tespihler, ipin gerilmesi
 - `kopma.js`: ip kopunca tanelerin ve ipin hareketi
 - `takvim.js`: hicri takvim, dinî günler, kerahat ve kıble hesabı
@@ -64,6 +67,10 @@ Mağaza görselleri `tanitim/magaza/` altındadır (on kare 1320×2868, ayrıca 
 ## Tespihin gerilmesi ve kopması
 
 Yana çekilen ip uzar (`tesbihat.js`, `hedefGer` ve `ger`): tanelerin arası açılır, ip incelir. Gerginlik yarıyı geçince ip yıpranmaya başlar; sonuna kadar çekilip yaklaşık bir saniye tutulunca ya da art arda sert çekilince kopar, bırakınca toparlanır. Taneler ekranın içinde dağılır, parmakla itilir, dokununca yeniden dizilir. Sayı değişmez. Hareketi azalt ayarı açıksa ip gerilmez ve kopmaz.
+
+## Zikirmatik
+
+Üç model (Usta işi, Çarşı işi, Gece) ve her birinin üç yüzü `zikirekran.js` içindeki `ZIK` listesindedir; biçimleri `zikirmatik.js`, `TIP`. Tespihin çizicisini, ışığını ve malzemelerini kullanır, ayrı bir WebGL bağlamı açmaz. Seçimler ve dağıtma/düşürme sayıları kayıtta `tes.zik` altındadır, yedeğe girer; sayılan zikir `kulliye-zikir` anahtarında telefonda kalır. Yana sonuna kadar çekilip tutulunca kayıştan kurtulup düşer, dokununca takılır, sayı değişmez. Sayaç cümleleri ipe ve kayışa şaka yapar; zikre ve kişiye değil.
 
 ## Temalar
 

@@ -17,7 +17,7 @@ Kıldığın her vaktin üç boyutlu bir yapıya taş eklediği namaz takibi: bi
 - **Vakitler:** Diyanet takviminden gelir, bağlantı yoksa cihazda hesaplanır. Kıble, hicri takvim ve dinî günler de içindedir.
 - **Seri ve hedefler:** takvim, haftalık hedefler, kaza borcu, mühürler ve yıl panosu.
 - **Kaldığın yerden:** önceden düzenli kılan kişi başladığı günü yazar; takvim, seri ve yapı oradan sürer.
-- **Tesbihat:** parmakla çekilen üç boyutlu tespihler.
+- **Tesbihat:** parmakla çekilen üç boyutlu tespihler ve basılan zikirmatikler.
 - **Hatırlatma:** isteğe bağlı bildirimler ve Claude uygulaması için ana ekran widget'ı.
 
 ## Gizlilik

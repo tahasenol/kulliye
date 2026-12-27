@@ -1,14 +1,14 @@
-// Zikirmatik: üç boyutlu gövde, basılan düğme, kristal ekran, kayış ve düşme. Tespihin çizicisini, ışığını ve malzemelerini kullanır (tesbih.js).
+// Zikirmatik çizimi: üç boyutlu gövde, basılan düğme, kristal ekran, kayış ve düşme. Tespihin çizicisini, ışığını ve malzemelerini kullanır (tesbih.js).
 import * as THREE from 'three';
 import { ren, sah as tesSah, malzeme, MODEL, GY, U } from './tesbih.js';
+import { ZIK } from './zikirekran.js';
 const T = Math.PI * 2, C = c => new THREE.Color(c), kis = (x, a = 0, z = 1) => Math.max(a, Math.min(z, x)), V3 = (x, y, z) => new THREE.Vector3(x, y, z), yum = (a, b, x) => { x = kis((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
-/* ---------- üç prototip. dug: ana düğme, yan: küçük düğmeler [x, y, yarıçap, görev] ---------- */
-/* tema: her modelin üç yüzü; ustada tespih malzemesi, ötekilerde plastiğin rengi */
+/* ---------- üç model. dug: ana düğme, yan: küçük düğmeler [x, y, yarıçap, görev] ---------- */
 export const TIP = {
-  usta: { ad: 'Usta işi', dug: [0, -.262, .122], yan: [[.262, -.112, .042, 'sifir']], ekran: [0, .262, .31, .098], yaw: -.13, tema: { tas: ['Taş', '#dcc496'], oltu: ['Oltu', '#17171a'], kehribar: ['Kehribar', '#d9820f'] } },
-  carsi: { ad: 'Çarşı işi', dug: [0, -.27, .13], yan: [[.247, -.15, .046, 'sifir']], ekran: [0, .262, .31, .098], yaw: -.17, tema: { cini: ['Çini', '#0fb3aa'], nar: ['Nar', '#b3121c'], lacivert: ['Lacivert', '#1234a8'] } },
-  gece: { ad: 'Gece', isik: true, dug: [0, -.27, .122], yan: [[-.262, -.06, .046, 'sifir'], [.262, -.06, .046, 'isik']], ekran: [0, .255, .298, .112], yaw: -.36, tema: { lacivert: ['Lacivert', '#1234a8'], cini: ['Çini', '#0fb3aa'], turuncu: ['Turuncu', '#f07c08'] } },
+  usta: { dug: [0, -.262, .122], yan: [[.262, -.112, .042, 'sifir']], ekran: [0, .262, .31, .098], yaw: -.13 },
+  carsi: { dug: [0, -.27, .13], yan: [[.247, -.15, .046, 'sifir']], ekran: [0, .262, .31, .098], yaw: -.17 },
+  gece: { dug: [0, -.27, .122], yan: [[-.262, -.06, .046, 'sifir'], [.262, -.06, .046, 'isik']], ekran: [0, .255, .298, .112], yaw: -.36 },
 };
 const BX = .37, BY = .225, BR = .13, PY = .243; // ekranın çevresindeki siyah cam
 
@@ -174,7 +174,7 @@ export function ilerle(sn, { vur, oturdu }) {
     for (const [ad, d] of Object.entries(S.dugme)) { const u = d.userData, b = H.basili === ad || simdi < (u.en || 0); u.v += ((b ? 1 : 0) - u.p) * (b ? 5200 : 2900) * dt; u.v *= Math.exp(-dt * (b ? 105 : 46)); u.p += u.v * dt; if (u.p > 1) { u.p = 1; u.v *= -.18; } if (u.p < -.05) { u.p = -.05; u.v *= -.3; } if (Math.abs(u.p) + Math.abs(u.v) * .01 > .002) en = 1; if (b) { const [x, y] = ad === 'say' ? dug : yan.find(q => q[3] === ad), g = ad === 'say' ? 1 : .55; tx += -y * .30 * g; ty += x * .42 * g; fz += -.035 * g; } }
     if (!H.hal) {
       const p = H.tut; let hx = 0, hy = 0, hz = fz, ax = tx, ay = ty, az = 0;
-      if (p) { const ll = 1 + H.ger * .2; hx = Math.tanh(p.dx * 1.15 / .42) * .42 * ll; hy = Math.tanh(p.dy / .3) * .2; ax += kis(-p.dy * .75, -.5, .5); ay += kis(p.dx * .95, -.62, .62); az += kis(-p.dx * p.y * .9 + p.dy * p.x * .9, -.5, .5) - kis(p.dx, -1, 1) * .12; H.ger = kis((Math.abs(p.dx) - .3) / .34, 0, 1.1); } else H.ger *= Math.exp(-dt * 30);
+      if (p) { const ll = 1 + H.ger * .2; hx = Math.tanh(p.dx * 1.15 / .42) * .42 * ll; hy = Math.tanh(p.dy / .3) * .2; ax += kis(-p.dy * .75, -.5, .5); ay += kis(p.dx * .95, -.62, .62); az += kis(-p.dx * p.y * .9 + p.dy * p.x * .9, -.5, .5) - kis(p.dx, -1, 1) * .12; H.ger = kis((Math.abs(p.dx) - .3) / .27, 0, 1.1); } else H.ger *= Math.exp(-dt * 30);
       YS(H, 'x', 'vx', hx, p ? 520 : 420, p ? 34 : 9, dt); YS(H, 'y', 'vy', hy, p ? 520 : 480, p ? 34 : 11, dt); YS(H, 'z', 'vz', hz, 700, 17, dt); YS(H, 'ax', 'wx', ax, p ? 420 : 330, p ? 26 : 9, dt); YS(H, 'ay', 'wy', ay, p ? 420 : 260, p ? 26 : 7, dt); YS(H, 'az', 'wz', az, p ? 420 : 240, p ? 26 : 8, dt);
     } else if (H.hal === 'dus') { if (H.D.uyku < .35) dusAdim(dt, vur); }
     /* tel: gerili şerit, ortasını gövde taşır; bırakılınca dalga uçlara yürür */
@@ -194,11 +194,11 @@ let noktaN = 0; const renkA = C('#000'), sonukN = C('#2a2018'), yananN = C('#ffd
 /* Piksel → sahne: alanın yüksekliğine sığan görüş. en, boy: gövdenin çevresinde bırakılan yer */
 const GEN = 1.36, YUKS = 1.98; let orta = -.05;
 export const olcek = (w, h) => Math.max(GEN / (w / h), YUKS) / h;
-export function yerinde(px, py, w, h) { const o = olcek(w, h), x = (px - w / 2) * o, y = (h / 2 - py) * o + orta, t = TIP[tipNe]; for (const [a, b, q, ad] of [[...t.dug, 'say'], ...t.yan]) if (Math.hypot(x - a * Math.cos(t.yaw) - .15 * Math.sin(t.yaw), y - b) < (ad === 'say' ? q * 1.55 : q * 1.75)) return { x, y, ad }; return { x, y, ad: null }; }
+export function yerinde(px, py, w, h) { const o = olcek(w, h), x = (px - w / 2) * o, y = (h / 2 - py) * o + orta, t = TIP[tipNe]; if (!t) return { x, y, ad: null }; for (const [a, b, q, ad] of [[...t.dug, 'say'], ...t.yan]) if (Math.hypot(x - a * Math.cos(t.yaw) - .15 * Math.sin(t.yaw), y - b) < (ad === 'say' ? q * 1.55 : q * 1.75)) return { x, y, ad }; return { x, y, ad: null }; }
 function hazirla(tip, renk) {
   for (const [k, s] of Object.entries(OT)) s.o.visible = k === tip; const S = kur(tip), usT = tip === 'usta'; S.o.visible = true; kayisS ??= kayisM(false); if (!kayis) { kayis = ag(KAYIS, kayisS, sah, false); kayis.position.z = -.165; } if (usT) kayisD ??= kayisM(true); kayis.material = usT ? kayisD : kayisS; kayis.receiveShadow = true;
-  if (usT) { U.MD.value.set(MODEL[renk].m); S.g.material = usta(renk); if (S.renk !== renk) { const m = MODEL[renk]; S.maden.color.set(m.m); S.taban = C(m.m); S.bil.color.set(m.m); yananN.set(m.m).lerp(C('#ffe9a8'), .12).multiplyScalar(1.7); S.noktaTaze = true; malzeme(renk); kayisD.color.set({ tas: '#7a4a26', oltu: '#3a0f14', kehribar: '#5b3216', akik: '#1d4a46', zeytin: '#5a3a1e', katalin: '#6d1218' }[renk]); } } else { S.plastik.color.set(TIP[tip].tema[renk][1]); S.taban = C(tip === 'gece' ? TIP[tip].tema[renk][1] : '#e9ecef'); } S.renk = renk;
-  E.oran.value = S.oran; E.isik.value = H.isik; return S;
+  if (usT) { U.MD.value.set(MODEL[renk].m); S.g.material = usta(renk); if (S.renk !== renk) { const m = MODEL[renk]; S.maden.color.set(m.m); S.taban = C(m.m); S.bil.color.set(m.m); yananN.set(m.m).lerp(C('#ffe9a8'), .12).multiplyScalar(1.7); S.noktaTaze = true; malzeme(renk); kayisD.color.set({ tas: '#7a4a26', oltu: '#3a0f14', kehribar: '#5b3216', akik: '#1d4a46', zeytin: '#5a3a1e', katalin: '#6d1218' }[renk]); } } else { S.plastik.color.set(ZIK[tip].tema[renk][1]); S.taban = C(tip === 'gece' ? ZIK[tip].tema[renk][1] : '#e9ecef'); } S.renk = renk;
+  for (const m of [S.maden, S.tus, S.bil, S.nokta?.material]) if (m?.envMap) m.envMap = tesSah.environment; E.oran.value = S.oran; E.isik.value = H.isik; return S;
 }
 function cek(c, w, h, k) { const W = Math.round(w * k), Y = Math.round(h * k), e = ren.domElement; if (e.width !== W || e.height !== Y) ren.setSize(W, Y, false); ren.render(sah, kam); if (c.width !== W || c.height !== Y) { c.width = W; c.height = Y; } const x = c.getContext('2d'); x.clearRect(0, 0, W, Y); x.drawImage(e, 0, 0); }
 export function ciz(c, tip, renk, ust = 3) {
@@ -211,5 +211,7 @@ export function ciz(c, tip, renk, ust = 3) {
   const g = 1 - .6 * H.isik; gunes.intensity = 2.6 * g; dolgu.intensity = .7 * g; sah.environmentIntensity = .42 * (1 - .5 * H.isik); kayis.visible = true;
   sah.environment = tesSah.environment; cek(c, w, h, Math.min(ust, Math.max(2, devicePixelRatio || 1)));
 }
+/* Açık zeminde silikon koyulaşır, yoksa kaybolur */
+export const zemin = acik => { kayisS ??= kayisM(false); kayisS.color.set(acik ? '#8d97a3' : '#eef4f8'); kayisS.opacity = acik ? .5 : .3; };
 /* Üstteki küçük örnek: yalnız gövde */
 export function ornek(c, tip, renk) { const w = c.clientWidth, h = c.clientHeight; if (!ren || !w || !h) return; const es = tipNe, S = hazirla(tip, renk); S.tus.color.copy(S.taban); S.cok.value = 0; if (kayis) kayis.visible = false; sah.environment = tesSah.environment; sah.environmentIntensity = .42; gunes.intensity = 2.6; dolgu.intensity = .7; E.isik.value = 0; kam.aspect = w / h; const uz = 1.34 / 2 / Math.tan(Math.PI / 18); kam.position.set(0, 0, uz); kam.lookAt(0, 0, 0); kam.updateProjectionMatrix(); govde.position.set(0, 0, 0); govde.quaternion.setFromEuler(ke.set(-.08, -.22, -.1)); cek(c, w, h, 3); tipNe = es; }
