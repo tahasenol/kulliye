@@ -3,7 +3,7 @@ const { chromium } = require('playwright'), http = require('http'), fs = require
 const TIP = { html: 'text/html', js: 'text/javascript', css: 'text/css', webmanifest: 'application/json', woff2: 'font/woff2', png: 'image/png', avif: 'image/avif' };
 const AN = Date.parse('2026-10-14T16:20:00+03:00'), gun = n => new Date(AN - n * 864e5).toISOString().slice(0, 10);
 const kayit = n => { const o = {}; for (let j = 1; j <= n; j++) o[gun(j)] = Object.fromEntries([...'soiay'].map((v, i) => [v, (j * 3 + i * 7) % 6 === 1 ? 'c' : 'v'])); o[gun(0)] = { s: 'v', o: 'c' }; return o; };
-const EKRAN = [['bugun', { tema: 'tas' }, 150], ['seri', { tema: 'tas' }, 150], ['bugun', { tema: 'ortakoy', kar: 'yok' }, 150], ['tesbih', { tema: 'tas' }, 150]];
+const EKRAN = [['bugun', { tema: 'halic' }, 150], ['seri', { tema: 'halic' }, 150], ['bugun', { tema: 'ortakoy', kar: 'yok' }, 150], ['tesbih', { tema: 'halic' }, 150]];
 (async () => {
   const s = http.createServer((q, r) => { const f = path.join(KOK, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')); if (!f.startsWith(KOK + path.sep) || !fs.existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { 'content-type': TIP[f.split('.').pop()] || 'application/octet-stream' }).end(fs.readFileSync(f)); }).listen(0); const U = `http://localhost:${s.address().port}/`;
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), sira = process.argv[2] ? [+process.argv[2] - 1] : EKRAN.keys();

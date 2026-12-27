@@ -6,12 +6,12 @@ import { mahya } from './mahya.js';
 import { bahce } from './bahce.js';
 import { ciniRenk } from './muhur.js';
 import { ortakoy } from './camiler.js';
-import { kiyi, kiyiKur, rihtim, rihtimKur, suSaat, tamEkran, alan } from './bogaz.js';
+import { rihtim, rihtimKur, tamEkran, alan } from './bogaz.js';
 import { ESERLER } from './eserler.js';
-import { diyarKur, yansir } from './manzara.js';
+import { kiyi, manzaraKur, ufukCiz, ufukVer, suSaat, yansir, akar } from './manzara.js';
 import { taban as set, tabanKur, PAY } from './cevre.js';
 import { KAR_G, arkaKar, onKar, karYaz } from './kar.js';
-export * as kar from './kar.js'; export { YAPILAR };
+export * as kar from './kar.js'; export { YAPILAR, akar };
 
 const C = c => new THREE.Color(c);
 const U = { renk: { value: Array.from({ length: 5 }, () => C('#fff')) }, bugun: { value: C('#fff') }, arz: { value: new THREE.Vector4() }, dusus: { value: new THREE.Vector2(1e9, 0) }, akis: { value: new THREE.Vector3(1e9, 1, 0) }, stil: { value: 0 }, isik: { value: 0 }, olcek: { value: 1 }, sus: { value: new THREE.Vector3() }, cinir: { value: C('#fff') }, kar: KAR_G, ek: { value: Array.from({ length: 5 }, () => C('#fff')) }, dok: { value: new THREE.Vector2(0, 1) } };
@@ -77,23 +77,31 @@ varying vec3 vD;uniform float kar;float k1(vec2 p){p=fract(p*vec2(123.34,456.21)
 const halka = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 120 }, (_, i) => new THREE.Vector3(Math.cos(i / 120 * Math.PI * 2), 0, Math.sin(i / 120 * Math.PI * 2)))), new THREE.LineBasicMaterial({ color: '#3c3c43' }));
 const dunya = new THREE.Object3D(); dunya.add(govde, cizgi, zemin, halka, rihtim, set, mahya(0, ''), bahce(0, null, '')); sah.add(dunya, gunes, gunes.target, dolgu);
 /* Katmanlar: yapı bir kez çizilip saklanır; kıyı, su ve kar onun arkasında ve önünde her karede ucuza yeniden akar */
-const resim = { bina: null, yansi: null }, binaM = new THREE.ShaderMaterial({ uniforms: { bina: { value: null }, boy: { value: new THREE.Vector2() } }, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform sampler2D bina;uniform vec2 boy;void main(){gl_FragColor=texture2D(bina,gl_FragCoord.xy/boy);}' }), binaQ = tamEkran(binaM); binaQ.renderOrder = 2;
-const kat = new THREE.Scene(); kat.add(kiyi, arkaKar, binaQ, onKar); let sonK = null, suVar = false, katVar = null; // katVar: tarayıcı çizimi dokuya kopyalayabiliyor mu; ilk denemede belli olur, olmazsa kar ve deniz kapanır, yapı eskisi gibi çizilir
-const kopya = (ad, W, H) => { let t = resim[ad]; if (!t || t.image.width !== W || t.image.height !== H) { t?.dispose(); t = resim[ad] = new THREE.FramebufferTexture(W, H); if (ad === 'yansi') t.minFilter = t.magFilter = 1006; } ren.copyFramebufferToTexture(t); return t; };
+const resim = { bina: null, yansi: null, ufuk: null, ufukK: null }, binaM = new THREE.ShaderMaterial({ uniforms: { bina: { value: null }, boy: { value: new THREE.Vector2() } }, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform sampler2D bina;uniform vec2 boy;void main(){gl_FragColor=texture2D(bina,gl_FragCoord.xy/boy);}' }), binaQ = tamEkran(binaM); binaQ.renderOrder = 2;
+const kat = new THREE.Scene(); kat.add(kiyi, arkaKar, binaQ, onKar); let sonK = null, ozel = null, katVar = null; // katVar: tarayıcı çizimi dokuya kopyalayabiliyor mu; ilk denemede belli olur, olmazsa kar ve deniz kapanır, yapı eskisi gibi çizilir
+const kopya = (ad, W, H) => { let t = resim[ad]; if (!t || t.image.width !== W || t.image.height !== H) { t?.dispose(); t = resim[ad] = new THREE.FramebufferTexture(W, H); if (ad !== 'bina') t.minFilter = t.magFilter = 1006; } ren.copyFramebufferToTexture(t); return t; };
 const boya = (c, s, arka, saydam, taban, yer) => { const e = ren.domElement; if (c.width !== e.width || c.height !== e.height) { c.width = e.width; c.height = e.height; } const x = c.getContext('2d'); if (saydam) x.clearRect(0, 0, c.width, c.height); else { x.fillStyle = s.bg; x.fillRect(0, 0, c.width, c.height); } arka?.(x, c.width, c.height, taban, yer); x.drawImage(e, 0, 0); };
+/* Ufuk yalnız bakış, vakit, boy ya da kar değişince yeniden çizilir. Yapı dönerken art arda değişir: o sırada yarı keskinlikte çizilir, durunca tam keskin hâli gelir */
+let ufukN = '', ufukT = -1e9, ufukB = 1, ufukS = 0, sonT = 0;
+function ufukHazir() {
+  const { W, Y, ad } = sonK, z = performance.now(), yeni = ad !== ufukN; if (!yeni && (ufukB === 1 || z - ufukT < 200)) return;
+  const b = yeni && z - ufukT < 700 ? 2 : 1, [w, y] = ufukCiz(ren, kp, W, Y, b); ufukVer(kopya(b > 1 ? 'ufukK' : 'ufuk', w, y)); if (yeni) ufukT = z; ufukN = ad; ufukB = b;
+  clearTimeout(ufukS); if (b > 1) ufukS = setTimeout(() => sonK && sonK.ad === ad && sonK.c.isConnected && kare(sonT), 280);
+}
 /* Son canlı sahnenin katmanlarını yeniden birleştirir; yapıyı yeniden çizmez. t: suyun saati, sn */
 export const canliOlabilir = () => katVar !== false;
 export function kare(t, hedef) {
   if (!sonK || (hedef && sonK.c !== hedef) || !ren || ren.getContext().isContextLost()) return false; const { c, s, arka, W, Y, d, saydam, manzara, taban, yer, oturak } = sonK, e = ren.domElement; if (e.width !== W || e.height !== Y) ren.setSize(W, Y, false);
-  suSaat(t); kiyi.visible = manzara; arkaKar.visible = onKar.visible = !!yer; if (yer) karYaz(W, Y, d, s.acik, yer.alt); binaM.uniforms.bina.value = resim.bina; binaM.uniforms.boy.value.set(W, Y); ren.render(kat, kp); boya(c, s, arka, saydam, taban, oturak); return true;
+  sonT = t; suSaat(t); if (manzara) ufukHazir(); kiyi.visible = manzara; arkaKar.visible = onKar.visible = !!yer; if (yer) karYaz(W, Y, d, s.acik, yer.alt); binaM.uniforms.bina.value = resim.bina; binaM.uniforms.boy.value.set(W, Y); ren.render(kat, kp); boya(c, s, arka, saydam, taban, oturak); return true;
 }
 const ortam = () => { sah.environment = new THREE.PMREMGenerator(ren).fromScene(new RoomEnvironment(), .04).texture; };
 let geldi = null; export const geriGelince = f => { geldi = f; }; // telefon çizim belleğini geri alıp yeniden verince ortam ışığı baştan kurulur
-if (ren) { ortam(); sah.environmentIntensity = .36; ren.toneMappingExposure = .98; ren.domElement.addEventListener('webglcontextrestored', () => { sonK = null; ortam(); geldi?.(); }); }
+if (ren) { ortam(); sah.environmentIntensity = .36; ren.toneMappingExposure = .98; ren.domElement.addEventListener('webglcontextrestored', () => { sonK = null; ufukN = ''; ortam(); geldi?.(); }); }
 const kp = new THREE.PerspectiveCamera(16, 1, 1, 900), ko = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 900), onb = [];
 /* Kurulumun hızı: ilerleme yarı taş sayısı, yarı yükseklikle ölçülür. Yalnız taş sayılsa duvarlar ağır, minareler birden yükselirdi.
    ol(n): n taşın ilerlemesi 0-1, tasi(v): o ilerlemede örülmüş taş; uçların dışında aynı hızla sürer. on(n): ince çizgilerin silindiği yükseklik, basamaksız */
-const yapi = i => { // 5: Ortaköy Camii, ad verilirse o diyarın yapısı
+const ozelSira = []; const yapi = i => { // 5: Ortaköy Camii, ad verilirse o diyarın yapısı; Haliç'te yükselen selatin camiidir
+  if (i === 'halic') i = 3; if (i === 5 || ESERLER[i]) { const j = ozelSira.indexOf(i); if (j >= 0) ozelSira.splice(j, 1); ozelSira.push(i); if (ozelSira.length > 2) { const e = ozelSira.shift(); onb[e].g.dispose(); onb[e].cizgi.dispose(); delete onb[e]; } } // her biri 8-20 MB: son iki temanınki tutulur
   if (onb[i]) return onb[i]; const y = onb[i] = ESERLER[i] ? ESERLER[i]() : i === 5 ? ortakoy() : YAPILAR[i][2](), n = y.adet, k = Math.max(2, Math.round(n * .015)), t = [0]; for (const q of y.yk) t.push(t.at(-1) + q);
   const ara = (f, x) => { const a = Math.max(0, Math.min(n - 1, x)), b = Math.floor(a); return f(b) + (f(Math.min(n - 1, b + 1)) - f(b)) * (a - b); }, ort = j => { const p = Math.max(0, j - k), z = Math.min(n, j + k + 1); return (t[z] - t[p]) / (z - p); }, H0 = ort(0), H = ort(n - 1) - H0;
   y.on = x => ara(ort, x); const V = Array.from({ length: n + 1 }, (_, j) => .5 * j / n + .5 * (ort(Math.min(n - 1, j)) - H0) / H); y.ol = x => V[Math.max(0, Math.min(n, Math.round(x)))];
@@ -109,11 +117,11 @@ const yapi = i => { // 5: Ortaköy Camii, ad verilirse o diyarın yapısı
 const GOK = { gunduz: ['#fff0da', 2.5, .36, 1.7, '#a9c2ee', .5], sabah: ['#ffcfc0', 1.9, .27, .75, '#7d9be6', .8], ikindi: ['#ffd9a0', 2.6, .31, 1.05, '#9db6e8', .5], aksam: ['#ffb585', 2.3, .22, .6, '#8f93d0', .6], gece: ['#cfd6ea', 1.45, .2, 1.8, '#8794bd', .45] };
 export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 0, gok = 'gunduz', isik, boy, alt = 0, kurulum = null, pay: sur = .07, arka, saydam, yazi = '', sus, avlu = '', avluBoy = 1, eg = tema.su ? .21 : .30, enD = 3, manzara = false, kar: ort = 0, tane = false, t: saat = 0, P: sureP, asil = false, yalin = false }) {
   const [w, h] = boy || [c.clientWidth, c.clientHeight]; if (!ren || !w || !h || ren.getContext().isContextLost()) return;
-  suVar = !!tema.su; const dy = tema.eser, no = tema.su && !asil && i === 3 ? dy || 5 : i, y = yapi(no), deniz = manzara && !!tema.su && katVar !== false, P = sureP || y.gun * 5, kac = q => Math.min(y.adet, Math.round(q / P * y.adet)), hep = kac(konan), aralik = kurulum !== null && kurulum < 1, son = y.ol(hep), us = aralik ? y.tasi(kurulum * (1 + sur) * son) : 0, inen = aralik ? y.tasi((kurulum * (1 + sur) - sur) * son) : hep, sim = aralik ? Math.max(0, Math.min(hep, Math.ceil(us))) : hep, k = y.kutu, tam = sim >= y.adet, s = tema;
+  const es = tema.eser, dy = tema.su ? es : null, no = i === 3 && !asil ? es || (tema.su ? 5 : i) : i; if (!boy) ozel = es || (tema.su ? 5 : null); const y = yapi(no), deniz = manzara && !!tema.su && katVar !== false, P = sureP || y.gun * 5, kac = q => Math.min(y.adet, Math.round(q / P * y.adet)), hep = kac(konan), aralik = kurulum !== null && kurulum < 1, son = y.ol(hep), us = aralik ? y.tasi(kurulum * (1 + sur) * son) : 0, inen = aralik ? y.tasi((kurulum * (1 + sur) - sur) * son) : hep, sim = aralik ? Math.max(0, Math.min(hep, Math.ceil(us))) : hep, k = y.kutu, tam = sim >= y.adet, s = tema;
   govde.geometry = y.g; y.g.setDrawRange(0, sim ? y.son[sim - 1] : 0); govde.visible = sim > 0; cizgi.geometry = y.cizgi; cizgi.visible = inen < y.adet; kes.constant = -(inen <= 0 ? -1 : aralik ? y.on(inen) : y.yk[Math.min(inen, y.adet - 1)] + .05); U.akis.value.set(aralik ? inen : 1e9, Math.max(1, us - inen), Math.min(.9, k.max.y * .06));
   U.arz.value.set(kac(dun), sim, 0, 0); U.dusus.value.set(dus ? kac(konan - 1) : 1e9, dus * k.max.y * .22); U.isik.value = isik ?? (tam || gok === 'gece' || (tema.su && gok === 'aksam') ? 1 : 0); const G = GOK[gok]; gunes.color.set(G[0]); gunes.intensity = G[1]; sah.environmentIntensity = G[2]; dolgu.color.set(G[4]); dolgu.intensity = G[5]; if (s.acik) { gunes.intensity = Math.max(2.1, G[1]); sah.environmentIntensity = Math.max(.5, G[2] + .16); }
   if (s.su && gok === 'gece' && !s.acik) { gunes.color.set('#ffd2a0'); gunes.intensity = 1.75; dolgu.color.set('#5f79c4'); dolgu.intensity = .6; } KAR_G.value = ort; zeminKar.value = s.su ? 0 : ort; // deniz kar tutmaz
-  s.r.forEach((q, j) => U.renk.value[j].set(q)); U.bugun.value.set(s.b); s.ek?.forEach((q, j) => U.ek.value[j].set(q)); U.dok.value.set(...(dy && no !== dy && s.dok || [0, 1])); U.sus.value.set(...(sus || [0, 0, 0])); U.cinir.value.set(ciniRenk(s)); U.stil.value = s.stil; cizgi.material.opacity = s.duz ? .8 : .5;
+  s.r.forEach((q, j) => U.renk.value[j].set(q)); U.bugun.value.set(s.b); s.ek?.forEach((q, j) => U.ek.value[j].set(q)); U.dok.value.set(...(no !== es && s.dok || [0, 1])); U.sus.value.set(...(sus || [0, 0, 0])); U.cinir.value.set(ciniRenk(s)); U.stil.value = s.stil; cizgi.material.opacity = s.duz ? .8 : .5;
   const mx = (k.min.x + k.max.x) / 2, mz = (k.min.z + k.max.z) / 2, R = Math.hypot(k.max.x - k.min.x, k.max.z - k.min.z) / 2, H = k.max.y; U.olcek.value = Math.max(1, R / 9);
   // ışık kamerayla döner: sol yüz aydınlık, sağ yüz gölgede
   const q = yon - .95; gunes.position.set(mx + Math.sin(q) * R * 2.2, H * Math.min(1, G[3]) + R * G[3], mz + Math.cos(q) * R * 2.2); gunes.target.position.set(mx, H * .3, mz); const sc = gunes.shadow.camera, sr = Math.hypot(R * (dy ? PAY : 1), H / 2) * 1.08; sc.left = sc.bottom = -sr; sc.right = sc.top = sr; sc.near = .5; sc.far = R * 8 + H * 2; sc.updateProjectionMatrix(); dolgu.position.set(mx + Math.sin(yon + 1.4) * R * 3, H, mz + Math.cos(yon + 1.4) * R * 3);
@@ -125,8 +133,8 @@ export function ciz(c, tema, { i, konan, dun = konan, yon = .62, dus = 0, ust = 
   if ((!deniz && !tane) || !katVar) { ren.render(sah, kam); if (sonK?.c === c) sonK = null; boya(c, s, arka, saydam, undefined, oturak); return oturak; }
   // yapı saydam zemine çizilip saklanır; denizde önce baş aşağı küçük bir hâli suya yansımak için alınır
   let ufuk = 0; if (deniz || tane) kam.updateMatrixWorld(); if (deniz) { const v = new THREE.Vector3(mx - Math.sin(yon) * R * 2.7, suY, mz - Math.cos(yon) * R * 2.7).project(kam); ufuk = Math.max(.3, Math.min(.74, v.y * .5 + .5)); const G2 = gunes.position.y, T2 = gunes.target.position.y, cv = cizgi.visible; dunya.scale.y = -1; dunya.position.y = 2 * suY; gunes.position.y = 2 * suY - G2; gunes.target.position.y = 2 * suY - T2; gunes.shadow.intensity = 0; cizgi.visible = false; ren.shadowMap.autoUpdate = false; const w2 = W >> 1, y2 = Y >> 1; ren.setViewport(0, 0, w2, y2); if (!dy || yansir(dy)) ren.render(sah, kam); kopya('yansi', w2, y2); ren.setViewport(0, 0, W, Y); ren.shadowMap.autoUpdate = true; gunes.shadow.intensity = 1; cizgi.visible = cv; dunya.scale.y = 1; dunya.position.y = 0; gunes.position.y = G2; gunes.target.position.y = T2; }
-  ren.render(sah, kam); kopya('bina', W, Y); if (deniz) { const o = { W, Y, gok, acik: s.acik, yon, kam, su: suY, R, ufuk, yansi: resim.yansi, kar: ort }; dy ? diyarKur(dy, o) : kiyiKur(o); }
-  const yer = tane && { alt: s.duz ? .1 : new THREE.Vector3(mx, 0, mz).project(kam).y * .5 + .5 }; sonK = { c, s, arka, W, Y, d, saydam, manzara: deniz, taban: deniz ? 1 - ufuk : undefined, yer, oturak }; kare(saat); return oturak;
+  ren.render(sah, kam); kopya('bina', W, Y); if (deniz) { const o = { W, Y, gok, acik: s.acik, yon, kam, su: suY, R, ufuk, yansi: resim.yansi, kar: ort }; manzaraKur(dy || 'ortakoy', o); }
+  const yer = tane && { alt: s.duz ? .1 : new THREE.Vector3(mx, 0, mz).project(kam).y * .5 + .5 }; sonK = { ad: deniz && [dy, gok, s.acik, yon.toFixed(4), W, Y, ufuk.toFixed(4), Math.round(ort * 20), yansir(dy || 'ortakoy') && !akar(s) ? [no, sim, isik, R, sus, avlu] : ''].join(), c, s, arka, W, Y, d, saydam, manzara: deniz, taban: deniz ? 1 - ufuk : undefined, yer, oturak }; kare(saat); return oturak;
 }
 // Yapılar boş anda önceden kurulur, sekme geçişinde takılmasın. mesgul: ekranda bir hareket varken bekler, yoksa hareket ortasında donar
-export function hazirla(mesgul, j = 0) { if (j >= YAPILAR.length || !ren) return void (suVar && ren && yapi(5)); if (mesgul()) return void setTimeout(hazirla, 500, mesgul, j); const hazir = !!onb[j]; yapi(j); setTimeout(hazirla, hazir ? 0 : 150, mesgul, j + 1); }
+export function hazirla(mesgul, j = 0) { if (j >= YAPILAR.length || !ren) return void (ozel && ren && yapi(ozel)); if (mesgul()) return void setTimeout(hazirla, 500, mesgul, j); const hazir = !!onb[j] || (j === 3 && !!ozel && ozel !== 'halic'); if (!hazir) yapi(j); setTimeout(hazirla, hazir ? 0 : 150, mesgul, j + 1); }

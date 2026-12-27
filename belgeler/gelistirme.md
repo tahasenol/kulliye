@@ -9,10 +9,9 @@
 - `vakit.js`: vakitler
 - `yapi.js`: yapıların taşları
 - `camiler.js`: Ortaköy Camii'nin taşları (Ortaköy temasında selatin camiinin yerini alır)
-- `bogaz.js`: o temadaki deniz, karşı kıyı, köprü ve rıhtım
-- `adaylar.js`: önerilen diyar temaları (Karadeniz, Hazar, Semerkant, Harput, Endülüs, Medine, Kapadokya, Japon bahçesi, Haliç); henüz tema listesinde değildir
-- `eserler.js`: o temalarda selatin camiinin yerini alan yapılar
-- `manzara.js`: diyarların ufku, vakte göre renkleri ve yapının önündeki su, ova ya da bulut
+- `bogaz.js`: Ortaköy temasının ufku (köprüler, tepeler, hisar, saray), renkleri ve rıhtımı
+- `eserler.js`: Karadeniz, Harput, Medine ve Japon bahçesinde selatin camiinin yerini alan yapılar
+- `manzara.js`: bütün manzaralı temaların ufku, vakte göre renkleri ve yapının önündeki su, ova ya da bulut
 - `cevre.js`: yapının oturduğu set, döşemesi, ağaçları ve fenerleri
 - `kar.js`: yağan kar ve taşların üstündeki örtü
 - `sahne.js`: çizim
@@ -36,7 +35,7 @@
 - `kurulum.js`: ana ekrana ekleme adımları (telefonu ve tarayıcıyı tanır)
 - `ramazan.js`: Ramazan modu
 - `icgoru.js`: kişisel içgörüler
-- `veri.js`: şehirler, altı tema ve arayüz renkleri
+- `veri.js`: şehirler, yedi tema ve arayüz renkleri
 - `ses.js`: dokunma, taş ve tespih tanesi sesleri (tespih tanesi gerçek kayıttır, `ses/tane.wav`; ötekiler hesaplanır)
 
 ## Notlar
@@ -59,9 +58,13 @@ Yayın sırasında `csp.mjs`, `index.html` içindeki güvenlik kuralına (CSP) s
 
 README görselleri `node tanitim/ekran.cjs` ile yenilenir (Playwright gerekir).
 
-## Diyar temaları (öneri)
+## Temalar
 
-Temalar `tanitim/adaylar.html` ile denenir: depo kökünde `python3 -m http.server 8130`, sonra `localhost:8130/tanitim/adaylar.html`. Beğenilen tema `adaylar.js` içinden `veri.js`'teki `TEMA` listesine taşınır; `app.js`'te yapının adı (`yapiAdi`) ve gökyüzü renkleri (`gokRengi`) bağlanır, Ortaköy'e özgü ad ve üçüncü tepe kuralları gözden geçirilir. Kaldırılan temayı kullanan kayıtlar için bir karşılık seçilmelidir.
+Çinili, Ortaköy, Karadeniz, Harput, Medine, Japon bahçesi ve Haliç. Hepsi `veri.js`'teki `TEMA` listesindedir ve gökyüzüyle birlikte vakte uyar (`gok.js`, `DIYAR`). Çinili dışındakilerin manzarası yapı döndükçe çepeçevre döner. Kaldırılan temaların kayıtları `temaAl` ile karşılığına geçer: taş ve lila Haliç'e, bebek mavisi Ortaköy'e, pafta Çinili'ye.
+
+Ufuk pahalıdır ve durağandır: `sahne.js` onu bir kez dokuya çizer, her karede yalnız su ya da bulut akar. Yapı dönerken ufuk yarı çözünürlükte çizilir, durunca keskinleşir. Harput ile Medine'de akan bir şey yoktur; kar yağmıyorsa sahne boşta hiç çizilmez. Temaya özgü yapılardan en çok ikisi bellekte tutulur.
+
+Menüdeki resimler `simge/tema/` altındadır; yapı ya da manzara değişince `tanitim/temalar.cjs` ile yenilenir. Widget'ta Çinili dışındaki temalar taş yapıyla görünür.
 
 ## Çevrimiçi yedek
 

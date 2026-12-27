@@ -37,7 +37,7 @@ const binalar = new Map(), oran = new Map(); export const unut = () => binalar.c
 /* Tepedeki yapının büyüklüğü: ilk yapılar külliyeden küçük durur */
 const BOY = [.6, .72, .84, .92, 1, .84];
 function bina(v, r, eg, gok, kar) {
-  const { tema: T, o } = v, no = o.i, k = [no, o.P, T.su].join(); if (!oran.has(k)) { const y = ciz(tuval(1, 1)[0], T, { ...o, konan: 0, eg, boy: [112, 125], ust: 4, saydam: true, yalin: true }); if (!y) return null; oran.set(k, y.r / 100); }
+  const { tema: T, o } = v, no = o.i, k = [no, o.P, T.su, no === 3 && T.eser].join(); if (!oran.has(k)) { const y = ciz(tuval(1, 1)[0], T, { ...o, konan: 0, eg, boy: [112, 125], ust: 4, saydam: true, yalin: true }); if (!y) return null; oran.set(k, y.r / 100); }
   const en = Math.round(r * BOY[no] / oran.get(k)), a = [k, o.konan, en, eg, gok, kar, v.yon, o.sus, o.avlu, T.ad, T.acik].join('|'); let b = binalar.get(a); if (b) return b;
   const [c] = tuval(1, 1), y = ciz(c, T, { ...o, eg, gok, kar, yon: v.yon, boy: [Math.round(en * 1.12), Math.round(en * 1.25)], ust: 4, saydam: true, yalin: true, isik: v.durum === 'bitti' && gok !== 'gunduz' && gok !== 'ikindi' ? 1 : undefined }); if (!y) return null; if (binalar.size > 40) binalar.delete(binalar.keys().next().value); b = { c, ...y }; binalar.set(a, b); return b;
 }

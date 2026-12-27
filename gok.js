@@ -3,6 +3,14 @@
 const KOYU = { sabah: ['#d98a72', .34, '#4d5da6', .3, .35], gunduz: ['#86aed8', .2, '#3f6fae', .2, 0], ikindi: ['#dcae72', .24, '#50749f', .2, 0], aksam: ['#e0703e', .38, '#6a3f7c', .32, .45], gece: ['#33457c', .34, '#141d42', .5, 1] };
 // Boğaz kıyısında ufuk daha canlıdır, gün batımı suya da vurur
 const DENIZ = { sabah: ['#f0a184', .56, '#5563b0', .34, .25], gunduz: ['#a9cbe6', .34, '#4a80c0', .3, 0], ikindi: ['#f2c98a', .42, '#5a83b4', .28, 0], aksam: ['#ff9a5a', .78, '#5a4a92', .44, .25], gece: ['#3d5494', .42, '#16224c', .55, 1] };
+/* Bu temalarda gökyüzü yörenin havasını taşır; Çinili'nin manzarası yoktur, vakti yalnız gökyüzü anlatır */
+const DIYAR = {
+  cini: { sabah: ['#e8927a', .6, '#3f57a8', .42, .35], gunduz: ['#6fb9c9', .42, '#2a6f9c', .4, 0], ikindi: ['#eebc74', .5, '#3f7a94', .34, 0], aksam: ['#f07a48', .72, '#533a8c', .5, .4], gece: ['#2f5f8c', .46, '#12245a', .6, 1] },
+  karadeniz: { sabah: ['#c9a596', .4, '#4f6a78', .4, .1], gunduz: ['#a9c4c4', .4, '#456a74', .4, 0], ikindi: ['#d3c39a', .4, '#4f7072', .36, 0], aksam: ['#dc8f68', .55, '#44566e', .42, .15], gece: ['#33565e', .42, '#12263a', .55, .8] },
+  harput: { sabah: ['#ef9c80', .6, '#5f558e', .4, .3], gunduz: ['#dcc9a8', .36, '#4f78a4', .34, 0], ikindi: ['#f2bd7c', .5, '#6a7a98', .3, 0], aksam: ['#f5643c', .82, '#5c3468', .55, .4], gece: ['#54406c', .42, '#1b1a44', .58, 1] },
+  medine: { sabah: ['#f6b0a0', .62, '#8a74b4', .42, .15], gunduz: ['#d4dce0', .36, '#4a88bc', .34, 0], ikindi: ['#f6cd98', .5, '#8093b4', .3, 0], aksam: ['#f58a74', .75, '#7a5298', .5, .2], gece: ['#46508c', .42, '#171e4e', .56, 1] },
+  japon: { sabah: ['#e0b0a4', .4, '#66808a', .36, 0], gunduz: ['#c4d2cc', .36, '#567a80', .34, 0], ikindi: ['#dcc8a0', .38, '#667f80', .3, 0], aksam: ['#dc8468', .5, '#54546e', .42, .1], gece: ['#36525a', .4, '#14243a', .55, .6] },
+};
 const ACIK = { sabah: ['#f3a184', .42, '#a7b6ec', .3, 0], gunduz: ['#ffffff', .55, '#8fc0ee', .34, 0], ikindi: ['#ffd392', .5, '#a5c4e6', .3, 0], aksam: ['#f58d5a', .46, '#b98fd0', .32, 0], gece: ['#8d9bd6', .4, '#5b6bb4', .34, .7] };
 let c = null, son = '', nokta = null; const ren = (h, a) => h + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, '0');
 /* Geniş ve koyu geçişlerde basamak görünmesin diye çok hafif kumlama */
@@ -12,12 +20,12 @@ export function ayCiz(x, X, Y, r, n, isikli, golge) {
   const f = ((n % 29.53) / 29.53) * Math.PI * 2, k = Math.cos(f), sag = n <= 14.8 ? 1 : -1; x.fillStyle = golge; x.beginPath(); x.arc(X, Y, r, 0, Math.PI * 2); x.fill();
   x.fillStyle = isikli; x.beginPath(); x.arc(X, Y, r, -Math.PI / 2, Math.PI / 2, sag < 0); x.ellipse(X, Y, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, (k > 0) === (sag > 0)); x.fill();
 }
-/* o: { gok, acik, ay: hicri gün, u: gecenin geçen bölümü 0-1 ya da null, taban: ufkun yüksekliği 0-1 } */
+/* o: { gok, acik, ay: hicri gün, u: gecenin geçen bölümü 0-1 ya da null, taban: ufkun yüksekliği 0-1, deniz: ufuk manzarası varsa diyarın adı ya da true } */
 export function gokCiz(hedef, W, H, o) {
   const a = [W, H, o.gok, o.acik, o.ay, o.u === null ? '' : Math.round(o.u * 30), o.taban, o.deniz].join(); if (a !== son) { son = a; c ||= document.createElement('canvas'); c.width = W; c.height = H; ciz(c.getContext('2d'), W, H, o); } hedef.drawImage(c, 0, 0);
 }
 function ciz(x, W, H, { gok, acik, ay, u, taban = .74, deniz }) {
-  const [uf, ug, us, sg, yz] = (acik ? ACIK : deniz ? deniz.gece ? deniz : DENIZ : KOYU)[gok], b = H * taban, s = W / 402; let g = x.createLinearGradient(0, 0, 0, H);
+  const [uf, ug, us, sg, yz] = (acik ? ACIK : deniz ? DIYAR[deniz] || DENIZ : KOYU)[gok], b = H * taban, s = W / 402; let g = x.createLinearGradient(0, 0, 0, H);
   for (const [p, r, q] of [[0, us, 0], [.28 * taban, us, sg * .62], [.62 * taban, us, sg], [1, us, 0]]) g.addColorStop(p, ren(r, q)); x.fillStyle = g; x.fillRect(0, 0, W, H);
   // ufuk ışığı yapının arkasında en güçlü, yanlara ve aşağı doğru söner
   x.save(); x.translate(W / 2, b); x.scale(1, .44); g = x.createRadialGradient(0, 0, 0, 0, 0, W * .72); for (const [p, q] of [[0, 1], [.3, .74], [.6, .32], [.82, .09], [1, 0]]) g.addColorStop(p, ren(uf, ug * q)); x.fillStyle = g; x.fillRect(-W / 2, -b / .44, W, H / .44); x.restore();

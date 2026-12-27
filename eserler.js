@@ -7,7 +7,6 @@ const TAU = Math.PI * 2, PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, 
 
 /* Kemer eğrileri: üzengiden üzengiye, sağdan sola [yan, yükseklik] */
 const sivri = (w, n = 12, c = 1.3) => { const a = w / 2, r = a * c, T = Math.acos((r - a) / r), l = []; for (let i = 0; i <= n / 2; i++) { const t = T * i / (n / 2); l.push([a - r + r * Math.cos(t), r * Math.sin(t)]); } return [...l, ...l.slice(0, -1).reverse().map(([x, y]) => [-x, y])]; };
-const nal = (w, n = 14, F = .5) => { const r = w / 2 / Math.cos(F), l = []; for (let i = 0; i <= n; i++) { const t = -F + (PI + 2 * F) * i / n; l.push([r * Math.cos(t), r * Math.sin(t) + r * Math.sin(F)]); } return l; };
 const yuvar = (w, n = 12, k = 1) => Array.from({ length: n + 1 }, (_, i) => [w / 2 * Math.cos(PI * i / n), w / 2 * k * Math.sin(PI * i / n)]);
 const duz = w => [[w / 2, 0], [-w / 2, 0]];
 const tepeY = l => Math.max(...l.map(p => p[1]));
@@ -84,59 +83,9 @@ function karadeniz() {
 }
 const this_x = (L, k) => L + 2 * k;
 
+
 /* Dilimli, hafif soğan kubbe eğrisi */
 const sogan = (r, y, H, k = .06) => f => { const t = f * PI / 2; return [r * (Math.cos(t) ** .92 + k * Math.sin(Math.min(1, f * 2.2) * PI) * (f < .4546 ? 1 : 0)) + .02, y + H * Math.sin(t) ** 1.08]; };
-/* Yuvarlak taş minarenin şerefesi */
-const serefe = (y, x, z, r, a, tur = MERMER, n = 16) => { y.donel(x, z, [[r, a], [r * 1.18, a + .2], [r * 1.24, a + .32], [r * 1.5, a + .6], [r * 1.56, a + .75], [r * 1.85, a + 1]], n, tur, .5); y.donel(x, z, [[r * 1.85, a + 1], [r * 1.85, a + 1.72], [r * 1.95, a + 1.76], [r * 1.95, a + 1.9]], n, tur, .14); for (let i = 0; i < 8; i++) y.halka(x, z, r * 1.89, r * 1.89, a + 1.12, a + 1.62, 1, TAS, .1, 0, (i + .2) / 8 * TAU, (i + .8) / 8 * TAU); };
-
-/* ---------- Hazar: Abşeron kireç taşı, üç gözlü sivri revak, dilimli firuze kubbe ---------- */
-function hazar() {
-  const y = new Eser(), W = 12.4, Z = -2.2, S = 7.2, zo = Z + W / 2;
-  y.duvar(0, 0, 17, 18.4, 0, .3, .3, 1.7, MERMER, 3); y.duvar(0, 0, 16.2, 17.6, .3, .6, .3, 1.7, MERMER, 3); y.cati(0, 6.4, 16, 4.6, .5, .12, 1.6, MERMER);
-  y.duvar(0, Z, W, W, .6, S, .55, 1.15); y.duvar(0, Z, W + .3, W + .3, .6, 1.15, .55, 1.3, MERMER, .6);
-  for (const q of [1, 2, 3]) { const P = y.yuz(0, Z, q, W / 2); for (const t of [-4, 0, 4]) { y.goz(P, t, 1.75, 1.45, 3.7, sivri, { e: .24, c: .16 }); y.levha(P, t - 1.35, t + 1.35, 5.75, 5.95, 0, .16, MERMER); } for (const t of [-5.9, -2, 2, 5.9]) y.yuzey(P, t - .3, t + .3, 1.15, 6, 0, .17, .6, .81, TAS); }
-  // çini kuşak ve saçak
-  for (const q of [0, 1, 2, 3]) { const P = y.yuz(0, Z, q, W / 2); y.yuzey(P, -W / 2, W / 2, 6.1, 6.95, .02, .1, .85, .85, CINI, false); y.yuzey(P, -W / 2 - .1, W / 2 + .1, 5.98, 6.1, 0, .16, 1.5, .12, MERMER); }
-  y.duvar(0, Z, W + .5, W + .5, S - .22, S, .22, 1.2, MERMER, .7); y.duvar(0, Z, W + .95, W + .95, S, S + .24, .24, 1.2, MERMER, .9); y.cati(0, Z, W, W, S + .24, .12, 1.7, TAS); for (const q of [1, 2, 3]) y.dendan(y.yuz(0, Z, q, W / 2 + .15), -W / 2, W / 2, 14, S + .24, .62, -.1, .12, MERMER);
-  // kübik kaide, sekizgen geçiş, pencereli kasnak
-  y.duvar(0, Z, 9.4, 9.4, S + .3, 8.55, .42, 1.05); y.duvar(0, Z, 9.8, 9.8, 8.55, 8.77, .22, 1.1, MERMER, .7); y.halka(0, Z, 4.95, 4.75, 8.77, 9.1, 32, MERMER, .8); y.silindir(0, Z, 4.55, 9.1, 11, 32, .48); for (let i = 0; i < 16; i++) y.goz(y.yuz(0, Z, i / 4 + .125, 4.53), 0, 9.35, .62, 1.35, sivri, { e: .11, c: .1, n: 6 });
-  y.halka(0, Z, 4.78, 4.78, 11, 11.16, 32, MERMER, .5); y.halka(0, Z, 4.66, 4.66, 11.16, 11.75, 32, CINI, .4); y.halka(0, Z, 4.85, 4.9, 11.75, 11.95, 32, MERMER, .6); y.kabuk(0, Z, sogan(4.6, 11.95, 5), 0, 13, SIR, { dil: 28, sis: .055, alem: 1.15 });
-  for (const a of [-1, 1]) for (const b of [-1, 1]) { const x = a * 5.2, z = Z + b * 5.2; y.silindir(x, z, .72, S + .3, 8.3, 12, .4); y.halka(x, z, .85, .85, 8.3, 8.45, 12, MERMER, .3); y.kabuk(x, z, sogan(.74, 8.45, .95), 0, 5, SIR, { dil: 10, sis: .07, alem: .42 }); }
-  // revak
-  const D = 4, P = y.yuz(0, zo, 0), RU = 6.45, w = 11.6; y.revakP(P, -w / 2, w / 2, 3, .6, 3.75, 5.95, D, .62, { r: .27, e: .34, h: .42, u: .95, uc: [1, 1] }); for (const s of [1, 3]) y.revakP(y.yuz(0, zo + D / 2, s, w / 2), s === 1 ? -D / 2 + .35 : -D / 2 + .1, s === 1 ? D / 2 - .1 : D / 2 - .35, 1, .6, 3.75, 5.95, 0, .6, { r: .27, e: .32, h: .42, uc: [0, 0] });
-  for (const [q, L, o] of [[0, w + .6, D + .32], [1, D + .3, w / 2 + .3], [3, D + .3, w / 2 + .3]]) { const Q = q ? y.yuz(0, zo + D / 2 + .15, q) : P; y.yuzey(Q, -L / 2, L / 2, 5.95, 6.08, o - .5, o + .1, 1.4, .13, MERMER); y.yuzey(Q, -L / 2, L / 2, 6.08, 6.9, o - .5, o + .02, .82, .82, CINI, false); y.yuzey(Q, -L / 2 - .15, L / 2 + .15, 6.9, 7.1, o - .6, o + .2, 1.4, .2, MERMER); y.yuzey(Q, -L / 2 - .3, L / 2 + .3, 7.1, 7.28, o - .7, o + .36, 1.4, .18, MERMER); }
-  y.cati(0, zo + D / 2, w + .4, D, 7.1, .16, 1.5, TAS); for (const x of [-3.87, 0, 3.87]) { y.silindir(x, zo + D / 2, 1.42, 7.26, 7.75, 20, .25, MERMER); y.kabuk(x, zo + D / 2, sogan(1.42, 7.75, 1.35, .03), 0, 7, TAS, { dil: 16, sis: .04, alem: .5 }); }
-  const Pk = y.yuz(0, zo, 0); y.goz(Pk, 0, .6, 2.1, 3.9, sivri, { ic: KOYU, e: .32, c: .2, esik: false }); for (const s of [-1, 1]) y.yuzey(Pk, s > 0 ? .02 : -1.02, s > 0 ? 1.02 : -.02, .6, 3.2, .06, .14, .5, .52, AHSAP, false); for (const t of [-3.87, 3.87]) y.goz(Pk, t, 1.5, 1.35, 3.1, sivri, { e: .22 });
-  // minare: arka sağ köşede
-  const mx = W / 2 + .9, mz = Z - W / 2 + 1.1; y.duvar(mx, mz, 2.5, 2.5, 0, 6.4, .55, .95, TAS, .7); y.duvar(mx, mz, 2.8, 2.8, 6.4, 6.65, .25, 1, MERMER, .7); y.donel(mx, mz, [[1.25, 6.65], [1.2, 7.3], [.86, 7.9]], 16, MERMER, .5); y.silindir(mx, mz, .82, 7.9, 15.4, 16, .62, TAS, .4); y.halka(mx, mz, .9, .9, 11.2, 11.4, 16, MERMER, .3); y.halka(mx, mz, .86, .86, 14.2, 15, 16, CINI, .3); y.halka(mx, mz, .9, .9, 15, 15.2, 16, MERMER, .3);
-  serefe(y, mx, mz, .84, 15.4); y.silindir(mx, mz, .64, 16.4, 19.3, 16, .6, TAS, .3); y.halka(mx, mz, .68, .68, 18.5, 19.1, 16, CINI, .2); y.halka(mx, mz, .72, .92, 19.1, 19.4, 16, MERMER, .4); y.kabuk(mx, mz, f => [.86 * (1 - f) ** .92 + .03, 19.4 + 4.2 * f], 0, 10, SIR, { dil: 12, sis: .05, alem: .62 });
-  y.basamak(y.yuz(0, 0, 0, 9.2), -4.6, 4.6, .6, 4, 0, .5); return y.bitir(100);
-}
-
-/* ---------- Semerkant: çini taçkapı, yüksek kasnakta dilimli firuze kubbe, baklava örgülü kuleler ---------- */
-function semerkant() {
-  const y = new Eser(), Z = -3.4, B = 12.6; const orgu = (n, k = 8, a = 0) => (i, j) => { const u = ((j + a) % k + k) % k, v = ((i) % k + k) % k, p = Math.min((u + v) % k, k - (u + v) % k), q = Math.min(((u - v) % k + k) % k, k - ((u - v) % k + k) % k); return p === 0 || q === 0 ? SIR : p + q === k / 2 && p === q ? CINI : TAS; };
-  y.duvar(0, -.4, 24, 18.6, 0, .28, .28, 1.9, MERMER, 3); y.duvar(0, -.4, 23.2, 17.8, .28, .56, .28, 1.9, MERMER, 3); y.cati(0, 6.6, 23, 3.8, .46, .12, 1.7, MERMER);
-  // kubbeli gövde
-  y.duvar(0, Z, B, B, .56, 7.4, .5, 1.05); for (const q of [1, 2, 3]) { const P = y.yuz(0, Z, q, B / 2); for (const t of [-3.9, 0, 3.9]) { y.levha(P, t - 1.45, t + 1.45, 1, 1.25, 0, .16, MERMER); y.goz(P, t, 1.3, 1.9, 4.4, sivri, { e: .3, c: .18, sove: CINI }); } y.yuzey(P, -B / 2, B / 2, 6.35, 7.15, 0, .1, .8, .8, CINI, false); }
-  y.duvar(0, Z, B + .4, B + .4, 7.4, 7.65, .25, 1.2, MERMER, .7); y.cati(0, Z, B, B, 7.65, .14, 1.7, TAS); y.halka(0, Z, 6, 5.4, 7.7, 8.4, 24, TAS, 1); { const n = 40, h = .36, N = 11; for (let i = 0; i < N; i++) { const f = orgu(n); for (let j = 0; j < n; j++) y.halka(0, Z, 5, 5, 8.4 + i * h, 8.4 + (i + 1) * h, 1, f(i, j), .4, 0, j / n * TAU, (j + 1) / n * TAU); } y.c.push(['sil', 0, Z, 5, 8.4, 12.36]); }
-  y.halka(0, Z, 5.15, 5.15, 12.36, 12.52, 40, ALTIN, .4); y.halka(0, Z, 5.06, 5.06, 12.52, 13.4, 40, CINI, .4); y.halka(0, Z, 5.15, 5.2, 13.4, 13.56, 40, ALTIN, .4); y.donel(0, Z, [[5.1, 13.56], [5.4, 13.95]], 36, MERMER, .5);
-  y.kabuk(0, Z, sogan(5.15, 13.95, 7.3, .055), 0, 16, (i, j) => j === 0 ? IKINCI : SIR, { dil: 36, sis: .06, alem: 1.35 });
-  // taçkapı: iki ayak, derin kemer, içinde altın mukarnas
-  const P = y.yuz(0, 0, 0, 5.4), HW = 5.1, HT = 13.4, a = 3.05, us = 6.9, q0 = -2.5, l = sivri(a * 2, 18, 1.35);
-  const cephe = (i, j, N, M) => (j === 0 || j === M - 1) ? IKINCI : CINI;
-  for (const s of [-1, 1]) { const t0 = s < 0 ? -HW : a + .3, t1 = s < 0 ? -a - .3 : HW; y.yuzey(P, t0, t1, .56, 1.5, q0, .1, .9, .47, MERMER); y.yuzey(P, t0, t1, 1.5, us, q0, 0, .44, .45, cephe, false); y.yuzey(P, s < 0 ? -a - .3 : a, s < 0 ? -a : a + .3, .56, us, q0, .1, .3, .53, i => i % 2 ? SIR : IKINCI, false); }
-  y.yay(P, 0, us, l, .3, q0, .1, i => i % 2 ? SIR : IKINCI); y.kose(P, 0, us, l, .3, -HW, HW, 11.7, q0, 0, (i, j) => (i + j) % 5 === 4 ? IKINCI : CINI, .48, .6); y.yuzey(P, -HW, HW, 11.7, 12.55, q0, .06, .85, .85, CINI, false); for (const h of [11.62, 12.55]) y.yuzey(P, -HW, HW, h, h + .12, q0, .13, 1.3, .12, ALTIN); y.yuzey(P, -HW - .15, HW + .15, 12.67, 13, q0 - .1, .2, 1.1, .33, MERMER); y.yuzey(P, -HW, HW, 13, HT, q0, 0, .8, .4, MERMER);
-  for (const s of [1, 3]) y.yuzey(y.yuz(0, 5.4 - 1.25, s, HW), -1.2, 1.2, 1.5, 11.6, -.1, .04, .8, .5, TAS); y.c.push(['kutu', 0, 4.15, HW * 2, 2.5, .56, HT]);
-  { const K = 5; for (let k = 0; k < K; k++) { const f = 1 - k * .13, m = sivri(a * 2 * f, 18, 1.35), q = q0 + 1.9 - k * .38, us2 = us + (1 - f) * .3; y.yay(P, 0, us2, m, a * .15, q - .4, q, (i) => (i + k) % 2 ? ALTIN : IKINCI); } y.yuzey(P, -a, a, .56, 7.2, q0 - .3, q0, .75, .6, (i, j) => i < 2 ? MERMER : CINI, false); const G = { ic: KAFES, sove: ALTIN, e: .16 }; y.goz(P, 0, 7.4, 2.2, 2, sivri, { ...G, q: q0, esik: false }); y.goz(P, 0, .56, 2.3, 4.7, sivri, { ...G, q: q0, e: .3, c: .22, esik: false }); for (const s of [-1, 1]) y.goz(P, s * 2.15, 1.6, .9, 2.6, sivri, { ...G, q: q0, e: .14 }); }
-  // kanatlar ve köşe kuleleri
-  for (const s of [-1, 1]) {
-    const x0 = HW, x1 = 9.6, X = s * (x0 + x1) / 2, L = x1 - x0, Q = y.yuz(X, 0, 0, 4.6); y.duvar(X, 2.4, L, 4.4, .56, 6.5, .5, 1); for (const t of [-1.1, 1.1]) { y.goz(Q, t, .9, 1.45, 4, sivri, { e: .26, c: .2, sove: CINI }); } y.yuzey(Q, -L / 2, L / 2, 5.5, 6.2, 0, .1, .75, .7, CINI, false); y.duvar(X, 2.4, L + .2, 4.7, 6.5, 6.72, .22, 1.1, MERMER, .7); y.cati(X, 2.4, L, 4.4, 6.72, .1, 1.5, TAS); for (const t of [-1.12, 1.12]) y.kubbe(X + t, 2.4, .95, 6.82, 14, 4, TAS, 0, TAU, false);
-    const kx = s * 10.6, kz = 3.9, n = 24, H = .38, R = v => 1.45 - .32 * v; y.halka(kx, kz, 1.7, 1.7, 0, .9, 16, MERMER, .8); y.halka(kx, kz, 1.7, 1.48, .9, 1.2, 16, MERMER, .8); const N = 22, g = orgu(n); for (let i = 0; i < N; i++) for (let j = 0; j < n; j++) y.halka(kx, kz, R(i / N), R((i + 1) / N), 1.2 + i * H, 1.2 + (i + 1) * H, 1, g(i, j), .3, 0, j / n * TAU, (j + 1) / n * TAU); y.c.push(['sil', kx, kz, 1.3, 1.2, 9.6]);
-    const T = 1.2 + N * H; y.halka(kx, kz, 1.2, 1.2, T, T + .14, 24, ALTIN, .3); y.halka(kx, kz, 1.16, 1.16, T + .14, T + .95, 24, CINI, .3); y.halka(kx, kz, 1.2, 1.2, T + .95, T + 1.08, 24, ALTIN, .3); y.donel(kx, kz, [[1.15, T + 1.08], [1.24, T + 1.45], [1.3, T + 1.5], [1.42, T + 1.9], [1.48, T + 1.95], [1.62, T + 2.3], [1.62, T + 2.6]], 18, TAS, .5); y.halka(kx, kz, 1.66, 1.66, T + 2.6, T + 2.78, 18, MERMER, 1.2); y.kabuk(kx, kz, sogan(1.12, T + 2.75, 1.25, .04), 0, 6, SIR, { dil: 14, sis: .06, alem: .5 });
-  }
-  y.basamak(y.yuz(0, 0, 0, 8.6), -4.2, 4.2, .56, 3, 0, .5); return y.bitir(100);
-}
 
 /* ---------- Harput: iç avlulu taş ulu cami, basamaklı taçkapı, tuğla örgülü eğri minare ---------- */
 function harput() {
@@ -160,27 +109,6 @@ function harput() {
   y.yatir(bas, V(.75, 0, .66).normalize(), .062, V(mx, 0, mz)); y.basamak(P, -2.1, 2.1, .5, 3, 1.4, .42, TAS); return y.bitir(100);
 }
 
-/* ---------- Endülüs: iki katlı kırmızı beyaz kemerler, oluklu kiremit, dört köşe minare ---------- */
-function endulus() {
-  const y = new Eser(), W = 18.4, D = 12, S = 7.5, n = 5, zo = D / 2; const kb = i => i % 2 ? IKINCI : MERMER;
-  y.duvar(0, 0, W + 1, D + 1, 0, .25, .25, 1.6, MERMER, 3); y.duvar(0, 0, W + .4, D + .4, .25, .5, .25, 1.6, MERMER, 3); for (let i = 0; i < 15; i++) for (let j = 0; j < 10; j++) { const a = (W - 1.4) / 15, b = (D - .8) / 10; y.kutu(-W / 2 + .7 + i * a, -W / 2 + .7 + (i + 1) * a, .42, .53, -D / 2 + .6 + j * b, -D / 2 + .6 + (j + 1) * b, (i + j) % 2 ? IKINCI : MERMER); }
-  // yan ve arka duvarlar, payandalar
-  for (const q of [1, 2, 3]) { const P = y.yuz(0, 0, q, (q % 2 ? W : D) / 2), L = q % 2 ? D : W; y.yuzey(P, -L / 2, L / 2, .5, S, -.7, 0, 1.15, .54, TAS); const m = q % 2 ? 3 : 5; for (let i = 0; i <= m; i++) { const t = -L / 2 + .45 + i * (L - .9) / m; y.yuzey(P, t - .45, t + .45, .5, S - .5, 0, .35, .9, .54, TAS); if (i < m) { const c = t + (L - .9) / m / 2; y.goz(P, c, 1.1, 1.3, 2.9, w => nal(w, 12, .35), { e: .3, c: .1, sove: kb }); y.yuzey(P, c - .95, c + .95, 4.7, 5.5, 0, .08, .4, .4, CINI, false); } } }
-  y.c.push(['kutu', 0, 0, W, D, .5, S]);
-  // ön cephe: alt kat at nalı, üst kat yarım daire; arkada bir sıra daha
-  const P = y.yuz(0, 0, 0, zo), a0 = -W / 2 + 1.1, a1 = W / 2 - 1.1, B = (a1 - a0) / n, r = .23; for (const s of [-1, 1]) y.yuzey(P, s < 0 ? -W / 2 : a1 + .12, s < 0 ? a0 - .12 : W / 2, .5, S, -.7, .05, .55, .54, TAS);
-  for (const [q, k] of [[-.35, 1], [-3.6, 0], [-6.6, 0]]) for (let i = 0; i < n; i++) { const t = a0 + (i + .5) * B; for (const e of i ? [1] : [-1, 1]) { const v = P(t + e * B / 2, 0, q); y.sutunN(v.x, v.z, r, .5, 3.25, IKINCI, MERMER, 10); if (k) y.yuzey(P, t + e * B / 2 - .27, t + e * B / 2 + .27, 3.25, 5.05, q - .3, q + .3, .54, .45, (j) => j % 2 ? IKINCI : MERMER, false); } const l = nal(B - .74, 15, .42), u = yuvar(B - .54, 15); y.yay(P, t, 3.25, l, .42, q - .24, q + .24, kb); if (k) { y.yay(P, t, 5.05, u, .42, q - .3, q + .33, kb); y.kose(P, t, 5.05, u, .42, t - B / 2, t + B / 2, S - .45, q - .3, q + .3, TAS, .42, .8); } else y.yay(P, t, 4.9, u, .36, q - .24, q + .24, kb); }
-  { const Q = y.yuz(0, 0, 0, -D / 2 + .8); for (let i = 0; i < n; i++) y.goz(Q, a0 + (i + .5) * B, .9, 1.6, 3, w => nal(w, 12, .35), { e: .26, sove: ALTIN }); }
-  // silme, kabartma kuşak, basamaklı dendan
-  for (const q of [0, 1, 2, 3]) { const Q = y.yuz(0, 0, q, (q % 2 ? W : D) / 2), L = q % 2 ? D : W; y.yuzey(Q, -L / 2, L / 2, S - .45, S - .27, -.7, .14, 1.4, .18, MERMER); y.yuzey(Q, -L / 2, L / 2, S - .27, S + .2, -.7, .08, .47, .47, CINI, false); y.yuzey(Q, -L / 2 - .1, L / 2 + .1, S + .2, S + .42, -.7, .2, 1.4, .22, MERMER); y.dendan(Q, -L / 2, L / 2, q % 2 ? 11 : 17, S + .42, .85, -.42, .02, TAS, 4); }
-  // sahınlar: önden arkaya uzanan kiremit çatılar
-  for (let i = 0; i < n; i++) { const w = (W - 1.6) / n, x = -W / 2 + .8 + (i + .5) * w; y.kirma(x, 0, w, D - 1.4, .12, D - 1.4, S + .35, S + 1.95, 7, .5, KIREMIT, { yonler: [1, 3], kal: .12 }); for (const s of [0, 2]) for (let k = 0; k < 4; k++) { const e = w / 2 * (1 - (k + .5) / 4); y.levha(y.yuz(x, 0, s, D / 2 - .75), -e, e, S + .3 + k * .4, S + .3 + (k + 1) * .4, -.3, 0, TAS); } y.yuzey(y.yuz(x, 0, 1), -D / 2 + .7, D / 2 - .7, S + 1.95, S + 2.12, -.13, .13, .7, .17, KIREMIT); }
-  // dört köşe minare: kabartma örgü, ikiz pencereler, sırlı külah
-  const mx = -W / 2 - 1.1, mz = -D / 2 + 2.1, w = 4.3, G = 14.6; y.duvar(mx, mz, w + .4, w + .4, 0, 1, .5, 1.1, MERMER, 1); y.duvar(mx, mz, w, w, 1, G, .54, 1.05, TAS, .7);
-  for (const q of [0, 1, 2, 3]) { const Q = y.yuz(mx, mz, q, w / 2); for (const h of [4.6, 9.2, 13.4]) y.yuzey(Q, -w / 2 - .06, w / 2 + .06, h, h + .2, 0, .12, 1.1, .2, MERMER); for (const [h, k] of [[1.9, 2], [10, 2.7]]) { for (const s of [-1, 1]) y.goz(Q, s * .62, h + .2, .82, k - .5, u => nal(u, 12, .38), { e: .18, c: .16, sove: kb }); y.yuzey(Q, -1.55, 1.55, h - .15, h + .05, 0, .2, 1, .2, MERMER); } for (let i = 0; i < 9; i++) for (let j = 0; j < 7; j++) if ((i + j) % 2 === 0) { const t = (j - 3) * .5, b = 5.05 + i * .44, z = (u, v, o) => Q(t + u, b + .22 + v, o), e = .27, c = .24; y.alti([z(0, -c, .1), z(e, 0, .1), z(e, 0, 0), z(0, -c, 0), z(-e, 0, .1), z(0, c, .1), z(0, c, 0), z(-e, 0, 0)], (i + j) % 4 ? MERMER : TAS, b); } y.yuzey(Q, -w / 2, w / 2, 13.6, G - .1, 0, .09, .5, .45, CINI, false); y.yuzey(Q, -w / 2 - .15, w / 2 + .15, G - .1, G + .15, -.6, .2, 1, .25, MERMER); y.dendan(Q, -w / 2, w / 2, 5, G + .15, .95, -.35, .05, TAS, 4); }
-  y.cati(mx, mz, w, w, G, .1, 1.4, TAS); y.duvar(mx, mz, 2.3, 2.3, G + .1, 18, .5, .8, TAS, .5); for (const q of [0, 1, 2, 3]) { const Q = y.yuz(mx, mz, q, 1.15); y.goz(Q, 0, G + 1.1, .95, 1.7, u => nal(u, 12, .38), { e: .2, sove: kb }); y.yuzey(Q, -1.15, 1.15, 17.5, 17.9, 0, .07, .46, .4, CINI, false); y.dendan(Q, -1.2, 1.2, 4, 18.15, .5, -.2, .08, TAS, 3); } y.duvar(mx, mz, 2.55, 2.55, 17.95, 18.15, .2, .9, MERMER, .5); y.kirma(mx, mz, 2, 2, .1, .1, 18.2, 20.3, 7, .42, SIR, { kal: .1 }); for (const [h, k] of [[20.35, .34], [20.9, .26], [21.34, .18]]) y.kubbeTop(mx, h, mz, k); y.donel(mx, mz, [[.04, 20.2], [.03, 22.3]], 6, ALTIN, .03);
-  y.basamak(y.yuz(0, 0, 0, zo + .5), -5, 5, .5, 3, 0, .45); return y.bitir(100);
-}
 Eser.prototype.kubbeTop = function (x, h, z, r) { this.donel(x, z, Array.from({ length: 7 }, (_, i) => { const f = -PI / 2 + PI * i / 6; return [Math.max(.03, r * Math.cos(f)), h + r + r * Math.sin(f)]; }), 10, ALTIN, r * .4); };
 
 /* ---------- Medine: beyaz mermer revaklar, yeşil kubbe, kademeli minareler, açılan gölgelikler ---------- */
@@ -207,24 +135,6 @@ function medine() {
   y.basamak(y.yuz(0, 0, 0, .8 + (D + 7) / 2), -3, 3, .3, 2, 0, .5); return y.bitir(100);
 }
 
-/* ---------- Kapadokya: tüf taşından oyma revak, basık kubbe, dört sütunlu köşk minare ---------- */
-function kapadokya() {
-  const y = new Eser(), T = 1.5, W = 12, D = 9.6, S = 6.9, Z = -1.8, zo = Z + D / 2;
-  y.duvar(0, 0, 15.6, 14.6, 0, T - .2, .52, 1.25, TAS, 2.4); y.duvar(0, 0, 15.9, 14.9, T - .2, T, .2, 1.5, MERMER, 3); y.cati(0, zo + 2, 15.4, 4.6, T - .1, .1, 1.5, MERMER);
-  y.duvar(0, Z, W, D, T, S, .54, 1.1); for (const q of [1, 2, 3]) { const P = y.yuz(0, Z, q, (q % 2 ? W : D) / 2), L = q % 2 ? D : W; for (const t of [-1, 0, 1]) y.goz(P, t * L * .3, T + 1, 1.15, 2.9, sivri, { e: .26, c: .16 }); y.yuzey(P, -L / 2, L / 2, 5.95, 6.5, 0, .1, .55, .55, CINI, false); }
-  y.duvar(0, Z, W + .35, D + .35, S - .4, S - .18, .22, 1.2, MERMER, .7); y.duvar(0, Z, W + .7, D + .7, S - .18, S + .1, .28, 1.2, MERMER, .9); y.cati(0, Z, W, D, S + .1, .12, 1.6, TAS);
-  // oyma revak: kalın sütunlar, köşeleri kabartmalı
-  const P = y.yuz(0, zo, 0), q = 3.5, w = W - .7; y.revakP(P, -w / 2, w / 2, 3, T, 4.05, 6.15, q, .75, { r: .32, e: .34, h: .42, u: .5, tur: (i, j) => (i + j) % 2 ? CINI : TAS, sut: TAS, sn: 14 }); for (const s of [1, 3]) y.revakP(y.yuz(0, zo + q / 2, s, w / 2), -q / 2 + (s === 1 ? .38 : .1), q / 2 - (s === 1 ? .1 : .38), 1, T, 4.05, 6.15, 0, .7, { r: .3, e: .32, uc: [0, 0], h: .42 });
-  for (const [s, L, o, Q] of [[0, w + .8, q + .38, P], [1, q + .4, w / 2 + .36, y.yuz(0, zo + q / 2 + .2, 1)], [3, q + .4, w / 2 + .36, y.yuz(0, zo + q / 2 + .2, 3)]]) { y.yuzey(Q, -L / 2, L / 2, 6.15, 6.55, o - .7, o, .4, .4, (i, j) => j % 2 ? CINI : MERMER, false); y.yuzey(Q, -L / 2 - .15, L / 2 + .15, 6.55, 6.78, o - .8, o + .18, 1.2, .23, MERMER); y.yuzey(Q, -L / 2 - .3, L / 2 + .3, 6.78, 7, o - .9, o + .36, 1.2, .22, MERMER); } y.cati(0, zo + q / 2, w, q, 6.85, .14, 1.5, TAS);
-  y.goz(P, 0, T, 1.9, 3.5, sivri, { ic: KOYU, e: .36, c: .24, esik: false }); for (const s of [-1, 1]) { y.yuzey(P, s > 0 ? .02 : -.92, s > 0 ? .92 : -.02, T, 4, .06, .14, .45, .5, AHSAP, false); y.goz(P, s * 3.75, T + .9, 1.3, 2.7, sivri, { e: .24 }); }
-  // kubbe
-  y.duvar(0, Z, 8.6, 8.6, S + .2, 7.75, .27, 1.05, TAS); y.halka(0, Z, 4.25, 4.15, 7.75, 8.05, 16, MERMER, .8); y.silindir(0, Z, 3.95, 8.05, 9.7, 28, .42); for (let i = 0; i < 12; i++) y.goz(y.yuz(0, Z, i / 3 + 1 / 6, 3.93), 0, 8.3, .7, 1.2, sivri, { e: .13, c: .1, n: 6 }); y.halka(0, Z, 4.2, 4.25, 9.7, 9.95, 28, MERMER, .6); y.kabuk(0, Z, sogan(3.95, 9.95, 3, 0), 32, 9, TAS, { alem: 1 });
-  // köşk minare: kare gövde, dört sütun üstünde piramit külah
-  const mx = -W / 2 - .7, mz = Z - D / 2 + 1.5, w2 = 2.5; y.duvar(mx, mz, w2 + .3, w2 + .3, 0, T + .4, .5, .95, TAS, .8); y.duvar(mx, mz, w2, w2, T + .4, 11, .52, .9, TAS, .7); for (const s of [0, 1, 2, 3]) { const Q = y.yuz(mx, mz, s, w2 / 2); y.goz(Q, 0, 8.4, .7, 1.7, sivri, { e: .16 }); y.yuzey(Q, -w2 / 2 - .05, w2 / 2 + .05, 7.4, 7.6, 0, .1, 1.3, .2, MERMER); y.yuzey(Q, -w2 / 2, w2 / 2, 10.35, 10.85, 0, .08, .5, .5, CINI, false); for (let k = 0; k < 3; k++) y.levha(Q, -w2 / 2 - .1 - k * .13, w2 / 2 + .1 + k * .13, 11 + k * .16, 11.16 + k * .16, -.6, .1 + k * .13, MERMER); y.korkuluk(Q, -w2 / 2 - .2, w2 / 2 + .2, 11.48, .85, .22, MERMER, .34); }
-  for (const a of [-1, 1]) for (const b of [-1, 1]) y.sutunN(mx + a * .95, mz + b * .95, .2, 11.48, 14.1, TAS); for (const s of [0, 1, 2, 3]) { const Q = y.yuz(mx, mz, s, .95), l = sivri(1.45, 10); y.yay(Q, 0, 14.1, l, .2, -.22, .24, MERMER); y.kose(Q, 0, 14.1, l, .2, -1.2, 1.2, 15.4, -.2, .2, TAS, .32, .6); } y.duvar(mx, mz, 2.7, 2.7, 15.4, 15.6, .2, .9, MERMER, .9); y.duvar(mx, mz, 3, 3, 15.6, 15.8, .2, 1, MERMER, 1); y.kirma(mx, mz, 2.7, 2.7, .12, .12, 15.8, 19.4, 9, .6, (i, j) => i % 3 === 2 ? MERMER : TAS, { kal: .1 }); y.alemB(mx, mz, 19.35, .75);
-  y.basamak(y.yuz(0, 0, 0, 7.4), -2.2, 2.2, T, 7, 0, .4); for (const s of [-1, 1]) { const Q = y.yuz(s * 2.55, 7.4, 0); for (let i = 0; i < 4; i++) y.levha(Q, -.3, .3, 0, T + .35 - i * .38, i * .75, (i + 1) * .75, TAS); } return y.bitir(100);
-}
-
 /* ---------- Japon bahçesi: brüt beton, ahşap kafes perde, sade kubbe, ışık yarıklı kule ---------- */
 function japon() {
   const y = new Eser(), T = .7, S = 5.5; // sofa döşemesi
@@ -243,4 +153,4 @@ function japon() {
   for (const [i, x] of [[0, 5.8], [1, 5.9]]) y.levha(y.yuz(x, 6.9, 0), -1.7, 1.7, 0, T - .24 - i * .22, i * .6, (i + 1) * .6 + .1, MERMER); return y.bitir(100);
 }
 /* Haliç: selatin camii uygulamadakinin aynısıdır, minareleri arasında mahya hep asılıdır */
-export const ESERLER = { karadeniz, hazar, semerkant, harput, endulus, medine, kapadokya, japon, halic: () => YAPILAR[3][2]() };
+export const ESERLER = { karadeniz, harput, medine, japon }; // Haliç'te selatin camiinin kendisi yükselir

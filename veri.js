@@ -8,15 +8,22 @@ export const YAPILAR = [['Çeşme', 7], ['Mescit', 21], ['Cami', 40], ['Selatin 
 export const TUR = { v: 'Vaktinde', c: 'Cemaatle', k: 'Kaza' };
 
 // Temalar: r yapının renkleri [taş, kurşun, altın, koyu, mermer], b bugünün taşı, v vurgu, bg zemin; a açık görünümde değişenler
+const T = (ad, yapiAdi, v, bg, r, ek, a, o) => ({ ad, yapiAdi, v, bg, r, ek, b: '#ffffff', stil: 0, zemin: '#1c2026', rihtim: '#9c9a96', su: true, a, ...o });
 export const TEMA = {
-  tas: { ad: 'Taş', v: '#e2cfa6', bg: '#000000', r: ['#cdb68a', '#738792', '#d9a02e', '#15130f', '#ded3bd'], b: '#ffffff', stil: 0, zemin: '#1a1815', a: { v: '#7d5c1f', bg: '#f5f0e6', zemin: '#d8cdb8', b: '#fffdf6' } },
   cini: { ad: 'Çinili', v: '#45c4ba', bg: '#000000', r: ['#e6e1d3', '#168f8a', '#e0aa38', '#0d1430', '#f3efe4'], b: '#ff6f4a', stil: 3, zemin: '#11161c', a: { v: '#0b6f6a', bg: '#eaf4f2', zemin: '#c3dad7' } },
-  pafta: { ad: 'Pafta', v: '#ff9a62', bg: '#000000', r: ['#e6dcc4', '#6d93a8', '#e3a93a', '#0a0a0c', '#f5efe0'], b: '#ff8748', stil: 2, zemin: '#000', duz: true, a: { v: '#ad4413', bg: '#f6f3ec' } },
-  mavi: { ad: 'Bebek mavisi', v: '#a9d8f7', bg: '#0a1826', r: ['#e2e9ee', '#7db4dc', '#dcb655', '#0e1620', '#f6f9fb'], b: '#4fb0f2', stil: 0, zemin: '#152b40', a: { v: '#1b5f94', bg: '#d6eafa', zemin: '#a9cde8' } },
   // su: yapı Boğaz kıyısında rıhtıma oturur, selatin camiinin yerini Ortaköy Camii alır
   ortakoy: { ad: 'Ortaköy', v: '#f4b79a', bg: '#07131f', r: ['#efe6d6', '#8ba0ad', '#dcae4a', '#0d141b', '#faf5ea'], b: '#ff8f6b', stil: 0, zemin: '#123247', rihtim: '#9c9a96', su: true, a: { v: '#a5431f', bg: '#e3edf3', zemin: '#a8c6d6' } },
-  lila: { ad: 'Lila', v: '#d3b9f5', bg: '#1a1228', r: ['#eae2ee', '#967abf', '#ddb258', '#140e1c', '#f8f4fa'], b: '#b583f5', stil: 0, zemin: '#2c1f42', a: { v: '#6b3fa6', bg: '#ece2f9', zemin: '#cbb6e6' } },
+  // eser: diyarın yapısı, manzarası ve çevresi (eserler.js, manzara.js, cevre.js); ek: [ahşap, ikinci taş, tuğla ve kiremit, sır, çininin zemini]; dok: öteki yapılarda taş ve kurşunun yerine geçen malzeme
+  karadeniz: T('Karadeniz', 'Ahşap Cami', '#a9cfae', '#0a1413', ['#8d9089', '#56636b', '#d2a044', '#120d08', '#a9aba2'], ['#8f6340', '#523622', '#7a4a30', '#3f7d6c', '#d8c9a4'], { v: '#2f6045', bg: '#e4eeea' }, { b: '#ffd27a', dok: [7, 1] }),
+  harput: T('Harput', 'Ulu Cami', '#f0b184', '#160d0c', ['#cfa878', '#6f6a68', '#d39a3a', '#160e09', '#e2c79c'], ['#6e4226', '#d29a68', '#9c5638', '#2f8f8c', '#22607a'], { v: '#934820', bg: '#f6ebdf' }, { b: '#fff0d6', dok: [0, 1] }),
+  medine: T('Medine', 'Yeşil Kubbeli Mescit', '#9fd8b0', '#0b1316', ['#efe8da', '#2f8a5c', '#dcb04c', '#10120f', '#fbf7ee'], ['#70422a', '#c79f86', '#a06a48', '#1f8a55', '#2f8f68'], { v: '#1f6b45', bg: '#eef3ec' }, { b: '#ffd98a', dok: [0, 12] }),
+  japon: T('Japon bahçesi', 'Beton ve Ahşap Mescit', '#ee9c8c', '#0f1414', ['#c9c5bc', '#4b4f52', '#cfa04a', '#17110b', '#ebe7dd'], ['#b9824f', '#5e3b24', '#8a5a38', '#7f8f7a', '#a9553c'], { v: '#a2382c', bg: '#edf0ea' }, { b: '#f2806a', dok: [0, 1] }),
+  halic: T('Haliç', 'Selatin camii', '#f7cf7e', '#070b1a', ['#dccaa6', '#76869a', '#dda63a', '#11100f', '#ece2cd'], ['#8a5a34', '#b58a5a', '#a4502f', '#2f7f9a', '#2b4f8f'], { v: '#7a5312', bg: '#eceef5' }, { b: '#ffffff', dok: [0, 1], mahya: true }),
 };
+for (const k of ['karadeniz', 'harput', 'medine', 'japon', 'halic']) TEMA[k].eser = k;
+// Kaldırılan temaların kayıtlarda karşılığı: Taş'ın taşı Haliç'te sürer
+const ESKI = { tas: 'halic', lila: 'halic', mavi: 'ortakoy', pafta: 'cini' };
+export const temaAl = k => Object.hasOwn(TEMA, k) ? k : ESKI[k] || 'halic';
 // Temanın koyu ya da açık hâli
 export const gorunum = (k, acik) => ({ ...TEMA[k], ...(acik ? TEMA[k].a : {}), acik: !!acik });
 const kar = (a, b, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - p) + parseInt(b.slice(i, i + 2), 16) * p).toString(16).padStart(2, '0')).join('');
