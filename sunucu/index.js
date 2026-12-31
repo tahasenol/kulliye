@@ -7,7 +7,7 @@ import { anahtarUret, gonder } from './webpush.js';
 
 const KOKEN = ['https://tahasenol.github.io'], AD = { s: ['Sabah', 'Sabahın'], o: ['Öğle', 'Öğlenin'], c: ['Cuma', 'Cumanın'], i: ['İkindi', 'İkindinin'], a: ['Akşam', 'Akşamın'], y: ['Yatsı', 'Yatsının'], h: ['Sahur', 'Sahurun'] };
 const PUSH = /^https:\/\/([\w-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
-const GEC = 15 * 6e4, KOD = 10 * 6e4, UZUN = 90 * 864e5, KOTA = 10, KODKOTA = 30, YENI = 60, YEDEK = 425 * 864e5;
+const GEC = 15 * 6e4, KOD = 10 * 6e4, UZUN = 90 * 864e5, KOTA = 10, KODKOTA = 30, YENI = 60, YEDEK = 425 * 864e5, ARA = [30, 60, 120, 240, 360].map(x => x * 1e3);
 
 export class Abone extends DurableObject {
   /* sınır: aynı bağlantıdan dakikada en çok kota istek. Yalnız bellekte sayılır, adres saklanmaz */
@@ -34,13 +34,16 @@ export class Abone extends DurableObject {
   /* yedek: başka telefon kodla devralınca (n eşleşir) eski telefonun yazması reddedilir, yeni kayıtların üstüne yazamaz */
   async yYaz({ n, c, g }, ag) { if (!await this.yerVar('y', ag)) return null; const e = await this.ctx.storage.get('y'); if (e && e.c !== c && e.n !== n) return 0; const y = { n: (e?.n || 0) + 1, c, g, t: Date.now() }; await this.ctx.storage.put('y', y); await this.ctx.storage.setAlarm(Date.now() + YEDEK); return y.n; }
   async yOku() { const e = await this.ctx.storage.get('y'); return e ? { n: e.n, t: e.t, g: e.g } : null; }
+  /* Bildirim servisi yanıt vermezse aralıklarla (ARA) yeniden denenir, sonra vazgeçilip sıradaki hatırlatma kurulur; zincir hiçbir hatada kopmaz */
   async alarm() {
-    const d = await this.ctx.storage.get('d'); if (!d || !d.olay.length && !d.dene) return this.ctx.storage.deleteAll(); const t = Date.now(), gelen = d.olay.filter(o => o.t <= t), dene = d.dene <= t; if (!gelen.length && !dene) return this.kur(d); if (dene) delete d.dene; d.olay = d.olay.filter(o => o.t > t);
+    const d = await this.ctx.storage.get('d'); if (!d || !d.olay.length && !d.dene) return this.ctx.storage.deleteAll(); const t = Date.now(), gelen = d.olay.filter(o => o.t <= t), dene = d.dene <= t; if (!gelen.length && !dene) return this.kur(d); const kalan = d.olay.filter(o => o.t > t);
     let m = null; for (const o of gelen) if (t - o.t < GEC && !d.kil.includes(o.k + o.v[0].replace('c', 'o'))) m = o.v === 'h' ? { b: `İmsaka ${o.dk} dakika`, y: `Külliye sahur hatırlatması. İmsak ${o.s}.`, e: 'vakit' } : o.dk ? { b: `${AD[o.v][1]} çıkmasına ${o.dk === 60 ? '1 saat' : o.dk + ' dakika'}`, y: 'Külliye namaz hatırlatması. Kıldıysan vakti işaretleyebilirsin.', e: 'vakit' } : { b: `${AD[o.v][0]} vakti girdi`, y: `Külliye namaz hatırlatması. Vakit ${o.s}.`, e: 'vakit' };
-    if (dene) m ??= { b: 'Külliye deneme bildirimi', y: 'Namaz vakti hatırlatmaları böyle görünecek.', e: 'deneme' }; if (!m && !d.olay.length) m = { b: 'Külliye hatırlatmaları durdu', y: 'Bir süredir girilmediği için namaz vakti hatırlatmalarına ara verildi. Uygulamaya girince yeniden başlar.', e: 'vakit' };
-    else if (m && gelen.length && !d.olay.length) m.y += ' Planlanan hatırlatmalar bununla bitti, uygulamaya girince yenilenir.';
-    if (m) { const r = await gonder(d.sub, m, await this.env.ABONE.get(this.env.ABONE.idFromName('vapid')).anahtar(), 1800); if (r.status === 404 || r.status === 410) return this.sil(); if (r.status >= 500 || r.status === 429) throw Error('push ' + r.status); if (!r.ok) console.log('push', r.status, (await r.text()).slice(0, 200)); }
-    await this.ctx.storage.put('d', d); await this.kur(d);
+    if (dene) m ??= { b: 'Külliye deneme bildirimi', y: 'Namaz vakti hatırlatmaları böyle görünecek.', e: 'deneme' }; if (!m && !kalan.length) m = { b: 'Külliye hatırlatmaları durdu', y: 'Bir süredir girilmediği için namaz vakti hatırlatmalarına ara verildi. Uygulamaya girince yeniden başlar.', e: 'vakit' };
+    else if (m && gelen.length && !kalan.length) m.y += ' Planlanan hatırlatmalar bununla bitti, uygulamaya girince yenilenir.';
+    let tekrar = false; if (m) try { const r = await gonder(d.sub, m, await this.env.ABONE.get(this.env.ABONE.idFromName('vapid')).anahtar(), 1800); if (r.status === 404 || r.status === 410) return this.sil(); tekrar = r.status >= 500 || r.status === 429; if (!r.ok) console.log('push', r.status, (await r.text()).slice(0, 200)); } catch (h) { tekrar = true; console.log('push', String(h)); }
+    const y = await this.ctx.storage.get('d'); if (!y) return; // gönderirken uygulama kaydı değiştirmiş ya da silmiş olabilir, yenisi ezilmez
+    if (tekrar && (y.hata || 0) < ARA.length) { const ara = ARA[y.hata || 0], son = y.olay.find(o => o.t > t)?.t ?? Infinity; y.hata = (y.hata || 0) + 1; await this.ctx.storage.put('d', y); return this.ctx.storage.setAlarm(Math.max(Date.now() + 500, Math.min(Date.now() + ara, son))); }
+    delete y.hata; if (y.dene <= t) delete y.dene; y.olay = y.olay.filter(o => o.t > t); await this.ctx.storage.put('d', y); await this.kur(y);
   }
 }
 

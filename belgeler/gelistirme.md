@@ -96,7 +96,7 @@ Ayarlar, Yedek bölümünden açılır ve 16 harfli bir kurtarma kodu verir. Kay
 
 ## Hatırlatma sunucusu
 
-`sunucu/` klasörü ücretsiz bir Cloudflare Worker'dır. Bir kişinin kurması yeterlidir, uygulamayı kullanan herkese o sunucu hizmet eder. Cloudflare panelinde Workers bölümünden bu depo bağlanır, kök klasör `sunucu` seçilir. Çıkan adres `hatir.js` içindeki `SUNUCU` değerine yazılır. Bildirim anahtarını sunucu kendisi üretir ve saklar. Ayarlar'daki Deneme bildirimi birkaç saniye sonra bu sunucudan gerçek bir bildirim yollar. Kötüye kullanıma karşı aynı bağlantıdan günde en çok 60 yeni kayıt (bildirim, widget, yedek) açılır, dakikada en çok 30 eşleştirme kodu konur; var olan kayıtların güncellenmesi sınırlanmaz. Bildirimin sesini telefon belirler; uygulama açıkken vakit girince `ses.js` içindeki taş, ney ya da kudüm sesi çalar.
+`sunucu/` klasörü ücretsiz bir Cloudflare Worker'dır. Bir kişinin kurması yeterlidir, uygulamayı kullanan herkese o sunucu hizmet eder. Cloudflare panelinde Workers bölümünden bu depo bağlanır, kök klasör `sunucu` seçilir. Çıkan adres `hatir.js` içindeki `SUNUCU` değerine yazılır. Bildirim anahtarını sunucu kendisi üretir ve saklar. Ayarlar'daki Deneme bildirimi birkaç saniye sonra bu sunucudan gerçek bir bildirim yollar. Kötüye kullanıma karşı aynı bağlantıdan günde en çok 60 yeni kayıt (bildirim, widget, yedek) açılır, dakikada en çok 30 eşleştirme kodu konur; var olan kayıtların güncellenmesi sınırlanmaz. Bildirim servisi yanıt vermezse gönderim on dört dakika içinde beş kez daha denenir, olmazsa o hatırlatma atlanır ve sıradaki kurulur. Bildirimin sesini telefon belirler; uygulama açıkken vakit girince `ses.js` içindeki taş, ney ya da kudüm sesi çalar.
 
 ## Widget
 
@@ -107,3 +107,5 @@ Ayarlar, Yedek bölümünden açılır ve 16 harfli bir kurtarma kodu verir. Kay
 ## Sınama
 
 `node test/sinama.mjs` uygulamayı gerçek tarayıcıda uydurma kayıtlarla açar: sekme çakışması, yedekten dönüş, bozuk kayıt, karşılama, çift dokunuş, arka plana geçişte yedek, geçici şehir ve takvimsiz saat uyarısı denetlenir. Adından bir parça verilirse yalnız o sınama çalışır: `node test/sinama.mjs çift`. Kayıt biçimine ya da hesaba dokunan her değişiklikten sonra çalıştır.
+
+Sunucuya dokunan değişiklikten sonra `node test/hatirlatma.mjs` çalıştır: bildirim servisi arızası, vazgeçme ve gönderirken gelen kayıt uydurma saatle denetlenir, tarayıcı gerekmez.

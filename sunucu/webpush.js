@@ -14,5 +14,5 @@ export async function sifrele(sub, metin) {
 export async function gonder(sub, veri, vapid, ttl) {
   const j = o => b64(enc.encode(JSON.stringify(o))), g = j({ typ: 'JWT', alg: 'ES256' }) + '.' + j({ aud: new URL(sub.endpoint).origin, exp: Math.floor(Date.now() / 1e3) + 12 * 3600, sub: 'https://tahasenol.github.io/kulliye/' });
   const imza = b64(await S.sign({ name: 'ECDSA', hash: 'SHA-256' }, await S.importKey('jwk', vapid.ozel, ES, false, ['sign']), enc.encode(g)));
-  return fetch(sub.endpoint, { method: 'POST', headers: { TTL: String(ttl), Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: `vapid t=${g}.${imza}, k=${vapid.acik}` }, body: await sifrele(sub, JSON.stringify(veri)) });
+  return fetch(sub.endpoint, { method: 'POST', signal: AbortSignal.timeout(20000), headers: { TTL: String(ttl), Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: `vapid t=${g}.${imza}, k=${vapid.acik}` }, body: await sifrele(sub, JSON.stringify(veri)) });
 }
