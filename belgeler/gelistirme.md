@@ -54,7 +54,7 @@ Karşılamada “Beş vakti düzenli kılıyorum” diyen kişi de çeşmenin il
 
 `three/three.js`, three.js'in yalnız kullanılan parçalarından derlenir. Yeni bir parça gerekirse `three/giris.js` listesine eklenir ve `three@0.188.0` ile `esbuild` kurulu bir klasörde yeniden üretilir: `npx esbuild giris.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.js`.
 
-Bugün ve Seri ekranında aşağı çekip bırakınca (Bugün'de üstteki kubbe simgesine dokununca da) yapı ve sağ üstteki mühür baştan kurulur, mühür kendi çevresinde döner; günün ilk açılışında kendiliğinden kurulur. Kişi bunu iki kez yapana kadar sayfa her açılışta bir kez kendi iner ve hareketi gösterir (`kulliye-cek`).
+Bugün ve Seri ekranında aşağı çekip bırakınca (seri sayısının sağındaki kubbe simgesine dokununca da) yapı ve sağ üstteki mühür baştan kurulur, mühür kendi çevresinde döner; günün ilk açılışında kendiliğinden kurulur. Kişi bunu iki kez yapana kadar sayfa her açılışta bir kez kendi iner ve hareketi gösterir (`kulliye-cek`).
 
 İlk açılışta, üç boyutlu motor inene kadar yapının silueti `simge/karsilama-0.avif` görünür, sonra yapı taş taş kurulur; üç boyutlu çizimi açamayan tarayıcıda bitmiş hâli `simge/karsilama.avif` görünür. Yapıların görünüşü değişirse `tanitim/karsilama.cjs` ile yeniden üretilir.
 
