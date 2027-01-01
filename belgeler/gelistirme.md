@@ -58,6 +58,8 @@ Bugün ve Seri ekranında aşağı çekip bırakınca (seri sayısının sağın
 
 İlk açılışta, üç boyutlu motor inene kadar yapının silueti `simge/karsilama-0.avif` görünür, sonra yapı taş taş kurulur; üç boyutlu çizimi açamayan tarayıcıda bitmiş hâli `simge/karsilama.avif` görünür. Yapıların görünüşü değişirse `tanitim/karsilama.cjs` ile yeniden üretilir.
 
+Kılınmamış vaktin son yarım saatinde (ikindide kerahat girince) geri sayım sarı, son on beş dakikada kırmızı olur. Özetteki 30 ve 90 günlük döküm en çok kaçan vakti gösterir: en az on dört gün kayıt, üç kaçan ve onda bir pay aranır; geçmişten doldurulan günler sayılmaz.
+
 iPhone'da ana ekrandan açılan uygulamada `100svh` durum çubuğu kadar kısa döner; gerçek yükseklik ölçülüp `--boy` değişkenine yazılır, tam boy ekranlar onu kullanır.
 
 Yeni bir `.js` dosyası eklenince `sw.js` içindeki listeye ve `index.html` önyüklemelerine de yazılır, yoksa çevrimdışı açılmaz.
@@ -99,6 +101,8 @@ Ayarlar, Yedek bölümünden açılır ve 16 harfli bir kurtarma kodu verir. Kay
 `sunucu/` klasörü ücretsiz bir Cloudflare Worker'dır. Bir kişinin kurması yeterlidir, uygulamayı kullanan herkese o sunucu hizmet eder. Cloudflare panelinde Workers bölümünden bu depo bağlanır, kök klasör `sunucu` seçilir. Çıkan adres `hatir.js` içindeki `SUNUCU` değerine yazılır. Bildirim anahtarını sunucu kendisi üretir ve saklar. Ayarlar'daki Deneme bildirimi birkaç saniye sonra bu sunucudan gerçek bir bildirim yollar. Kötüye kullanıma karşı aynı bağlantıdan günde en çok 60 yeni kayıt (bildirim, widget, yedek) açılır, dakikada en çok 30 eşleştirme kodu konur; var olan kayıtların güncellenmesi sınırlanmaz. Bildirim servisi yanıt vermezse gönderim on dört dakika içinde beş kez daha denenir, olmazsa o hatırlatma atlanır ve sıradaki kurulur. Bildirimin sesini telefon belirler; uygulama açıkken vakit girince `ses.js` içindeki taş, ney ya da kudüm sesi çalar.
 
 ## Widget
+
+`widget/widget.js` Claude'da “Külliye” adlı widget artifact'ında yayımlanır; buradaki kopya değişince orası da yenilenir.
 
 `widget/widget.js`, Claude uygulamasının ana ekran ve kilit ekranı widget'ıdır. Uygulamaya altı haneli kodla bir kez bağlanır (Ayarlar, Widget); `bag.js` özeti sunucuya koyar, widget'taki işaretleri geri alır. Sunucuda bağlı widget için seri, toplam vakit, tema, son iki günün işaretleri ve bir aylık vakitler durur; doksan gün kullanılmazsa silinir.
 
