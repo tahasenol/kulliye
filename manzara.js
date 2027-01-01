@@ -9,6 +9,7 @@ const U = { yansi: { value: null }, uf: { value: null }, ty: { value: 0 }, boy: 
 const DOGA = {
   karadeniz: ['#6f9188', '#1f4a3a', '#c3d2cf', '#5d7f7c', '#f2f7f4', '#2f5a44'], harput: ['#a88a78', '#8a5f45', '#c09a72', '#7a5638', '#ffe0b0', '#6b4a38'],
   medine: ['#b08f88', '#94685a', '#d9cbbd', '#a59a90', '#fff6e6', '#6f7a52'], japon: ['#93a69a', '#4a6a4c', '#a9b8b0', '#33484a', '#f4f6ee', '#b5392e'], halic: ['#6c7f9c', '#3a4a66', '#6d93b0', '#17374f', '#ffe6b8', '#50617e'],
+  babur: ['#b59a94', '#4f5a44', '#d8b9a8', '#4d6a72', '#ffe9d2', '#a4533f'],
 };
 const ISIK = { sabah: [[1, .8, .86], .62, '#93748a', .45], gunduz: [[.95, 1, 1.05], .7, '#5f8fac', 0], ikindi: [[1.08, .95, .76], .74, '#a5917c', 0], aksam: [[1.04, .68, .62], .56, '#a8685e', .75], gece: [[.46, .56, .95], .38, '#2a3f6d', 1] };
 const ISIKA = { sabah: [[1.05, .95, .97], 1.12, '#efcfc8', .1], gunduz: [[1, 1.02, 1.04], 1.18, '#cde2ee', 0], ikindi: [[1.08, 1.01, .9], 1.16, '#eedfc2', 0], aksam: [[1.1, .9, .85], 1.04, '#efbf9f', .3], gece: [[.72, .8, 1.12], .92, '#a4b0d8', .85] };
@@ -56,9 +57,28 @@ const UFUK = {
   float a=0.;for(int i=0;i<4;i++){float X=i==0?.36:i==1?-.37:i==2?-1.3:2.15,s=i==0?.23:i==1?.17:i==2?.25:.24;float T=.05+.012*sin(X/TUR*12.566+.4);T+=.055*exp(-pow((X-.36)/.26,2.))+.045*exp(-pow((X+1.15)/.35,2.))+.05*exp(-pow((X-2.2)/.4,2.));a=max(a,camii(vec2(b-X,y-T+.012)/s,px/s));}
   vec3 u=mix(uzak,kopru,.35);koy(c,u,max(a,alti(y,s0+ev0,px)));{vec2 q=vec2(b-1.2,y);float g=max(kt(q,vec2(0.,.07),vec2(.017,.07),px),step(.14,y)*cz(q.x,.046*max(0.,1.-(y-.14)/.045),px));g=max(g,kt(q,vec2(0.,.128),vec2(.0195,.003),px));koy(c,mix(uzak,yakin,.5),g);}
   koy(c,mix(c.rgb,vec3(1.,.8,.5),.5),lamba*a*.5*exp(-pow((y-.12)/.05,2.)));koy(c,mix(uzak,yakin,.6),alti(y,s1+ev1,px));isikl(c,vec2(b,y),vec2(.0098,.0078),.42,max(s0+ev0,s1+ev1)-.004,px);c.rgb=mix(c.rgb,su1,(.34-.2*lamba)*exp(-max(y,0.)*26.));`,
+  babur: `// uzak ova ve alçak tepeler
+  for(int k=0;k<2;k++){float K=float(k);float s=mix(.082,.05,K)+(.016-.006*K)*sin(f*(3.+K*2.)+K*2.+1.)+.008*sin(f*9.+K);vec3 r=mix(uzak,su1,.5-.2*K);koy(c,r*(1.+.07*yamac(vec2(b,y),20.)),alti(y,s,px));koy(c,su1,.5*exp(-pow((y-.02)/.03,2.))*step(y,s));}
+  // karşı kıyıda beyaz türbe: soğan kubbe, dört minare, kızıl kapı köşkleri
+  for(int i=0;i<2;i++){float X=i==0?.385:-1.75,s=i==0?.22:.2;vec2 q=(vec2(b-X,y-.018))/s;float P=px/s;if(abs(q.x)<1.1&&q.y<1.&&q.y>-.1){vec3 mr=mix(pirilti,uzak,.18+.34*step(.95,lamba))*(.80+.2*smoothstep(.25,-.3,q.x)),go=mix(mr,uzak*.62,.62);vec4 d=c;
+   koy(c,mix(mr,kopru,.25),kt(q,vec2(0.,.03),vec2(.62,.03),P));koy(c,mr*.94,kt(q,vec2(0.,.10),vec2(.54,.045),P));koy(c,mr,kt(q,vec2(0.,.265),vec2(.29,.125),P));koy(c,mr*1.03,kt(q,vec2(0.,.285),vec2(.105,.155),P));
+   for(int j=0;j<5;j++){float J=float(j)-2.;if(j==2){vec2 e=q-vec2(0.,.15);koy(c,go,step(0.,e.y)*cz(e.x,.132*sqrt(max(0.,1.-pow(max(0.,(e.y-.10)/.13),1.6)))*step(e.y,.23),P));}else for(int m=0;m<2;m++){vec2 e=q-vec2(abs(J)>1.5?sign(J)*.245:sign(J)*.155,.155+.115*float(m));koy(c,go,step(0.,e.y)*cz(e.x,.054*sqrt(max(0.,1.-pow(max(0.,(e.y-.04)/.045),1.6)))*step(e.y,.085),P));}}
+   for(int j=0;j<3;j++){vec2 e=q-vec2(j==0?0.:j==1?-.2:.2,.39);float R=j==0?.135:.052,T=e.y/R;koy(c,mr*.97,kt(e,vec2(0.,R*.3),vec2(R*.84,R*.32),P));T=(T-.6)/2.1;float w=T<0.||T>1.?0.:R*(T<.24?mix(.84,1.,sin(T/.24*1.5708)):pow(max(0.,1.-pow((T-.24)/.76,1.5)),.85));koy(c,mr*(1.06-.3*smoothstep(-.2,1.,e.x/R)),step(1e-4,w)*alti(abs(e.x),w,P));koy(c,mr,cz(e.x,R*.1,P)*step(e.y,R*3.05)*step(R*2.5,e.y));}
+   for(int j=0;j<4;j++){float x=j==0?-.5:j==1?.5:j==2?-.4:.4,h=j<2?.56:.5;vec2 e=q-vec2(x,.14);float w=.026*(1.-.25*e.y/h);koy(c,mr*(j<2?1.:.92),step(0.,e.y)*step(e.y,h)*alti(abs(e.x),w,P));for(int m=1;m<4;m++)koy(c,mr*.82,kt(e,vec2(0.,h*float(m)/3.),vec2(.036,.008),P));koy(c,mr,kubb(e-vec2(0.,h+.008),.027,1.7,P));}
+   koy(c,vec3(1.,.82,.56),lamba*.16*step(.001,c.a)*(1.-step(length(c.rgb-d.rgb),.02)));}
+  }
+  // kızıl kale: burçlu uzun sur, üstünde köşkler
+  {float t=exp(-pow((b+.50)/.27,8.))+exp(-pow((b-1.6)/.55,8.));if(t>.3){float u=b*9.,r=abs(fract(u)-.5),S=.062+.022*step(r,.13);float di=.0045*step(.5,fract(b*130.));vec3 k2=mix(kopru,uzak,.42);k2*=.9+.16*smoothstep(.13,-.13,fract(u)-.5)*step(r,.13);koy(c,k2,alti(y,S+di,px));koy(c,mix(k2,pirilti,.3),cz(y-S+.012,.0022,px));vec2 e=vec2((fract(u)-.5)/9.,y-S);koy(c,k2,kt(e,vec2(0.,.011),vec2(.010,.0025),px)*step(r,.13));for(int j=0;j<3;j++)koy(c,k2,cz(e.x-float(j-1)*.0075,.0022,px)*step(0.,e.y)*step(e.y,.012));koy(c,mix(k2,pirilti,.55),kubb(e-vec2(0.,.013),.0095,1.5,px));}}
+  // mango korusu ve palmiyeler
+  for(int k=0;k<3;k++){float K=float(k),F=mix(34.,20.,K/2.),i=floor(b*F),s=.010+.004*K,dd=0.;for(int j=-1;j<2;j++){float I=i+float(j),q=h2(vec2(I,21.+K)),R=(.56+.34*q)/F,d=(b-(I+.5+.6*(h2(vec2(I,31.+K))-.5))/F)/R;if(abs(d)<1.){float t=.006+.003*K+R*(.55+.75*q)*pow(1.-d*d,.5);if(t>s){s=t;dd=d;}}}s=s*(k==2?.72:1.)+.0035*n2(vec2(b*F*9.,K));
+   float yp=n2(vec2(b*210.,y*240.+K*9.))*.6+n2(vec2(b*90.,y*110.+K))*.4;vec3 r=mix(mix(uzak,su1,.25),yakin,.38+.27*K);r*=.80-.16*dd+.30*smoothstep(s-.03,s,y)+.42*(yp-.5);koy(c,r,alti(y,s,px*1.4));koy(c,su1,.36*(1.-.3*K)*exp(-pow((y-.004)/.010,2.)));}
+  for(int k=0;k<2;k++){float F=k==0?7.:4.3,x=b*F+float(k)*.37,i=floor(x),r=h2(vec2(i,11.+float(k)));if(r>.5){float h=(k==0?.06:.085)*(.7+.5*r);vec2 q=vec2((fract(x)-.5-.3*(r-.6))/F,y);float a=cz(q.x-.006*sin(y*26.+r*6.),.0032,px)*step(y,h)*step(0.,y);vec2 d=q-vec2(.006*sin(h*26.+r*6.),h);float L=length(d),w=atan(d.y+.35*d.x*d.x/.012,d.x),yp=.5+.5*cos(w*9.);a=max(a,step(L,.026)*smoothstep(.45,.7,yp)*(1.-smoothstep(.015,.026,L)));koy(c,mix(yakin*.7,uzak,k==0?.4:.15),a);}}
+  // akşamüstü sürüleri
+  if(lamba<.9)for(int i=0;i<9;i++){float I=float(i);vec2 o=vec2(.05+.035*I-.02*mod(I,3.),.33+.018*sin(I*2.1)+.009*I);vec2 q=vec2(b,y)-o;float s=.0062*(.7+.5*h2(vec2(I,2.)));koy(c,yakin*.6,(1.-smoothstep(px*.4,px*1.5,abs(q.y-s*.7*sin(min(1.,abs(q.x)/s)*2.4)+s*.3)))*step(abs(q.x),s)*.75);}
+  isikl(c,vec2(b,y),vec2(.012,.007),.3,.03,px);c.rgb=mix(c.rgb,su1,(.5-.2*lamba)*exp(-max(y,0.)*34.));`,
 };
 /* Ufkun önündeki zemin. D: ufuktan aşağı, w: dünyadaki yer, n: dalga; c rengi, pay: yansıma payı */
-const SU = { ortakoy: 'su', karadeniz: 'bulut', harput: 'toprak', medine: 'tas', japon: 'gol', halic: 'su' }, DURUR = { toprak: 1, tas: 1 };
+const SU = { ortakoy: 'su', karadeniz: 'bulut', harput: 'toprak', medine: 'tas', japon: 'gol', halic: 'su', babur: 'gol' }, DURUR = { toprak: 1, tas: 1 };
 // Harput ovasında tarlalar
 const HARPUT = `{vec2 k=mat2(.94,.34,-.34,.94)*w*vec2(.085,.16)+(vec2(fb(w*.05),fb(w*.05+9.))-.5)*1.6;vec2 i=floor(k),f2=fract(k);float r=h2(i),e2=min(min(f2.x,1.-f2.x)*1.9,min(f2.y,1.-f2.y)),u2=1.-smoothstep(.02,.22,length(fwidth(k)));c*=mix(1.,.80+.42*r,u2);c=mix(c,c*vec3(.84,.98,.70),step(.72,h2(i+4.))*.8*u2);c*=mix(1.,.74,(1.-smoothstep(.015,.05,e2))*u2);}`;
 const ZEMIN = {

@@ -10,6 +10,7 @@ const DIYAR = {
   harput: { sabah: ['#ef9c80', .6, '#5f558e', .4, .3], gunduz: ['#dcc9a8', .36, '#4f78a4', .34, 0], ikindi: ['#f2bd7c', .5, '#6a7a98', .3, 0], aksam: ['#f5643c', .82, '#5c3468', .55, .4], gece: ['#54406c', .42, '#1b1a44', .58, 1] },
   medine: { sabah: ['#f6b0a0', .62, '#8a74b4', .42, .15], gunduz: ['#d4dce0', .36, '#4a88bc', .34, 0], ikindi: ['#f6cd98', .5, '#8093b4', .3, 0], aksam: ['#f58a74', .75, '#7a5298', .5, .2], gece: ['#46508c', .42, '#171e4e', .56, 1] },
   japon: { sabah: ['#e0b0a4', .4, '#66808a', .36, 0], gunduz: ['#c4d2cc', .36, '#567a80', .34, 0], ikindi: ['#dcc8a0', .38, '#667f80', .3, 0], aksam: ['#dc8468', .5, '#54546e', .42, .1], gece: ['#36525a', .4, '#14243a', .55, .6] },
+  babur: { sabah: ['#ffb29a', .68, '#9a6aa8', .46, .2], gunduz: ['#e6cfc0', .4, '#5a86b4', .34, 0], ikindi: ['#f8c284', .56, '#8a7c9c', .32, 0], aksam: ['#ff7d5c', .84, '#8a3f78', .56, .3], gece: ['#6a4a86', .46, '#1e1850', .6, 1] },
 };
 const ACIK = { sabah: ['#f3a184', .42, '#a7b6ec', .3, 0], gunduz: ['#ffffff', .55, '#8fc0ee', .34, 0], ikindi: ['#ffd392', .5, '#a5c4e6', .3, 0], aksam: ['#f58d5a', .46, '#b98fd0', .32, 0], gece: ['#8d9bd6', .4, '#5b6bb4', .34, .7] };
 let c = null, son = '', nokta = null; const ren = (h, a) => h + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, '0');

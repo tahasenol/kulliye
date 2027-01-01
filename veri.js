@@ -19,8 +19,9 @@ export const TEMA = {
   medine: T('Medine', 'Yeşil Kubbeli Mescit', '#9fd8b0', '#0b1316', ['#efe8da', '#2f8a5c', '#dcb04c', '#10120f', '#fbf7ee'], ['#70422a', '#c79f86', '#a06a48', '#1f8a55', '#2f8f68'], { v: '#1f6b45', bg: '#eef3ec' }, { b: '#ffd98a', dok: [0, 12] }),
   japon: T('Japon bahçesi', 'Beton ve Ahşap Mescit', '#ee9c8c', '#0f1414', ['#c9c5bc', '#4b4f52', '#cfa04a', '#17110b', '#ebe7dd'], ['#b9824f', '#5e3b24', '#8a5a38', '#7f8f7a', '#a9553c'], { v: '#a2382c', bg: '#edf0ea' }, { b: '#f2806a', dok: [0, 1] }),
   halic: T('Haliç', 'Selatin camii', '#f7cf7e', '#070b1a', ['#dccaa6', '#76869a', '#dda63a', '#11100f', '#ece2cd'], ['#8a5a34', '#b58a5a', '#a4502f', '#2f7f9a', '#2b4f8f'], { v: '#7a5312', bg: '#eceef5' }, { b: '#ffffff', dok: [0, 1], mahya: true }),
+  babur: T('Babür', 'Cuma Camii', '#f7a8a2', '#170b11', ['#aa5a47', '#e9dfd2', '#dba63e', '#170a08', '#f6eee3'], ['#5a3524', '#8c3a2c', '#8a3c2a', '#2c7a66', '#f0e5d6'], { v: '#9a2f48', bg: '#f8ecea' }, { b: '#ffe08a', dok: [0, 4] }),
 };
-for (const k of ['karadeniz', 'harput', 'medine', 'japon', 'halic']) TEMA[k].eser = k;
+for (const k of ['karadeniz', 'harput', 'medine', 'japon', 'halic', 'babur']) TEMA[k].eser = k;
 // Kaldırılan temaların kayıtlarda karşılığı: Taş'ın taşı Haliç'te sürer
 const ESKI = { tas: 'halic', lila: 'halic', mavi: 'ortakoy', pafta: 'cini' };
 export const temaAl = k => Object.hasOwn(TEMA, k) ? k : Object.hasOwn(ESKI, k) ? ESKI[k] : 'halic';

@@ -13,7 +13,7 @@ Kıldığın her vaktin üç boyutlu bir yapıya taş eklediği namaz takibi: bi
 
 ## Neler yapar
 
-- **Yükselen yapı:** çeşme, mescit, cami, selatin camii ve külliye taş taş kurulur; yedi tema vardır.
+- **Yükselen yapı:** çeşme, mescit, cami, selatin camii ve külliye taş taş kurulur; sekiz tema vardır.
 - **Vakitler:** Diyanet takviminden gelir, bağlantı yoksa cihazda hesaplanır. Amerika başta, Diyanet’in takvim verdiği bütün ülkelerden şehir seçilebilir. Kıble, hicri takvim ve dinî günler de içindedir.
 - **Seri ve hedefler:** takvim, haftalık hedefler, kaza borcu, mühürler ve yıl panosu.
 - **Yıllardır kılana:** yapı ve seri yine ilk taştan başlar, kaç yıldır kıldığı ilk tepenin kitabesinde yazar. İsteyen başladığı günü seçip takvimi, seriyi ve yapıyı oradan sürdürür.

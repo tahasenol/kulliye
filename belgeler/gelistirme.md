@@ -12,7 +12,7 @@
 - `yapi.js`: yapıların taşları
 - `camiler.js`: Ortaköy Camii'nin taşları (Ortaköy temasında selatin camiinin yerini alır)
 - `bogaz.js`: Ortaköy temasının ufku (köprüler, tepeler, hisar, saray), renkleri ve rıhtımı
-- `eserler.js`: Karadeniz, Harput, Medine ve Japon bahçesinde selatin camiinin yerini alan yapılar
+- `eserler.js`: Karadeniz, Harput, Medine, Japon bahçesi ve Babür'de selatin camiinin yerini alan yapılar
 - `manzara.js`: bütün manzaralı temaların ufku, vakte göre renkleri ve yapının önündeki su, ova ya da bulut
 - `cevre.js`: yapının oturduğu set, döşemesi, ağaçları ve fenerleri
 - `kar.js`: yağan kar ve taşların üstündeki örtü
@@ -41,7 +41,7 @@
 - `kurulum.js`: ana ekrana ekleme adımları (telefonu ve tarayıcıyı tanır)
 - `ramazan.js`: Ramazan modu
 - `icgoru.js`: kişisel içgörüler
-- `veri.js`: şehirler, yedi tema ve arayüz renkleri
+- `veri.js`: şehirler, sekiz tema ve arayüz renkleri
 - `ses.js`: dokunma, taş ve tespih tanesi sesleri (tespih tanesi gerçek kayıttır, `ses/tane.wav`; ötekiler hesaplanır)
 
 ## Notlar
@@ -86,7 +86,9 @@ Yana çekilen ip uzar (`tesbihat.js`, `hedefGer` ve `ger`): tanelerin arası aç
 
 ## Temalar
 
-Çinili, Ortaköy, Karadeniz, Harput, Medine, Japon bahçesi ve Haliç. Hepsi `veri.js`'teki `TEMA` listesindedir ve gökyüzüyle birlikte vakte uyar (`gok.js`, `DIYAR`). Çinili dışındakilerin manzarası yapı döndükçe çepeçevre döner. Kaldırılan temaların kayıtları `temaAl` ile karşılığına geçer: taş ve lila Haliç'e, bebek mavisi Ortaköy'e, pafta Çinili'ye.
+Çinili, Ortaköy, Karadeniz, Harput, Medine, Japon bahçesi, Haliç ve Babür. Hepsi `veri.js`'teki `TEMA` listesindedir ve gökyüzüyle birlikte vakte uyar (`gok.js`, `DIYAR`). Çinili dışındakilerin manzarası yapı döndükçe çepeçevre döner. Kaldırılan temaların kayıtları `temaAl` ile karşılığına geçer: taş ve lila Haliç'e, bebek mavisi Ortaköy'e, pafta Çinili'ye.
+
+Babür, kızıl kumtaşı ve beyaz mermerle örülmüş bir cuma camiidir: derin eyvan, dilimli kemerler, soğan kubbeler ve köşklü minareler. Önünde su kanallı dört bahçe, karşı kıyıda beyaz bir türbe ile kızıl kale durur. Belirli bir yapının kopyası değildir. Yapısı yaklaşık 24 MB ile en ağır olandır; `Eser`'in `ince` bayrağı dönel parçaların görünmeyen iç ve alt yüzlerini kurmayarak bunu sınırlar.
 
 Ufuk pahalıdır ve durağandır: `sahne.js` onu bir kez dokuya çizer, her karede yalnız su ya da bulut akar. Yapı dönerken ufuk yarı çözünürlükte çizilir, durunca keskinleşir. Harput ile Medine'de akan bir şey yoktur; kar yağmıyorsa sahne boşta hiç çizilmez. Temaya özgü yapılardan en çok ikisi bellekte tutulur.
 
